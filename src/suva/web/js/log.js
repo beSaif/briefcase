@@ -21,8 +21,7 @@ export function mount(root) {
         h("div", { class: "learn-n", text: num(r.learn.overrides) }),
         h("div", {}, h("b", { text: t("learn_rel_title") }), h("p", { class: "small muted", text: t("learn_rel_body") })))));
 
-    const kinds = Object.entries(r.kinds);
-    add(out, h("h3", {}, t("events"), " ", h("span", { class: "muted small", text: kinds.map(([k, n]) => `${t("ev_" + k)}: ${num(n)}`).join(" · ") })));
+    add(out, h("h3", { text: t("events") }));
     if (!r.items.length) { out.append(h("p", { class: "muted", text: t("log_empty") })); return; }
     out.append(h("div", { class: "table-wrap" }, h("table", { class: "grid compact log-grid" },
       h("thead", {}, h("tr", {}, [t("log_when"), t("col_case"), t("log_what"), t("log_detail")].map((x) => h("th", { text: x })))),

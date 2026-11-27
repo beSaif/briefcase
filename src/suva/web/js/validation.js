@@ -53,8 +53,7 @@ export function mount(root, params) {
     return h("div", { class: `kpi ${key ? "key" : ""}` },
       h("div", { class: "kpi-n" }, h("b", { text: hits }), h("span", { text: ` / ${of}` })),
       h("div", { class: "kpi-l", text: label }),
-      h("div", { class: "bar" }, h("i", { style: `width:${pct}%` })),
-      h("div", { class: "small muted", text: `${pct} %` }));
+      h("div", { class: "bar" }, h("i", { style: `width:${pct}%` })));
   }
 
   function table(q) {
@@ -67,11 +66,11 @@ export function mount(root, params) {
         h("div", { class: "muted small", text: fmtDate(e.decision_date) })),
       h("td", { class: "val-title", text: e.title || "" }),
       h("td", {}, view === "top" ? (e.listed ? h("span", { class: "tag tag-lab", text: t("tag_labelled") }) : h("span", { class: "muted small", text: t("val_not_listed") }))
-        : !e.rank ? null : (e.rank <= 30 ? h("span", { class: "tag tag-hit", text: "Top 30" }) : e.rank && e.rank <= 50 ? h("span", { class: "tag tag-hit2", text: "Top 50" }) : h("span", { class: "tag tag-miss", text: t("missed") })),
+        : !e.rank || e.rank <= 50 ? null : h("span", { class: "tag tag-miss", text: t("missed") }),
       verdictBadge(e.override)))));
     return h("section", { class: "card val-table" },
       h("div", { class: "res-head" }, h("b", { text: qLabel(q.quarter) }),
-        h("span", { class: "muted small", text: view === "top" ? t("val_top_hint", { n: q.top.filter((e) => e.listed).length }) : t("val_listed_hint", { n: q.labelled.length }) })),
+        view === "top" ? h("span", { class: "muted small", text: t("val_top_hint", { n: q.top.filter((e) => e.listed).length }) }) : null),
       h("div", { class: "table-wrap flat" }, h("table", { class: "grid compact" },
         h("thead", {}, h("tr", {}, [t("rank"), t("col_score"), t("col_case"), t("col_subject_short"), ""].map((x) => h("th", { text: x })))), tb)));
   }

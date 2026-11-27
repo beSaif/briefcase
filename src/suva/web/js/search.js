@@ -101,7 +101,7 @@ export function mount(root, params) {
   function judgementHit(r) {
     return h("a", { class: "hit-row", href: `#/d/${encodeURIComponent(r.id)}` },
       h("div", { class: "row gap wrap" }, scoreBadge(r.score, r.band), h("b", { class: "case", text: r.case_number }),
-        h("span", { class: "muted small", text: [fmtDate(r.decision_date), r.chamber, (r.language || "").toUpperCase()].filter(Boolean).join(" · ") }),
+        h("span", { class: "muted small", text: [fmtDate(r.decision_date), (r.language || "").toUpperCase()].filter(Boolean).join(" · ") }),
         h("div", { class: "grow" }), sumPills(r)),
       h("div", { class: "subj" }, h("b", { text: r.title || "" }), r.subject_area ? h("span", { class: "muted", text: " · " + r.subject_area }) : null),
       r.snippet ? h("div", { class: "snip" }, marked(r.snippet)) : null);

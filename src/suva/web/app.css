@@ -716,7 +716,7 @@ body.is-start .view { padding: 0; max-width: none; }
 .rcard:hover .rc-sel input, .rc-sel input:focus-visible, .rc-sel input:checked, .cards:has(.rc-sel input:checked) .rc-sel input { opacity: 1; }
 .rc-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .rc-level { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; font-weight: 600; color: var(--muted); }
-.band-high .rc-level > span:first-child { color: var(--cognac); }
+.rc-level:empty { display: none; }
 .rc-done { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); }
 .rc-level .verdict { font-size: 14px; }
 .rc-title { font-size: 23px; line-height: 1.25; font-weight: 600; color: var(--ink); }

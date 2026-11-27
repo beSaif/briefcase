@@ -98,7 +98,7 @@ export function mount(root, params) {
       els.tabs.append(h("button", { type: "button", role: "tab", class: `tab-btn ${tab === k ? "on" : ""}`, "aria-selected": String(tab === k),
         title: st ? t("status_" + st) : t("sum_missing"),
         onclick: () => { if (tab === k) return; tab = k; layout(); renderActions(); const c = els[k].querySelector(".cite:not(.bad)"); if (c) c.click(); else renderPassage(null); } },
-        t(k === "de" ? "lang_de" : "lang_fr"), st ? h("span", { class: `dot sum-${st}` }) : null));
+        t(k === "de" ? "lang_de" : "lang_fr")));
     }
   }
 
@@ -210,8 +210,7 @@ export function mount(root, params) {
       h("p", { class: "hero-meta" }, h("span", { class: "case", text: d.case_number }), h("span", { text: " · " + facts.join(" · ") })),
       h("h1", { class: "hero-title", text: d.title || d.subject_area || d.case_number }),
       h("div", { class: "hero-pills" },
-        tr ? h("button", { type: "button", class: `imp-pill band-${band} how-pill`, "aria-haspopup": "dialog",
-          title: t("how_link"), onclick: openHow }, `${t("band_long_" + band)} · ${scoreTxt(tr.score)}`)
+        tr ? h("span", { class: `imp-pill band-${band}` }, `${t("band_long_" + band)} · ${scoreTxt(tr.score)}`)
           : h("span", { class: `imp-pill band-${band}` }, t("not_scored")),
         tr ? h("button", { type: "button", class: "link-btn how-btn", "aria-haspopup": "dialog", onclick: openHow }, t("how_link")) : null));
 

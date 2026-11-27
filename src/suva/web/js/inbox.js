@@ -20,7 +20,6 @@ export function mount(root, params) {
   const offs = [];
 
   // ---------------------------------------------------------------- skeleton
-  const stats = h("div", { class: "stats small muted" });
   const headline = h("div", { class: "headline" });
   const progress = h("div", { class: "progress", hidden: true });
   const poolSel = h("select", { class: "pool-select", "aria-label": t("period"), onchange: () => { f.pool = poolSel.value; f.ch = ""; selected.clear(); load(true); } });
@@ -40,7 +39,6 @@ export function mount(root, params) {
   lgSel.value = f.lg; sumSel.value = f.sum; ovSel.value = f.ov;
   const reset = h("button", { type: "button", class: "link-btn", text: t("reset_filters"),
     onclick: () => { Object.assign(f, { ...DEFAULTS, pool: f.pool, sort: f.sort, dir: f.dir }); qIn.value = ""; lgSel.value = ""; sumSel.value = "all"; ovSel.value = "all"; chSel.value = ""; apply(0); } });
-  const count = h("span", { class: "count small muted" });
 
   const exportMenu = menu(t("export"), "download", [
     [t("export_view_xlsx"), () => exportView("xlsx")],
@@ -68,8 +66,7 @@ export function mount(root, params) {
       progress),
     h("section", { class: "filters" },
       h("div", { class: "row wrap gap filters-main" }, bandSeg, h("div", { class: "search-wrap" }, icon("search"), qIn), moreBtn),
-      moreBox,
-      h("div", { class: "row wrap gap filters-foot" }, stats, h("div", { class: "grow" }), count)),
+      moreBox),
     bulk, empty,
     h("div", { class: "cards-wrap" }, tbody, noRows, sentinel),
     h("p", { class: "kbd muted small", text: t("kbd_hint") }),
@@ -103,14 +100,8 @@ export function mount(root, params) {
     if (pools.length && ![...poolSel.options].some((o) => o.value === f.pool)) f.pool = defaultPool();
     poolSel.value = f.pool;
     const p = pools.find((x) => x.pool === f.pool);
-    clear(stats);
     renderHeadline(p);
     if (p) {
-      add(stats, h("span", { text: t("n_decisions", { n: num(p.n) }) }), sep(),
-        h("span", { text: t("n_scored", { n: num(p.scored) }) }), sep(),
-        h("span", { text: t("n_summarised", { n: num(p.summarised) }) }), sep(),
-        h("span", { text: t("n_approved", { n: num(p.approved || 0) }) }),
-        p.decided_from ? h("span", { class: "muted small range", text: t("decided_range", { a: fmtDate(p.decided_from), b: fmtDate(p.decided_to) }) }) : null);
       progress.hidden = !(p.scored > 0 && p.scored < p.n);
       if (!progress.hidden) {
         add(clear(progress), h("div", { class: "bar" }, h("i", { style: `width:${(100 * p.scored / p.n).toFixed(1)}%` })),
@@ -129,7 +120,7 @@ export function mount(root, params) {
       h("p", { class: "lead-l", text: t("head_from", { n: num(n) }) }),
       high.length ? h("div", { class: "done-progress" },
         h("span", { class: "bar" }, h("i", { style: `width:${(100 * done / high.length).toFixed(1)}%` })),
-        h("span", { class: "muted", text: t("head_done", { a: num(done), k: num(high.length) }) })) : null);
+        h("span", { class: "muted", text: t("head_done_short", { a: num(done) }) })) : null);
   }
 
   function renderChambers() {
@@ -208,7 +199,6 @@ export function mount(root, params) {
       return (b.decision_date || "").localeCompare(a.decision_date || "") || caseKey(a.case_number).localeCompare(caseKey(b.case_number));
     });
     sortSel.value = SORTS.some(([k, d]) => k === key && d === dir) ? `${key}:${dir}` : "score:desc";
-    count.textContent = t("n_shown", { n: num(rows.length) });
     const scored = items.some((r) => r.score != null);
     empty.hidden = scored || !items.length;
     if (!empty.hidden) add(clear(empty), h("b", { text: t("no_triage_title") }), " ", h("span", { text: t("no_triage_body") }));
@@ -246,7 +236,7 @@ export function mount(root, params) {
         onchange: (e) => { e.target.checked ? selected.add(r.id) : selected.delete(r.id); card.classList.toggle("sel", e.target.checked); renderBulk(); } })),
       scoreBadge(r.score, r.band, true),
       h("div", { class: "rc-body" },
-        h("div", { class: "rc-level" }, h("span", { text: band === "none" ? t("not_scored") : t("band_long_" + band) }),
+        h("div", { class: "rc-level" }, band === "none" ? h("span", { text: t("not_scored") }) : null,
           done ? h("span", { class: "rc-done" }, icon("check", "ic tiny"), t("sum_approved")) : null,
           verdictBadge(r.override),
           r.starred ? h("span", { class: "tag tag-star", title: t("tag_star_tip"), text: t("tag_star") }) : null,
@@ -339,7 +329,6 @@ export function mount(root, params) {
 // ------------------------------------------------------------------ shared small widgets
 function fold(s) { return String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase(); }
 export function opt(value, label) { return h("option", { value, text: label }); }
-function sep() { return h("span", { class: "sep", text: "·" }); }
 
 export function scoreBadge(score, band, big) {
   if (score == null) return h("span", { class: `score none ${big ? "big" : ""}`, title: t("not_scored"), text: "–" });
