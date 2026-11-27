@@ -2,9 +2,10 @@
 // Animations API. No view-transition snapshots: Firefox places and scales those wrong under the
 // page's CSS zoom (app.css), and a snapshot freezes the page while the next one loads.
 //
-//   list -> ruling   the rest of the list fades; the clicked card opens into the "why it matters" box
-//                    while its title flies up and grows into the page heading; the page rises in around it
-//   ruling -> list   the ruling fades; the "why it matters" box closes back into its card in the list
+//   list -> ruling   the rest of the list fades; the clicked card opens into the "why it matters" box,
+//                    its title, question and score fly to the heading, the box text and the importance
+//                    pill; the page rises in around them
+//   ruling -> list   the ruling fades; the box closes back into its card and the three fly home
 //   ruling -> next   the content slides one step left (or right for previous); the toolbar stays put
 //
 // main.js calls plan() for each page change: out() before the swap, capture() just before it,
@@ -44,43 +45,32 @@ export function stop() {
 
 // ------------------------------------------------------------------ the three moves
 
+// What carries over between a card in the list and the top of its ruling page:
+// [in the card, on the ruling page, how it scales]. Each flies from one to the other, cross-fading on the way.
+const PARTS = [
+  [".rc-title", ".hero-title", "text"],      // the title grows into the heading
+  [".rc-reason", ".rel-why .expl", "text"],  // the question moves into "Why it matters"
+  [".score", ".imp-pill", "shape"],          // the score circle becomes the importance pill
+];
+const CARD = 0, PAGE = 1;
+
 function openRuling(id) {
   const v = view();
   const card = v.querySelector(`.rcard[data-id="${CSS.escape(id)}"]`);
   const keep = card && onScreen(card) ? card : null;
   return {
     out: () => fadeOut(others(v, keep ? [keep] : [])),
-    capture: () => {
-      if (!keep) return null;
-      const title = keep.querySelector(".rc-title");
-      const cs = getComputedStyle(keep);
-      return { box: rectOf(keep), radius: cs.borderRadius, bg: cs.backgroundColor, border: cs.borderColor,
-        title: title && rectOf(title), font: title && fontPx(title), ghost: keep.cloneNode(true) };
-    },
+    capture: () => keep && capture(keep, keep, CARD),
     enter: (from) => {
       const hero = v.querySelector(".hero-body");
-      const h1 = v.querySelector(".hero-title");
-      if (!from || !hero || !h1 || !onScreen(hero)) return rise(others(v, []));
-      // the card itself, lifted off the old page, grows into the box; its text fades as it goes
-      const g = ghost(from.ghost, from.box);
-      g.querySelectorAll(".rc-title").forEach((el) => { el.style.visibility = "hidden"; });   // the heading takes over
-      for (const c of g.children) play(c, [{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: "linear", fill: "forwards" });
-      morph(g, from, hero);
-      // the real box appears under the ghost as it lands
-      play(hero, [{ opacity: 0 }, { opacity: 1 }], { duration: HANDOVER, delay: MORPH - HANDOVER, easing: "linear", fill: "backwards" });
-      // the card title becomes the page heading
-      if (from.title) {
-        const to = rectOf(h1);
-        const s = from.font / fontPx(h1);
-        play(h1, [
-          { transformOrigin: "0 0", transform: `translate(${from.title.x - to.x}px, ${from.title.y - to.y}px) scale(${s})` },
-          { transformOrigin: "0 0", transform: "none" },
-        ], { duration: MORPH, fill: "backwards" });
-      }
-      // the score pill sits right under the heading: it comes in once the heading has nearly landed
-      const pills = v.querySelector(".hero-pills");
-      rise(others(v, [hero, h1]).filter((el) => el !== pills), 30);
-      if (pills) rise([pills], MORPH / 2);
+      if (!from || !hero || !onScreen(hero)) return rise(others(v, []));
+      // the card opens into "Why it matters"; title, question and score fly to their places
+      const flying = land(from, hero, v, PAGE);
+      // the rest of the page rises in around it; what sits next to the heading waits until it has landed
+      const head = v.querySelector(".hero-head");
+      const rest = others(v, [hero, ...flying]);
+      rise(rest.filter((el) => !head || !head.contains(el)), 30);
+      rise(rest.filter((el) => head && head.contains(el)), MORPH / 2);
     },
   };
 }
@@ -89,24 +79,73 @@ function backToList(id) {
   const v = view();
   const hero = v.querySelector(".hero-body");
   const keep = hero && onScreen(hero) ? hero : null;
+  const kept = () => [keep, ...PARTS.map((p) => v.querySelector(p[PAGE])).filter((el) => el && onScreen(el))];
   return {
-    out: () => fadeOut(others(v, keep ? [keep] : [])),
-    capture: () => {
-      if (!keep) return null;
-      const cs = getComputedStyle(keep);
-      return { box: rectOf(keep), radius: cs.borderRadius, bg: cs.backgroundColor, border: "transparent" };
-    },
+    out: () => fadeOut(others(v, keep ? kept() : [])),
+    capture: () => keep && capture(keep, v, PAGE),
     enter: (from) => {
       const card = v.querySelector(`.rcard[data-id="${CSS.escape(id)}"]`);
       if (!from || !card || !onScreen(card)) return fade(others(v, []));
-      // an empty box the shape of "why it matters" shrinks into the card, which fills in as it lands
-      const g = ghost(document.createElement("div"), from.box);
-      g.style.border = "1.5px solid transparent";
-      morph(g, from, card);
-      play(card, [{ opacity: 0 }, { opacity: 1 }], { duration: HANDOVER, delay: MORPH - HANDOVER, easing: "linear", fill: "backwards" });
+      // "Why it matters" closes back into the card; heading, question and pill fly home
+      land(from, card, card, CARD);
       fade(others(v, [card]));
     },
   };
+}
+
+// Before the swap: where the box and each carried part sit, how they look, and copies to fly.
+function capture(box, scope, side) {
+  const cs = getComputedStyle(box);
+  const parts = PARTS.map((p) => {
+    const el = scope.querySelector(p[side]);
+    return el && onScreen(el) ? { rect: rectOf(el), font: fontPx(el), copy: copyOf(el) } : null;
+  });
+  const shell = box.cloneNode(true);   // the box with its other contents, which fade as it moves
+  for (const p of PARTS) shell.querySelectorAll(p[side]).forEach((el) => { el.style.visibility = "hidden"; });
+  return { box: rectOf(box), look: lookOf(cs), parts, shell };
+}
+
+// After the swap: the old box (a ghost behind the page) morphs into `box`, each captured part flies
+// to its counterpart under `scope`, and the rest of `box` fills in as the ghost lands. Returns the
+// elements that flew, so the caller leaves them out of its own animation.
+function land(from, box, scope, side) {
+  const g = ghost(from.shell, from.box);
+  for (const c of g.children) play(c, [{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: "linear", fill: "forwards" });
+  morph(g, from, box);
+  // the real box takes over its own background as the ghost fades
+  const end = lookOf(getComputedStyle(box));
+  play(box, [{ backgroundColor: "transparent", borderColor: "transparent", boxShadow: "none" },
+    { backgroundColor: end.backgroundColor, borderColor: end.borderColor, boxShadow: getComputedStyle(box).boxShadow }],
+    { duration: HANDOVER, delay: MORPH - HANDOVER, easing: "linear", fill: "backwards" });
+  const flying = [];
+  PARTS.forEach((p, i) => {
+    const el = scope.querySelector(p[side]);
+    if (!from.parts[i] || !el || !onScreen(el)) return;
+    fly(from.parts[i], el, p[2]);
+    flying.push(el);
+  });
+  // whatever else is in the box (labels, chips, buttons, dates) comes in at the end
+  fade(others(box, flying), MORPH * 0.35);
+  return flying;
+}
+
+// The old element (a copy) and the new one travel the same path, scaled to each other's size;
+// the swap happens early (old gone by a third of the way): two wrappings of one text side by side read as a smear.
+function fly(from, el, mode) {
+  const to = rectOf(el);
+  const text = mode === "text";
+  const k = text ? fontPx(el) / from.font : to.h / from.rect.h;
+  const [ox, oy] = text ? [from.rect.x, from.rect.y] : [from.rect.x + from.rect.w / 2, from.rect.y + from.rect.h / 2];
+  const [nx, ny] = text ? [to.x, to.y] : [to.x + to.w / 2, to.y + to.h / 2];
+  const origin = text ? "0 0" : "50% 50%";
+  const c = ghost(from.copy, from.rect, 1);
+  c.style.transformOrigin = origin;
+  play(c, [{ transform: "none" }, { transform: `translate(${nx - ox}px, ${ny - oy}px) scale(${k})` }], { duration: MORPH, fill: "forwards" });
+  play(c, [{ opacity: 1 }, { opacity: 0, offset: 0.35 }, { opacity: 0 }], { duration: MORPH, easing: "linear", fill: "forwards" });
+  el.style.transformOrigin = origin;
+  const a = play(el, [{ transform: `translate(${ox - nx}px, ${oy - ny}px) scale(${1 / k})` }, { transform: "none" }], { duration: MORPH, fill: "backwards" });
+  play(el, [{ opacity: 0 }, { opacity: 0, offset: 0.1 }, { opacity: 1, offset: 0.45 }, { opacity: 1 }], { duration: MORPH, easing: "linear", fill: "backwards" });
+  a.finished.then(() => setTimeout(() => c.remove(), 0), () => {}).finally(() => { el.style.transformOrigin = ""; });
 }
 
 function nextRuling(fromId, toId) {
@@ -154,11 +193,12 @@ function fade(els, delay = 0) {
     play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay, easing: "linear", fill: "backwards" }));
 }
 
-// a fixed box behind the page (z-index -1: page text, like the flying heading, passes over it)
-function ghost(el, box) {
+// a fixed copy over the page's place: a box behind the page (z -1: the flying text passes over it),
+// or flying text above it (z 1, still under the sticky header)
+function ghost(el, box, z = -1) {
   el.setAttribute("aria-hidden", "true");
   el.inert = true;
-  Object.assign(el.style, { position: "fixed", zIndex: "-1", margin: "0", overflow: "hidden", pointerEvents: "none", transition: "none",
+  Object.assign(el.style, { position: "fixed", zIndex: String(z), margin: "0", boxSizing: "border-box", overflow: "hidden", pointerEvents: "none", transition: "none",
     left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px" });
   document.body.append(el);
   ghosts.push(el);
@@ -168,16 +208,29 @@ function ghost(el, box) {
 // grow or shrink a ghost from one box to where `target` sits, taking on its look, then let it go
 function morph(g, from, target) {
   const to = rectOf(target);
-  const cs = getComputedStyle(target);
-  const border = parseFloat(cs.borderTopWidth) ? cs.borderColor : "transparent";   // no border: don't fade to currentColor
   const a = play(g, [
-    { left: from.box.x + "px", top: from.box.y + "px", width: from.box.w + "px", height: from.box.h + "px",
-      borderRadius: from.radius, backgroundColor: from.bg, borderColor: from.border },
-    { left: to.x + "px", top: to.y + "px", width: to.w + "px", height: to.h + "px",
-      borderRadius: cs.borderRadius, backgroundColor: cs.backgroundColor, borderColor: border },
+    { left: from.box.x + "px", top: from.box.y + "px", width: from.box.w + "px", height: from.box.h + "px", ...from.look },
+    { left: to.x + "px", top: to.y + "px", width: to.w + "px", height: to.h + "px", ...lookOf(getComputedStyle(target)) },
   ], { duration: MORPH, fill: "forwards" });
   play(g, [{ opacity: 1 }, { opacity: 0 }], { duration: HANDOVER, delay: MORPH - HANDOVER, easing: "linear", fill: "forwards" });
   a.finished.then(() => setTimeout(() => { g.remove(); ghosts = ghosts.filter((x) => x !== g); }, 80), () => {});
+}
+
+// a box's surface: background, border colour, corners
+function lookOf(cs) {
+  return { backgroundColor: cs.backgroundColor, borderRadius: cs.borderRadius,
+    borderColor: parseFloat(cs.borderTopWidth) ? cs.borderColor : "transparent" };   // no border: not currentColor
+}
+
+// a detached copy of an element that looks the same outside its page (its styles can depend on its parents)
+const KEEP = ["fontFamily", "fontSize", "fontWeight", "fontStyle", "lineHeight", "color", "letterSpacing", "textAlign", "textWrap", "whiteSpace", "display", "webkitLineClamp",
+  "webkitBoxOrient", "overflow", "backgroundColor", "borderRadius", "padding"];
+function copyOf(el) {
+  const c = el.cloneNode(true);
+  const cs = getComputedStyle(el);
+  for (const p of KEEP) if (cs[p] !== undefined) c.style[p] = cs[p];
+  c.removeAttribute("href");
+  return c;
 }
 
 // everything under root except `keep` and the elements that contain them
