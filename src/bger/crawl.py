@@ -1,9 +1,14 @@
-"""Step 1: crawl bger.ch for decisions published in a date window.
+"""Step 1: crawl bger.ch decisions in a date window.
 
-Walks the daily "Neue Entscheide" lists on bger.ch, builds an index of every
-decision published in the window (publication date, subject area, BGE star),
+By default, walks the daily "Neue Entscheide" lists on bger.ch, builds an index of
+every decision published in the window (publication date, subject area, BGE star),
 then downloads and parses each decision's full text. Everything is cached under
 the output directory, so re-runs only fetch what is missing.
+
+With ``--by-decision-date``, selects decisions by decision date from the
+entscheidsuche.ch listing instead (no bger.ch requests); ``bger-enrich`` then adds
+the list metadata. This is how the project defines a quarter, matching Suva's own
+list: the Q2 2026 test pool is ``data/q2-2026-decided``.
 
 Full texts come from entscheidsuche.ch by default: an open-data mirror of Swiss
 court decisions that holds the same bger.ch HTML. That keeps the load on
@@ -20,7 +25,8 @@ Output layout (default ``data/``, which is git-ignored):
 
 Usage:
 
-    uv run bger-crawl --since 2026-04-01 --until 2026-06-30 --out data/q2-2026
+    uv run bger-crawl --by-decision-date --since 2026-04-01 --until 2026-06-30 --out data/q2-2026-decided
+    uv run bger-crawl --since 2026-04-01 --until 2026-06-30 --out data/q2-2026   # by publication date
     uv run bger-crawl                                  # last 3 months
     uv run bger-crawl --since 2025-10-01 --until 2026-04-30
     uv run bger-crawl --index-only                     # metadata only, no full texts
