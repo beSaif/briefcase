@@ -40,8 +40,10 @@ it: 20 of 28 and 17 of 31 of Suva's rulings made our top 30, and 57 of 59 our to
   <img src="docs/screenshots/briefcase-ruling.png" width="900" alt="A ruling in Briefcase: why it matters, the German brief, and the original ruling with the cited consideration marked" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/briefcase-list.png" width="445" alt="The list: 29 rulings matter to Suva, picked from 2,096" />
-  <img src="docs/screenshots/briefcase-missed.png" width="445" alt="Nothing missed? Suva's rulings found in our top 30, 50 and 100" />
+  <img src="docs/screenshots/briefcase-list.png" width="900" alt="The list: 29 rulings matter to Suva, picked from 2,096" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/briefcase-missed.png" width="900" alt="Nothing missed? Suva's rulings found in our top 30, 50 and 100" />
 </p>
 
 **Demo video:** [youtu.be/A920wLVzZnU](https://youtu.be/A920wLVzZnU)
