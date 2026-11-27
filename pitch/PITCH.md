@@ -4,7 +4,7 @@
 **Length:** 3:00, about 430 words at 145 words per minute.
 **What we demo:** the Claude Design prototype, *Briefcase screens* (https://claude.ai/artifact/C5bVo6Hbz1aW4YQ28E2CEi), in play mode.
 **The name, in one line:** *brief* is the summary, *case* is the ruling, and a briefcase is what a lawyer carries. Find the case, write the brief.
-**Story:** 2,096 rulings in → 43 that matter → every sentence checkable → it learns your style → nothing missed → you can't tell it from your lawyer.
+**Story:** 2,096 rulings in → 29 that matter → every sentence checkable → it learns your style → nothing missed → you can't tell it from your lawyer.
 
 Rules for the speaker: face the jury, never touch the laptop, never say "can you click". The driver is already there.
 Rules for the driver: click on the **bold** words in the script, not before. If anything breaks, paste the rescue link from the [cue sheet](cue-sheet.md) and say nothing.
@@ -31,9 +31,9 @@ Rules for the driver: click on the **bold** words in the script, not before. If 
 **0:20 · The list** · *Driver clicks **Start**. The rulings sort themselves while the speaker talks.*
 
 > April to June: 2,096 new rulings.
-> Briefcase says **43** matter to Suva.
+> Briefcase says **29** matter to Suva.
 
-*Driver clicks **Show the 43**.*
+*Driver clicks **Show the 29**.*
 
 > Each one tells you why, in one line. Suva is a party. Set for publication. Appeal upheld.
 > Those are Suva's own triage rules, not ours.
@@ -121,7 +121,7 @@ If most hands went to B, add: *"You guessed it from the length. Not from the law
 
 > Apertus reads every ruling and writes every brief.
 > Open weights, running on Swiss servers. No closed API anywhere.
-> 2,096 rulings in. 43 that matter.
+> 2,096 rulings in. 29 that matter.
 >
 > **Briefcase. Every case, briefed.**
 
@@ -139,17 +139,18 @@ Say these words as written. They're what makes the name stick, so don't swap in 
 | Tagline | "Every case, briefed." | under the logo |
 | Read a ruling | "Every line of the brief points back to the case." | passage lights up |
 | Approve | "Case closed. Brief filed." | the case opens, a page comes out |
-| Next ruling | "Next case." | 2 of 43 |
+| Next ruling | "Next case." | 2 of 29 |
 | Close | "Briefcase. Every case, briefed." | logo |
 
 ## The 3 numbers we say out loud
 
-Re-check these after the last pipeline run. The prototype numbers are a rule-only preview until Apertus scores the list.
+Re-check these after the last pipeline run. Apertus now sets every score, so these are its numbers.
 
 | Number | Meaning | Source | Status |
 |---|---|---|---|
 | 2,096 | rulings **decided** Apr to Jun 2026 | `data/q2-2026-decided`, the app's default pool | ✅ what the Reading screen counts to. By **publication** date it's 2,011 (`data/q2-2026`) |
-| 43 | rulings marked Important | the real app: band "high" in the default pool (`q2-2026-decided`, 2,096 rulings) | ✅ what the app and the prototype show |
+| 29 | rulings marked Important | the real app: band "high" (Apertus score ≥ 50) in the default pool (`q2-2026-decided`, 2,096 rulings) | ✅ what the app's Reading screen and "Show the 29" show. ⚠️ The prototype still says 43 |
+| 41 | rulings on the submitted list | Important 29 + Maybe 12 (Apertus score ≥ 10), `results/predictions_q2_2026.csv` | ✅ not said out loud; the answer if asked "how many would you send Suva?" |
 | 57 of 59 | Suva's Oct 2025 to Mar 2026 cases in the top 100, scored by a model that hadn't seen that quarter | `results/triage_eval.json`, pooled recall@100 = 0.966; the 2 misses are 8C_450/2025 and 9C_311/2025, both IV | ✅ what the app's track record shows |
 
 "About 160 a week" is 2,096 over 13 weeks.
