@@ -25,4 +25,10 @@ build/
 .DS_Store
 .idea/
 .vscode/
-data/
+# Downloaded data: ignored, except the small files needed to rebuild it.
+# The parsed decisions are published as a GitHub Release zip (see technical_report.md).
+data/**
+!data/**/
+!data/*/index.jsonl
+!data/*/raw/news/*.html
+data/aug-nov-2026/**

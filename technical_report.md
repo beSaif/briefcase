@@ -54,6 +54,44 @@ Where it breaks, what you did not test, and known failure modes.
 What a judge needs to get your numbers back: hardware, runtime, seeds, and the
 exact commit.
 
+### Getting the data
+
+Requirements: `git`, [`uv`](https://docs.astral.sh/uv/) and the GitHub CLI `gh`
+(logged in with `gh auth login`).
+
+```bash
+git clone https://github.com/beSaif/suva.git && cd suva
+uv sync
+gh release download data-2026-11-27 --pattern '*.zip'
+unzip -o suva-data-2026-11-27.zip       # fills data/ (-o: index files already in the repo are replaced by identical copies)
+wc -l data/*/index.jsonl                # 2011 q2-2026 · 2096 q2-2026-decided · 5684 train
+```
+
+| Folder | Contents |
+| --- | --- |
+| `data/train/` | 5,684 decisions **decided** 1 Jul 2025 – 31 Mar 2026 (training; contains all of Suva's example cases) |
+| `data/q2-2026/` | 2,011 decisions **published** on bger.ch 1 Apr – 30 Jun 2026 (test pool) |
+| `data/q2-2026-decided/` | 2,096 decisions **decided** 1 Apr – 30 Jun 2026 (test pool, alternative reading of "Q2") |
+
+Each folder has `index.jsonl` (one line per decision: case number, decision and
+publication date, subject area, title, BGE star) and `decisions/<id>.json`
+(language, header, facts, considerations, operative part, full text).
+
+### Rebuilding the data from source
+
+The bger.ch daily "Neue Entscheide" lists (`data/*/raw/news/`) are committed, because
+bger.ch's bot protection (Imperva) blocks automated access; they were saved through a
+normal browser and extracted with `uv run bger-har`. Full texts come from the
+open-data mirror [entscheidsuche.ch](https://entscheidsuche.ch), so a rebuild never
+contacts bger.ch (about one hour):
+
+```bash
+uv run bger-crawl --since 2026-04-01 --until 2026-06-30 --out data/q2-2026
+for i in 1 2 3; do uv run bger-crawl --by-decision-date --since 2025-07-01 --until 2026-03-31 --out data/train --shard $i/3 & done; wait
+uv run bger-crawl --by-decision-date --since 2026-04-01 --until 2026-06-30 --out data/q2-2026-decided
+for d in data/train data/q2-2026-decided; do uv run bger-enrich $d --lists data/train/raw/news data/q2-2026/raw/news; done
+```
+
 
 ## License
 
