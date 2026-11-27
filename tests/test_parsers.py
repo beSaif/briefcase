@@ -58,3 +58,32 @@ def test_parse_json_errors(reply):
 def test_chat_without_key_fails_fast_and_offline():
     with pytest.raises(llm.LLMError, match="LLM_API_KEY"):
         llm.chat([{"role": "user", "content": "test, never sent"}], cache=False)
+
+
+def test_original_ruling_markup_becomes_plain_runs():
+    from suva.api import original
+    html = """<html><body><div class="content">
+      <div class="para"><b>8C_1/2026</b></div><div class="para"> </div><div class="para"> </div>
+      <div class="para"><img src="https://search.bger.ch/logo.png"></div>
+      <div class="para"><b>Sachverhalt:</b></div>
+      <div class="para"><b>A.a.</b> Die Versicherte <script>alert(1)</script>stürzte.</div>
+      <div class="para"><b>Erwägungen:</b></div>
+      <div class="para"><b>2.</b></div>
+      <div class="para"><b>2.1.</b> Nach <span class="artref"><artref id="x" type="start"></artref>Art. 6 UVG</span>
+        und <a class="bgeref_id" href="/php/aza/http/index.php?highlight_docid=atf%3A%2F%2F143-II-77%3Ade">BGE 143 II 77</a>
+        sowie <a href="javascript:alert(1)">hier</a>, 1<sup>er</sup> mai.</div>
+      <div class="para">Demnach erkennt das Bundesgericht:</div>
+      <div class="para">1.</div>
+    </div></body></html>"""
+    ps = original.parse(html)
+    assert [p.get("gap", 0) for p in ps].count(1) == 1                 # blank lines collapse to one gap
+    assert [p["sec"] for p in ps if p.get("head")] == ["facts", "considerations", "dispositive"]
+    assert next(p for p in ps if p.get("fact"))["fact"] == "A.a"
+    assert "alert" not in str(ps) and "img" not in str(ps)             # no scripts, no images, no javascript: links
+    assert [p["n"] for p in ps if "n" in p] == ["2", "2.1"]           # the dispositive's "1." is not a consideration
+    runs = next(p for p in ps if p.get("n") == "2.1")["runs"]
+    assert {"t": "Art. 6 UVG", "ref": "art"} in runs
+    bge = next(r for r in runs if r.get("ref") == "bge")
+    assert bge["t"] == "BGE 143 II 77"
+    assert bge["href"].startswith("https://search.bger.ch/ext/eurospider/live/de/php/aza/http/index.php?")
+    assert {"t": "er", "sup": 1} in runs and not any(r["t"] == "hier" and "href" in r for r in runs)

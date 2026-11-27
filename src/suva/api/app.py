@@ -385,14 +385,14 @@ def create_app(job_workers: int = 2) -> FastAPI:
             meta["ai_draft"] = {"title": old["title"], "text": old["text"], "model": old.get("model"),
                                 "created_at": old.get("updated_at")}
         status = "approved" if body.approve else "edited"
-        store.upsert_summary(c, did, lang, title=body.title.strip(), text=body.text.strip(), status=status,
-                             model=(old or {}).get("model") or "", meta=meta)
         # the stored checks describe the old text: check the lawyer's text again (deterministic, no LLM)
         try:
             from ..summarize.pipeline import recheck
             meta = recheck(c, did, lang, body.text.strip(), meta)
         except ImportError:
             meta = {k: v for k, v in meta.items() if k not in ("checks", "verification")}
+        store.upsert_summary(c, did, lang, title=body.title.strip(), text=body.text.strip(), status=status,
+                             model=(old or {}).get("model") or "", meta=meta)
         store.add_feedback(c, did, "summary_edit", {
             "lang": lang, "status": status,
             "before": {"title": old["title"], "text": old["text"], "status": old["status"]} if old else None,
