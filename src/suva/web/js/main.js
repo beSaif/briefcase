@@ -10,7 +10,6 @@ import * as validation from "./validation.js";
 import * as log from "./log.js";
 import * as start from "./start.js";
 import * as done from "./done.js";
-import { logoTag } from "./brand.js";
 
 const header = document.getElementById("top");
 const view = document.getElementById("view");
@@ -86,7 +85,7 @@ function renderHeader() {
         setLang(l); current.name = ""; route();
       } })));
   header.append(
-    h("a", { class: "brand", href: "#/start", "aria-label": "Briefcase" }, logoTag("brand-logo")),
+    h("a", { class: "brand", href: "#/start", "aria-label": "Briefcase" }, h("img", { class: "brand-logo", src: "/static/assets/brand-case.webp", alt: "Briefcase", width: 185, height: 160 })),
     nav,
     h("div", { class: "top-right" }, jobsBtn, langSeg),
     h("div", { class: "jobs-panel", id: "jobs-panel", hidden: true }),

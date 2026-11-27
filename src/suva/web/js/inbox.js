@@ -238,22 +238,23 @@ export function mount(root, params) {
     const title = r.title || r.subject_area || "—";
     const meta = [r.case_number, t("decided", { d: fmtDate(r.decision_date) }), r.published_date ? t("published", { d: fmtDate(r.published_date) }) : null,
       { de: "Deutsch", fr: "Français", it: "Italiano" }[r.language] || (r.language || "").toUpperCase()].filter(Boolean);
+    const done = r.summary_de === "approved" && r.summary_fr === "approved";
     add(card,
       h("label", { class: "rc-sel", title: t("select_all") }, h("input", { type: "checkbox", "aria-label": r.case_number, checked: selected.has(r.id),
         onchange: (e) => { e.target.checked ? selected.add(r.id) : selected.delete(r.id); card.classList.toggle("sel", e.target.checked); renderBulk(); } })),
       scoreBadge(r.score, r.band, true),
       h("div", { class: "rc-body" },
-        h("div", { class: "rc-top" }, h("a", { class: "rc-title", href, text: title }),
+        h("div", { class: "rc-level" }, h("span", { text: band === "none" ? t("not_scored") : t("band_long_" + band) }),
+          done ? h("span", { class: "rc-done" }, icon("check", "ic tiny"), t("sum_approved")) : null,
+          verdictBadge(r.override),
           r.starred ? h("span", { class: "tag tag-star", title: t("tag_star_tip"), text: t("tag_star") }) : null,
           r.labelled ? h("span", { class: "tag tag-lab", title: t("tag_labelled_tip"), text: t("tag_labelled") }) : null,
           r.example ? h("span", { class: "tag tag-ex", title: t("tag_example_tip"), text: t("tag_example") }) : null,
           r.source === "manual" ? h("span", { class: "tag", text: t("tag_manual") }) : null),
+        h("a", { class: "rc-title", href, text: title }),
         reason ? h("p", { class: "rc-reason", title: reason, text: reason }) : null,
-        h("div", { class: "rc-meta" }, h("span", { class: `rc-level-txt lvl-${band}`, text: band === "none" ? t("not_scored") : t("band_long_" + band) }),
-          h("span", { text: " · " }), h("span", { class: "case", text: meta[0] }), h("span", { text: " · " + meta.slice(1).join(" · ") }))),
-      h("div", { class: "rc-side" },
-        h("div", { class: "rc-status" }, sumPills(r), verdictBadge(r.override)),
-        h("a", { class: "btn-pill soft", href, text: t("read") })));
+        h("div", { class: "rc-meta" }, h("span", { class: "case", text: meta[0] }), h("span", { text: " · " + meta.slice(1).join(" · ") }))),
+      h("a", { class: "btn-pill soft rc-read", href, text: t("read") }));
     return card;
   }
 
