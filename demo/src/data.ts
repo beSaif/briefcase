@@ -86,4 +86,9 @@ export function zoom(from: number, point: { x: number; y: number; s: number }, u
 }
 
 /** Keys must be in time order. Example: ...zoom(after('dials', 0), { x: 768, y: 432, s: 1.25 }, after('reply', 0), 0) */
-export const CAMERA: Key[] = [k(0, WIDE)]
+const POPUP = { x: 965, y: 530, s: 1.25 } // "How we got 75": its text is too small to read at full width
+export const CAMERA: Key[] = [
+  k(0, WIDE),
+  // ease in once the popup is open, hold, and jump back out on the cut to the cite clip
+  k(after('score', 2.2), WIDE), k(after('score', 3.0), POPUP), k(after('cite', 0), POPUP), k(after('cite', 0), WIDE),
+]

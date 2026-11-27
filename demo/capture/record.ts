@@ -60,7 +60,7 @@ async function main() {
     await fill('start')
     await cut()
 
-    // 2. the list: 29 picked from 2,096, each with its reason; Read flies the card into the ruling page ----------------------------------------
+    // 2. the list: 29 important, 12 maybe of 2,096; Read flies the card into the ruling page ----------------------------------------
     /** Move the cursor onto an element that is already on screen, without scrolling (point() re-centres). */
     const aim = async (target: ReturnType<Page['locator']>) => {
       const box = await target.first().boundingBox()
@@ -89,21 +89,36 @@ async function main() {
     await fill('list')
     await cut()
 
-    // 3. the ruling: why it matters, and the brief ----------------------------------------------------
+    // 3. the ruling: the case, in a line or two ---------------------------------------------------------
     await page.waitForURL(`**/#/d/${RULING}*`)
     await page.locator('.sum-card').waitFor()
     await settle(page)
     await roll(page, 'ruling')
     await hold(1200)
-    await point(page, page.locator('.dec-hero').first())
-    await hold(3800)
-    await point(page, page.locator('#pane-de .sum-title').first())
-    await fill('ruling', 1.4)
-    await smoothScroll(page, 330, 1100)
+    await aim(page.locator('.dec-hero .hero-title'))
+    await hold(3000)
+    await aim(page.locator('.dec-hero .expl'))
+    await hold(3500)
+    await aim(page.locator('#pane-de .sum-title'))
     await fill('ruling')
     await cut()
 
-    // 4. the original ruling beside the brief: click a cited consideration, it jumps there; step to the next -----
+    // 4. how the score came about ------------------------------------------------------------------------
+    await roll(page, 'score')
+    await hold(400)
+    await click(page, page.getByRole('button', { name: 'How we got this score' }))
+    await page.locator('.how-dlg').waitFor()
+    await hold(1500)
+    await aim(page.locator('.how-dlg h2, .how-dlg .how-top').first())
+    await hold(2500)
+    await aim(page.locator('.how-dlg').getByText('of the rulings that scored'))
+    await fill('score')
+    await cut()
+
+    // 5. the original ruling beside the brief: click a cited paragraph, it jumps there; step to the next ---
+    await page.keyboard.press('Escape')
+    await page.locator('.how-dlg').waitFor({ state: 'hidden' })
+    await page.evaluate('window.scrollTo(0, 330)')
     await roll(page, 'cite')
     await hold(600)
     await aim(page.locator('.cite-nav .cite-lbl'))
@@ -119,17 +134,92 @@ async function main() {
     await fill('cite')
     await cut()
 
-    // 5. French brief, and its checks ------------------------------------------------------------------
+    // 6. French brief, and its checks ------------------------------------------------------------------
     await page.evaluate('window.scrollTo(0, 0)')
     await roll(page, 'french')
     await hold(500)
     await click(page, page.getByRole('tab', { name: /French/ }))
-    await hold(2600)
+    await hold(3500)
     await point(page, page.locator('#pane-fr .meta-box').first())
     await fill('french')
     await cut()
 
-    // 6. approve both: the case opens ------------------------------------------------------------------
+    // 7. fix the French: "glissade" is feminine; save; show the changes from the AI draft --------------
+    await roll(page, 'edit')
+    await hold(300)
+    // back up from the checks box first: point()'s smooth scroll is too long here to measure the button mid-way
+    await smoothScroll(page, -(await page.evaluate('window.scrollY') as number), 900)
+    await hold(300)
+    await click(page, page.locator('#pane-fr').getByRole('button', { name: 'Edit text' }))
+    const ta = page.locator('#pane-fr .ed-text')
+    await ta.waitFor()
+    await hold(600)
+    /** Select `len` chars at `from` inside the first occurrence of `needle` and type over them, like a person would. */
+    const fix = async (needle: string, from: number, len: number, text: string) => {
+      const at = async () =>
+        // a real function, not a string: a string is evaluated as an expression and never gets the argument.
+        // No named functions inside, or tsx injects __name, which the page doesn't have.
+        await ta.evaluate((el: HTMLTextAreaElement, needle: string) => {
+          const i = el.value.indexOf(needle)
+          if (i < 0) return null
+          const cs = getComputedStyle(el)
+          const d = document.createElement('div')
+          for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'wordSpacing', 'paddingTop', 'paddingLeft', 'paddingRight', 'borderTopWidth', 'borderLeftWidth', 'borderRightWidth', 'boxSizing', 'width'])
+            (d.style as unknown as Record<string, string>)[k] = (cs as unknown as Record<string, string>)[k]
+          Object.assign(d.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', top: '0', left: '0' })
+          d.textContent = el.value.slice(0, i)
+          const s = document.createElement('span')
+          s.textContent = needle
+          d.appendChild(s)
+          document.body.appendChild(d)
+          const r = el.getBoundingClientRect()
+          const out = { i, x: r.left + s.offsetLeft + 14, y: r.top + s.offsetTop + s.offsetHeight / 2 - el.scrollTop }
+          d.remove()
+          return out
+        }, needle)
+      let p = await at()
+      if (!p) throw new Error(`"${needle}" not in the French text`)
+      if (p.y < 160 || p.y > 650) {
+        await smoothScroll(page, p.y - 405, 900)
+        p = (await at())!
+      }
+      await moveTo(page, p.x, p.y)
+      await hold(250)
+      await page.mouse.down(); await page.mouse.up()
+      await ta.evaluate((el: HTMLTextAreaElement, r: number[]) => { el.focus(); el.setSelectionRange(r[0], r[1]) }, [p.i + from, p.i + from + len])
+      await hold(450)
+      await page.keyboard.type(text, { delay: 60 })
+      await hold(300)
+    }
+    await fix('aucun glissade', 0, 5, 'aucune')
+    await fix('n’est mentionné;', 6, 9, 'mentionnée')
+    await fix('un glissade suivi', 0, 17, 'une glissade suivie')
+    /** Smooth-scroll a far-off button into view first, then click: point() measures it mid-scroll and misses. */
+    const press = async (target: ReturnType<Page['locator']>) => {
+      await target.first().waitFor()
+      const box = (await target.first().boundingBox())!
+      const dy = box.y + box.height / 2 - 405
+      if (Math.abs(dy) > 250) await smoothScroll(page, dy, 900)
+      await click(page, target)
+    }
+    await press(page.locator('#pane-fr').getByRole('button', { name: 'Save', exact: true }))
+    await page.locator('.toast', { hasText: 'Saved' }).first().waitFor()
+    await hold(700)
+    await press(page.locator('#pane-fr').getByRole('button', { name: 'Changes from the AI draft' }))
+    await hold(1500)
+    await fill('edit')
+    await cut()
+
+    // Off camera: the passage re-check flags the corrected sentence, because Apertus answers with a French
+    // paraphrase that can't be found word for word in the German ruling (a false positive). Let its toast
+    // come and go, and show the German tab, before rolling again.
+    await page.locator('.toast', { hasText: 'no passage' }).first().waitFor({ timeout: 60_000 }).catch(() => {})
+    await page.locator('.toast', { hasText: 'no passage' }).first().waitFor({ state: 'hidden', timeout: 30_000 }).catch(() => {})
+    await page.getByRole('tab', { name: /German/ }).click()
+    await page.evaluate('window.scrollTo(0, 0)')
+    await hold(500)
+
+    // 8. approve both: the case opens ------------------------------------------------------------------
     await roll(page, 'approve')
     await hold(400)
     await click(page, page.getByRole('button', { name: 'Looks good. Approve' }))
@@ -138,17 +228,19 @@ async function main() {
     await fill('approve')
     await cut()
 
-    // 7. a borderline Maybe: open it, mark it Not important --------------------------------------------------
+    // 9. a Maybe that isn't Suva's business: mark it Not important ---------------------------------------
     await page.goto(`${BASE}/#/`)
     await page.locator('.rcard').first().waitFor()
     await settle(page)
+    await page.locator('input.filter-q').fill('') // the list keeps the "686" filter from the list clip
+    await page.locator('.rcard', { hasText: '8C_256/2025' }).waitFor()
     await moveTo(page, 700, 300)
     await roll(page, 'notimportant')
     await hold(500)
     await click(page, page.locator('.band-seg button', { hasText: 'Maybe' }))
     await hold(500)
-    await type(page, page.locator('input.filter-q'), '503', { cps: 8, lead: 3 })
-    const maybe = page.locator('.rcard', { hasText: '8C_503/2024' })
+    await type(page, page.locator('input.filter-q'), '8C_72', { cps: 10, lead: 5 })
+    const maybe = page.locator('.rcard', { hasText: '8C_72/2026' })
     await maybe.waitFor() // the filter applies after a short debounce (matters when replayed fast)
     await hold(400)
     await click(page, maybe.getByRole('link', { name: 'Read' }), { settle: 100 })
@@ -160,22 +252,44 @@ async function main() {
     await fill('notimportant')
     await cut()
 
-    // 8. what it learned: the approval and the call just made ---------------------------------------------------
-    await page.goto(`${BASE}/#/log`)
-    await page.locator('.learn-n').first().waitFor()
+    // 10. summarise any ruling: search last July's 8C_178/2025, hit Summarise (the model's wait is cut) ----
+    await page.goto(`${BASE}/#/search`)
+    await page.locator('button.try.case').waitFor()
     await settle(page)
-    await moveTo(page, 900, 420)
-    await roll(page, 'learned')
-    await hold(800)
-    await aim(page.locator('.learn').first())
-    await hold(3200)
-    await aim(page.locator('.learn').nth(1))
-    await hold(2600)
-    await aim(page.locator('.log-grid tbody tr').first())
-    await fill('learned')
+    await moveTo(page, 720, 300)
+    await roll(page, 'summarise')
+    await hold(600)
+    await click(page, page.locator('button.try.case'))
+    const hit = page.locator('a.hit-row', { hasText: '8C_178/2025' }).first()
+    await hit.waitFor()
+    await hold(900)
+    await click(page, hit.locator('.case'), { settle: 100 })
+    await page.locator('.sum-card').waitFor()
+    await hold(1200)
+    await aim(page.locator('#pane-de .empty-sum p').first())
+    await fill('summarise', 2.2)
+    await click(page, page.locator('#pane-de').getByRole('button', { name: 'Summarise' }))
+    await hold(1200)
+    await fill('summarise')
     await cut()
 
-    // 9. Ask Apertus on the list: hover the briefcase (the A peeks out), ask, the answer starts ---------------
+    // 11. the new brief: its style models include the one just fixed; then Suva's own, side by side -----
+    await page.locator('#pane-de .sum-title').waitFor({ timeout: 480_000 })
+    await page.locator('#pane-de .shots').waitFor({ timeout: 60_000 })
+    await hold(2500) // let the "ready" toast pass
+    await page.evaluate('window.scrollTo(0, 0)')
+    await moveTo(page, 420, 560)
+    await roll(page, 'compare')
+    await hold(600)
+    await point(page, page.locator('#pane-de .shots'))
+    await hold(3800)
+    await press(page.locator('#pane-de').getByRole('button', { name: "Suva's own" }))
+    await hold(1200)
+    await aim(page.locator('#pane-de .note-box'))
+    await fill('compare')
+    await cut()
+
+    // 12. Ask Apertus on the list: hover the briefcase (the A peeks out), ask, the answer starts ---------------
     await page.goto(`${BASE}/#/`)
     await page.locator('.rcard').first().waitFor()
     await settle(page)
@@ -198,7 +312,7 @@ async function main() {
     const asked = keptAsk && lastAsk ? lastAsk.until - lastAsk.from : (Date.now() - askAt) / 1000
     await cut()
 
-    // 10. the finished answer (the rest of the model's wait is cut; retried off camera if it fails) ------------
+    // 13. the finished answer (the rest of the model's wait is cut; retried off camera if it fails) ------------
     const answered = page.locator('.chat-msg.bot:not(.streaming) .chat-meta')
     for (let i = 0; i < 3 && !(await answered.count()); i++) {
       await answered.or(page.locator('.chat-msg.bot.err')).first().waitFor({ timeout: 180_000 })
@@ -215,7 +329,7 @@ async function main() {
     await fillTo(need('ask') - asked)
     await cut()
 
-    // 11. nothing missed? the test (stats load off camera) ------------------------------------------------
+    // 14. nothing missed? the test (stats load off camera) ------------------------------------------------
     await page.locator('.chat-x').click()
     await page.goto(`${BASE}/#/validation`)
     await page.getByText('in our top 30').first().waitFor({ timeout: 60_000 })
@@ -231,7 +345,7 @@ async function main() {
     await fill('missed')
     await cut()
 
-    // 12. the numbers, quarter by quarter; its last frame holds under the closing line -------------------------------------------------------------------
+    // 15. the numbers, quarter by quarter; its last frame holds under the closing line -------------------------------------------------------------------
     await roll(page, 'numbers')
     await point(page, page.getByText('in our top 30').first())
     await hold(3800)

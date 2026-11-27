@@ -9,54 +9,84 @@
     "name": "list",
     "who": "",
     "from": 12.767,
-    "until": 26
+    "until": 27.6
   },
   {
     "name": "ruling",
     "who": "",
-    "from": 26,
-    "until": 37.433
+    "from": 27.6,
+    "until": 43.2
+  },
+  {
+    "name": "score",
+    "who": "",
+    "from": 43.2,
+    "until": 56.267
   },
   {
     "name": "cite",
     "who": "",
-    "from": 37.433,
-    "until": 48.067
+    "from": 56.267,
+    "until": 68.833
   },
   {
     "name": "french",
     "who": "",
-    "from": 48.067,
-    "until": 59.2
+    "from": 68.833,
+    "until": 85
+  },
+  {
+    "name": "edit",
+    "who": "",
+    "from": 85,
+    "until": 102
   },
   {
     "name": "approve",
     "who": "",
-    "from": 59.2,
-    "until": 64.4
+    "from": 102,
+    "until": 107.267
+  },
+  {
+    "name": "notimportant",
+    "who": "",
+    "from": 107.267,
+    "until": 120.4
+  },
+  {
+    "name": "summarise",
+    "who": "",
+    "from": 120.4,
+    "until": 131.033
+  },
+  {
+    "name": "compare",
+    "who": "",
+    "from": 131.033,
+    "until": 144.667
   },
   {
     "name": "ask",
     "who": "",
-    "from": 64.4,
-    "until": 74.067
+    "from": 144.667,
+    "until": 153.8
   },
   {
     "name": "chat",
     "who": "",
-    "from": 74.067,
-    "until": 76.733
+    "from": 153.8,
+    "until": 157.2
   },
   {
     "name": "missed",
     "who": "",
-    "from": 76.733,
-    "until": 88.333
+    "from": 157.2,
+    "until": 167.8
   },
   {
     "name": "numbers",
     "who": "",
-    "from": 88.333,
-    "until": 104.567
+    "from": 167.8,
+    "until": 185.4
   }
 ]

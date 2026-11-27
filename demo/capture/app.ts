@@ -49,6 +49,9 @@ export async function startApp(): Promise<() => void> {
   mkdirSync(RUN, { recursive: true })
   // APFS clone: instant, and the 470 MB pristine copy stays untouched
   for (const f of readdirSync(PRISTINE)) if (f.startsWith('suva.db')) execFileSync('cp', ['-c', join(PRISTINE, f), join(RUN, f)])
+  // the fitted triage model: without it "How we got this score" can't show the factor breakdown
+  const model = join(REPO, 'var', 'triage_model.json')
+  if (existsSync(model)) execFileSync('cp', [model, join(RUN, 'triage_model.json')])
   try {
     execFileSync('lsof', ['-t', '-i', `:${PORT}`, '-sTCP:LISTEN'])
     throw new Error(`port ${PORT} is busy; stop that server or set DEMO_BASE to another port`)
