@@ -1,6 +1,6 @@
 // Triage inbox: every decision of a period, sortable and filterable client-side (2,000+ rows, instant).
 import { h, add, clear, icon, api, saveBlob, fmtDate, debounce, store, caseKey } from "./util.js";
-import { t, getLang, sumLang, poolLabel, num } from "./i18n.js";
+import { t, getLang, sumLang, poolLabel, poolEyebrow, num } from "./i18n.js";
 import { S, on, loadList, startJobs, toast, errText, defaultPool } from "./state.js";
 
 const PAGE = 150;
@@ -124,7 +124,7 @@ export function mount(root, params) {
     const high = items.filter((r) => r.band === "high");
     const done = high.filter((r) => r.summary_de === "approved" && r.summary_fr === "approved").length;
     add(clear(headline),
-      h("p", { class: "eyebrow", text: poolLabel(f.pool) }),
+      h("p", { class: "eyebrow", text: poolEyebrow(f.pool) }),
       h("h1", { text: high.length ? t("head_matter", { k: num(high.length) }) : poolLabel(f.pool) }),
       h("p", { class: "lead-l", text: t("head_from", { n: num(n) }) }),
       high.length ? h("div", { class: "done-progress" },
@@ -146,6 +146,8 @@ export function mount(root, params) {
     for (const r of base) n[r.score == null ? "none" : (r.band || "low")]++;
     clear(bandSeg);
     for (const b of ["all", "high", "medium", "low", "none"]) {
+      // like the design, the tabs are just the bands; "all" only shows for an old link that still asks for it
+      if (b === "all" && f.band !== "all") continue;
       if (b === "none" && !n.none && f.band !== "none") continue;
       if (b !== "all" && b !== "none" && !n[b] && f.band !== b && n.none === n.all) continue;
       bandSeg.append(h("button", { type: "button", class: `seg-btn band-${b} ${f.band === b ? "on" : ""}`, "aria-pressed": f.band === b ? "true" : "false",
