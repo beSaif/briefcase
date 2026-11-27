@@ -32,3 +32,7 @@ data/**
 !data/*/index.jsonl
 !data/*/raw/news/*.html
 data/aug-nov-2026/**
+
+# Runtime state (SQLite DB, LLM cache) — rebuilt from data/ + results/
+var/
+*.zip
