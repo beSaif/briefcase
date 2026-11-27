@@ -94,7 +94,7 @@ Rules for the driver: click on the **bold** words in the script, not before. If 
 
 > Missing a ruling is worse than flagging an extra one.
 > So we tested Briefcase on Suva's own list, October to March.
-> It found **54 of 58**. The 4 it missed are all disability insurance. We know where to look.
+> It put **57 of 59** in its top 100. The 2 it missed are both disability insurance. We know where to look.
 
 *Driver: header → **Settings**, untick "Hide procedure-only rulings". Counter: "10 more than before".*
 
@@ -121,7 +121,7 @@ If most hands went to B, add: *"You guessed it from the length. Not from the law
 
 > Apertus reads every ruling and writes every brief.
 > Open weights, running on Swiss servers. No closed API anywhere.
-> 2,096 rulings in. 43 briefs out.
+> 2,096 rulings in. 43 that matter.
 >
 > **Briefcase. Every case, briefed.**
 
@@ -150,7 +150,7 @@ Re-check these after the last pipeline run. The prototype numbers are a rule-onl
 |---|---|---|---|
 | 2,096 | rulings **decided** Apr to Jun 2026 | `data/q2-2026-decided`, the app's default pool | ✅ what the Reading screen counts to. By **publication** date it's 2,011 (`data/q2-2026`) |
 | 43 | rulings marked Important | the real app: band "high" in the default pool (`q2-2026-decided`, 2,096 rulings) | ✅ what the app and the prototype show |
-| 54 of 58 | Suva's Oct 2025 to Mar 2026 cases found, under Important + Maybe | canvas note | ⚠️ the xlsx has 59 BGer cases. Rerun `evaluate` and fix the number |
+| 57 of 59 | Suva's Oct 2025 to Mar 2026 cases in the top 100, scored by a model that hadn't seen that quarter | `results/triage_eval.json`, pooled recall@100 = 0.966; the 2 misses are 8C_450/2025 and 9C_311/2025, both IV | ✅ what the app's track record shows |
 
 "About 160 a week" is 2,096 over 13 weeks.
 

@@ -294,6 +294,87 @@ def _cross_check(out: dict) -> None:
         out[l]["meta"]["verification"].setdefault("notices", []).append(msg)
 
 
+def recheck(c, decision_id: str, lang: str, text: str, meta: dict) -> dict:
+    """Re-run the deterministic checks (verify.check: references, articles, outcome, figures, terms, length) on a
+    lawyer-edited text and return the updated meta. No LLM call. The AI draft's report described another text, so
+    it is replaced; the Apertus passage check (grounding) is dropped, not carried over. If the judgement can't be
+    read, the stale report is removed rather than shown as if it applied."""
+    meta = dict(meta)
+    meta.pop("checks", None)
+    meta.pop("verification", None)
+    try:
+        src = S.load(c, decision_id)
+        lt = meta.get("length_target") or {}
+        n_words = (lt["target"], lt["min"], lt["max"]) if all(lt.get(k) for k in ("target", "min", "max")) else None
+        notes = meta.get("analysis") or None
+        rep = verify.check(text, src, lang, n_words, notes=notes)
+    except Exception as e:  # noqa: BLE001 - a failed check must not block saving the lawyer's text
+        meta["recheck_error"] = str(e)[:200]
+        return meta
+    rep["checked"] = "edited_text"
+    meta["verification"], meta["checks"] = rep, verify.checklist(rep, lang, notes)
+    meta.pop("recheck_error", None)
+    return meta
+
+
+def changed_sentences(text: str, meta: dict) -> list[str]:
+    """Checkable sentences of `text` that are not in the AI draft: what the lawyer wrote or rewrote."""
+    draft = (meta.get("ai_draft") or {}).get("text")
+    before = set(grounding.sentences(draft)) if draft else set()
+    return [s for s in grounding.sentences(text) if s not in before]
+
+
+def _passage_problem(sentence: str, lang: str) -> str:
+    s = sentence[:220]
+    return (f"Apertus fand im Urteil keine Stelle, die diesen Satz belegt – bitte prüfen: «{s}»" if lang == "de" else
+            f"Apertus n'a trouvé dans l'arrêt aucun passage qui étaye cette phrase – à vérifier : « {s} »")
+
+
+def passage_check(c, decision_id: str, langs=("de", "fr"), force: bool = False,
+                  on_progress: Callable[[str], None] | None = None) -> dict:
+    """After a lawyer's save: Apertus names the supporting passage for every sentence the lawyer added or changed
+    (grounding.locate), code verifies the quote is in the judgement. Only changed sentences are checked: on whole
+    AI drafts this check flagged a third of all sentences, mostly correct ones (docs/audit/grounding_eval.json).
+    Results are cached per sentence in meta["passage_cache"]; a flag is added to the verification problems.
+    The stored text is re-read before writing, so a save made meanwhile is checked too (up to 3 rounds)."""
+    src = S.load(c, decision_id)
+    out: dict = {}
+    for lang in langs:
+        for _ in range(3):
+            row = c.execute("SELECT text, status, meta FROM summaries WHERE id=? AND lang=?",
+                            (decision_id, lang)).fetchone()
+            if not row or not row["text"] or (row["status"] == "generated" and not force):
+                break   # no summary, or an untouched AI draft: nothing written by the lawyer to check
+            text, meta = row["text"], json.loads(row["meta"] or "{}")
+            todo = changed_sentences(text, meta)
+            cache = dict(meta.get("passage_cache") or {})
+            ask = [s for s in todo if s not in cache]
+            if ask:
+                if on_progress:
+                    on_progress(f"{lang.upper()}: {len(ask)} Satz/Sätze am Urteil prüfen" if lang == "de"
+                                else f"{lang.upper()}: {len(ask)} phrase(s) vérifiée(s) dans l'arrêt")
+                for r in grounding.locate(text, src, lang, sents=ask):
+                    cache[r["sentence"]] = {k: r.get(k) for k in ("quote", "where", "quote_score")}
+            flags = [s for s in todo if (cache.get(s) or {}).get("quote_score", 0) < grounding.MIN_QUOTE]
+            now = c.execute("SELECT text, meta FROM summaries WHERE id=? AND lang=?", (decision_id, lang)).fetchone()
+            if not now or now["text"] != text:
+                continue   # saved again while Apertus was reading: check the new text
+            meta = json.loads(now["meta"] or "{}")
+            meta["passage_cache"] = {s: cache[s] for s in todo if s in cache}  # keep only sentences still in the text
+            rep = meta.get("verification") or {"problems": [], "warnings": [], "notices": []}
+            prefix = _passage_problem("", lang).split("«")[0]
+            rep["problems"] = [p for p in rep.get("problems", []) if not p.startswith(prefix)]
+            rep["problems"] += [_passage_problem(s, lang) for s in flags]
+            rep["passages"] = {"checked": len(todo), "flagged": flags}
+            meta["verification"] = rep
+            c.execute("UPDATE summaries SET meta=? WHERE id=? AND lang=? AND text=?",
+                      (json.dumps(meta, ensure_ascii=False), decision_id, lang, text))
+            c.commit()
+            out[lang] = {"checked": len(todo), "flagged": len(flags)}
+            break
+    return out
+
+
 # ------------------------------------------------------------------ public API
 def _stored(c, decision_id: str) -> dict:
     out = {}

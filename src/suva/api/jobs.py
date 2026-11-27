@@ -21,6 +21,7 @@ KINDS = {
     # kind: (module, function)
     "score": ("suva.triage", "score_decision"),
     "summarize": ("suva.summarize", "summarize_decision"),
+    "passages": ("suva.summarize.pipeline", "passage_check"),   # after a lawyer's save (see save_summary)
 }
 
 
@@ -126,7 +127,7 @@ class Jobs:
                 if c is None:
                     c = store.connect()
                 fn = resolve(kind)
-                if kind == "summarize":
+                if kind in ("summarize", "passages"):
                     result = fn(c, did, langs=tuple(kwargs.get("langs") or ("de", "fr")),
                                 force=bool(kwargs.get("force")),
                                 on_progress=lambda msg, _jid=jid: self._update(_jid, step=str(msg)[:300]))

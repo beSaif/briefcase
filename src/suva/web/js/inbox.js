@@ -43,7 +43,7 @@ export function mount(root, params) {
   const exportMenu = menu(t("export"), "download", [
     [t("export_view_xlsx"), () => exportView("xlsx")],
     [t("export_view_csv"), () => exportView("csv")],
-    [t("export_top30"), () => download(`/api/export/list.xlsx?pool=${encodeURIComponent(f.pool)}&top=30&lang=${getLang()}`)],
+    [t("export_top30"), () => download(`/api/export/list.xlsx?pool=${encodeURIComponent(f.pool)}&top=30&lang=${sumLang()}`)],
     [t("export_approved_zip"), () => download(`/api/export/summaries.zip?pool=${encodeURIComponent(f.pool)}&author=${encodeURIComponent(store("author") || "")}`)],
   ]);
 
@@ -263,9 +263,10 @@ export function mount(root, params) {
     if (!selected.size) return;
     add(clear(bulk),
       h("b", { text: t("selected", { n: num(selected.size) }) }),
-      h("button", { type: "button", class: "btn primary small", onclick: async () => {
-        try { const js = await startJobs([...selected], "summarize"); toast(t("jobs_started", { n: js.length }), "ok"); } catch (e) { toast(errText(e), "err"); }
-      } }, icon("spark"), t("summarise_selected")),
+      S.meta && S.meta.modules && S.meta.modules.summarize === false ? null
+        : h("button", { type: "button", class: "btn primary small", onclick: async () => {
+          try { const js = await startJobs([...selected], "summarize"); toast(t("jobs_started", { n: js.length }), "ok"); } catch (e) { toast(errText(e), "err"); }
+        } }, icon("spark"), t("summarise_selected")),
       h("button", { type: "button", class: "btn small", onclick: () => exportView("xlsx", true) }, icon("download"), t("export_selected")),
       h("button", { type: "button", class: "link-btn", text: t("clear_selection"), onclick: () => { selected.clear(); apply(window.scrollY); } }));
   }
@@ -274,7 +275,7 @@ export function mount(root, params) {
     try {
       const order = (onlySelected ? rows.filter((r) => selected.has(r.id)) : rows).map((r) => r.id);
       saveBlob(await api("/api/export/list", { method: "POST", blob: true,
-        body: { ids: order, format, lang: getLang(), name: "BG_Urteile_" + f.pool } }));
+        body: { ids: order, format, lang: sumLang(), name: "BG_Urteile_" + f.pool } }));
     } catch (e) { toast(errText(e), "err"); }
   }
   async function download(url) {

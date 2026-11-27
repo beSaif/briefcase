@@ -83,7 +83,7 @@ class OverrideIn(BaseModel):
 
 
 class JobIn(BaseModel):
-    kind: Literal["summarize", "score"] = "summarize"
+    kind: Literal["summarize", "score", "passages"] = "summarize"
     force: bool = False
     langs: list[Literal["de", "fr"]] = Field(default_factory=lambda: ["de", "fr"])
 
@@ -243,7 +243,9 @@ def create_app(job_workers: int = 2) -> FastAPI:
 
     def modules() -> dict:
         if state["modules"] is None or time.time() - state["modules_at"] > 30:
-            state["modules"] = {"score": available("score"), "summarize": available("summarize")}
+            # summaries need Apertus: without a key the buttons would only fail, so the UI hides them
+            state["modules"] = {"score": available("score"),
+                                "summarize": available("summarize") and bool(config.LLM_API_KEY)}
             state["modules_at"] = time.time()
         return state["modules"]
 
@@ -363,6 +365,12 @@ def create_app(job_workers: int = 2) -> FastAPI:
         status = "approved" if body.approve else "edited"
         store.upsert_summary(c, did, lang, title=body.title.strip(), text=body.text.strip(), status=status,
                              model=(old or {}).get("model") or "", meta=meta)
+        # the stored checks describe the old text: check the lawyer's text again (deterministic, no LLM)
+        try:
+            from ..summarize.pipeline import recheck
+            meta = recheck(c, did, lang, body.text.strip(), meta)
+        except ImportError:
+            meta = {k: v for k, v in meta.items() if k not in ("checks", "verification")}
         store.add_feedback(c, did, "summary_edit", {
             "lang": lang, "status": status,
             "before": {"title": old["title"], "text": old["text"], "status": old["status"]} if old else None,
@@ -371,7 +379,13 @@ def create_app(job_workers: int = 2) -> FastAPI:
         if body.approve:
             store.add_feedback(c, did, "summary_approve", {"lang": lang})
         reindex(c, [did])
-        return summaries_of(c, did)[lang]
+        out = summaries_of(c, did)[lang]
+        # with Apertus connected, check the sentences the lawyer wrote against the judgement, in the background
+        if modules()["summarize"]:
+            out["passage_job"] = jobs.submit("passages", did, store.row(c, "SELECT case_number FROM decisions "
+                                                                           "WHERE id=?", (did,))["case_number"],
+                                             langs=[lang])
+        return out
 
     @app.post("/api/decisions/{did}/summaries/{lang}/status")
     def set_status(did: str, lang: Literal["de", "fr"], body: StatusIn) -> dict:

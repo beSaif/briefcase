@@ -126,9 +126,11 @@ def prompt(lang: str, src: "S.Source", sents: list[str]) -> list[dict]:
     return [{"role": "system", "content": sys_}, {"role": "user", "content": user}]
 
 
-def locate(text: str, src: "S.Source", lang: str, model: str | None = None) -> list[dict]:
-    """[{"sentence", "quote", "where", "quote_score"}] for every checkable sentence (one Apertus call)."""
-    sents = sentences(text)
+def locate(text: str, src: "S.Source", lang: str, model: str | None = None,
+           sents: list[str] | None = None) -> list[dict]:
+    """[{"sentence", "quote", "where", "quote_score"}] for every checkable sentence (one Apertus call).
+    `sents` = only these sentences (e.g. the ones a lawyer changed) instead of all of `text`."""
+    sents = sentences(text) if sents is None else sents
     if not sents:
         return []
     obj = llm.chat_json(prompt(lang, src, sents), model=model, max_tokens=MAX_TOKENS)

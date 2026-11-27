@@ -66,7 +66,7 @@ const DICT = {
     no_summary: "No summary yet.",
     no_summary_hint: "One click writes the German and the French summary (about 1 to 3 minutes). You can keep working meanwhile.",
     edit: "Edit text", save: "Save", save_approve: "Save and approve", cancel: "Cancel",
-    approve: "Approve", reopen: "Undo approval", saved: "Saved", approved_msg: "Approved",
+    approve: "Approve", reopen: "Undo approval", saved: "Saved", approved_msg: "Approved", saved_problems: "Saved. The check found {n} problem(s) in your text.",
     title_ph: "Title", text_ph: "Summary text",
     chars: "{n} characters", words: "{n} words",
     verification: "Checks", details: "Technical details",
@@ -81,14 +81,14 @@ const DICT = {
     other_decision: "Same number, other ruling of {d}",
     status_generated: "AI draft", status_edited: "Edited", status_approved: "Approved",
     updated: "changed {d}",
-    jobs: "Running", jobs_none: "Nothing running.", job_summarize: "Summary", job_score: "Scoring",
+    jobs: "Running", jobs_none: "Nothing running.", job_summarize: "Summary", job_score: "Scoring", job_passages: "Passage check", passages_flagged_toast: "{c}: {n} sentence(s) with no passage in the ruling. Check the red items.",
     job_queued: "waiting", job_running: "running", job_done: "done", job_error: "error",
     job_done_toast: "{kind} for {c} is ready.", job_error_toast: "{kind} for {c} failed.",
     err_module_missing: "Not available on this server yet (module missing).",
     err_function_missing: "Not available on this server yet.",
     err_llm_error: "The language model (Apertus) is not reachable or returned an error.",
     err_failed: "Something went wrong.",
-    module_off_summarize: "Summarising is not available (module suva.summarize missing).",
+    module_off_summarize: "Summarising is off: this server has no connection to Apertus.",
     module_off_score: "Scoring is not available (module suva.triage missing).",
     working: "Writing", elapsed: "{s} s",
     search_title: "Search all rulings",
@@ -171,7 +171,7 @@ const DICT = {
     regenerate_one: "Write {l} again", regenerate_both: "Write both again", words_target: "(usual {a} to {b})",
     job_waiting: "Waiting", job_keep_working: "You can keep working. The result appears here by itself.",
     v_cons_ok: "Cited considerations exist in the ruling:", v_arts_ok: "Cited articles appear in the ruling:",
-    v_outcome_ok: "Outcome matches the judgment ({o}).", v_numbers_ok: "Amounts, percentages and dates appear in the ruling.",
+    v_outcome_ok: "Outcome matches the judgment ({o}).", v_numbers_ok: "Amounts, percentages and dates appear in the ruling.", v_passages_ok: "Each of your {n} new sentences has a passage in the ruling.", v_passages_run: "Apertus is checking your sentences against the ruling…",
     v_repaired: "The first draft had problems and was fixed automatically.",
     v_fewshot: "Style models:", v_expert: "(edited by you)", model: "Model", warning: "Note", duration: "Time",
     outcome_rejected: "dismissed", outcome_admitted: "upheld", outcome_partially_admitted: "partly upheld",
@@ -260,7 +260,7 @@ const DICT = {
     no_summary: "Noch keine Zusammenfassung.",
     no_summary_hint: "Mit einem Klick erstellt das System die deutsche und die französische Fassung (dauert ca. 1–3 Minuten). Sie können währenddessen weiterarbeiten.",
     edit: "Bearbeiten", save: "Speichern", save_approve: "Speichern & freigeben", cancel: "Abbrechen",
-    approve: "Freigeben", reopen: "Freigabe zurückziehen", saved: "Gespeichert", approved_msg: "Freigegeben",
+    approve: "Freigeben", reopen: "Freigabe zurückziehen", saved: "Gespeichert", approved_msg: "Freigegeben", saved_problems: "Gespeichert. Die Prüfung fand {n} Problem(e) im Text.",
     title_ph: "Titel", text_ph: "Text der Zusammenfassung",
     chars: "{n} Zeichen", words: "{n} Wörter",
     verification: "Prüfhinweise", details: "Technische Details",
@@ -276,14 +276,14 @@ const DICT = {
     status_generated: "KI-Entwurf", status_edited: "Bearbeitet", status_approved: "Freigegeben",
     updated: "geändert {d}",
     // jobs
-    jobs: "Aufträge", jobs_none: "Keine laufenden Aufträge.", job_summarize: "Zusammenfassung", job_score: "Bewertung",
+    jobs: "Aufträge", jobs_none: "Keine laufenden Aufträge.", job_summarize: "Zusammenfassung", job_score: "Bewertung", job_passages: "Belegprüfung", passages_flagged_toast: "{c}: {n} Satz/Sätze ohne Beleg im Urteil. Siehe rote Punkte.",
     job_queued: "wartet", job_running: "läuft", job_done: "fertig", job_error: "Fehler",
     job_done_toast: "{kind} für {c} ist fertig.", job_error_toast: "{kind} für {c} fehlgeschlagen.",
     err_module_missing: "Diese Funktion ist auf diesem Server noch nicht verfügbar (Modul fehlt).",
     err_function_missing: "Diese Funktion ist auf diesem Server noch nicht verfügbar.",
     err_llm_error: "Das Sprachmodell (Apertus) ist nicht erreichbar oder hat einen Fehler gemeldet.",
     err_failed: "Unerwarteter Fehler.",
-    module_off_summarize: "Zusammenfassen ist derzeit nicht verfügbar (Modul suva.summarize fehlt).",
+    module_off_summarize: "Zusammenfassen ist aus: Dieser Server ist nicht mit Apertus verbunden.",
     module_off_score: "Bewerten ist derzeit nicht verfügbar (Modul suva.triage fehlt).",
     working: "Wird erstellt …", elapsed: "{s} s",
     // search
@@ -371,7 +371,7 @@ const DICT = {
     regenerate_one: "{l} neu erstellen", regenerate_both: "Beide Sprachen neu erstellen", words_target: "(Richtwert {a}–{b})",
     job_waiting: "In der Warteschlange …", job_keep_working: "Sie können währenddessen weiterarbeiten; das Ergebnis erscheint hier automatisch.",
     v_cons_ok: "Zitierte Erwägungen im Urteil vorhanden:", v_arts_ok: "Zitierte Artikel im Urteil vorhanden:",
-    v_outcome_ok: "Ergebnis stimmt mit dem Dispositiv überein ({o}).", v_numbers_ok: "Beträge, Prozentsätze und Daten im Urteil auffindbar.",
+    v_outcome_ok: "Ergebnis stimmt mit dem Dispositiv überein ({o}).", v_numbers_ok: "Beträge, Prozentsätze und Daten im Urteil auffindbar.", v_passages_ok: "Jeder Ihrer {n} neuen Sätze ist im Urteil belegt.", v_passages_run: "Apertus prüft Ihre Sätze am Urteil…",
     v_repaired: "Der erste Entwurf hatte Befunde und wurde automatisch korrigiert.",
     v_fewshot: "Stilvorlagen:", v_expert: "(von Ihnen bearbeitet)", model: "Modell", warning: "Hinweis", duration: "Dauer",
     outcome_rejected: "abgewiesen", outcome_admitted: "gutgeheissen", outcome_partially_admitted: "teilweise gutgeheissen",
@@ -459,7 +459,7 @@ const DICT = {
     no_summary: "Pas encore de résumé.",
     no_summary_hint: "En un clic, le système rédige la version allemande et la version française (env. 1 à 3 minutes). Vous pouvez continuer à travailler pendant ce temps.",
     edit: "Modifier", save: "Enregistrer", save_approve: "Enregistrer & valider", cancel: "Annuler",
-    approve: "Valider", reopen: "Retirer la validation", saved: "Enregistré", approved_msg: "Validé",
+    approve: "Valider", reopen: "Retirer la validation", saved: "Enregistré", approved_msg: "Validé", saved_problems: "Enregistré. Le contrôle a trouvé {n} problème(s) dans le texte.",
     title_ph: "Titre", text_ph: "Texte du résumé",
     chars: "{n} caractères", words: "{n} mots",
     verification: "Points de contrôle", details: "Détails techniques",
@@ -474,14 +474,14 @@ const DICT = {
     other_decision: "Même numéro, autre arrêt du {d}",
     status_generated: "Projet IA", status_edited: "Modifié", status_approved: "Validé",
     updated: "modifié le {d}",
-    jobs: "Tâches", jobs_none: "Aucune tâche en cours.", job_summarize: "Résumé", job_score: "Évaluation",
+    jobs: "Tâches", jobs_none: "Aucune tâche en cours.", job_summarize: "Résumé", job_score: "Évaluation", job_passages: "Vérification des passages", passages_flagged_toast: "{c} : {n} phrase(s) sans passage dans l'arrêt. Voir les points rouges.",
     job_queued: "en attente", job_running: "en cours", job_done: "terminé", job_error: "erreur",
     job_done_toast: "{kind} pour {c} terminé.", job_error_toast: "{kind} pour {c} a échoué.",
     err_module_missing: "Cette fonction n'est pas encore disponible sur ce serveur (module manquant).",
     err_function_missing: "Cette fonction n'est pas encore disponible sur ce serveur.",
     err_llm_error: "Le modèle de langue (Apertus) est injoignable ou a signalé une erreur.",
     err_failed: "Erreur inattendue.",
-    module_off_summarize: "La fonction de résumé n'est pas disponible (module suva.summarize manquant).",
+    module_off_summarize: "Résumé désactivé : ce serveur n'est pas relié à Apertus.",
     module_off_score: "L'évaluation n'est pas disponible (module suva.triage manquant).",
     working: "Rédaction en cours …", elapsed: "{s} s",
     search_title: "Rechercher dans la base de connaissances",
@@ -565,7 +565,7 @@ const DICT = {
     regenerate_one: "Régénérer {l}", regenerate_both: "Régénérer les deux langues", words_target: "(cible {a}–{b})",
     job_waiting: "En file d'attente …", job_keep_working: "Vous pouvez continuer à travailler ; le résultat s'affichera ici automatiquement.",
     v_cons_ok: "Considérants cités présents dans l'arrêt :", v_arts_ok: "Articles cités présents dans l'arrêt :",
-    v_outcome_ok: "L'issue correspond au dispositif ({o}).", v_numbers_ok: "Montants, pourcentages et dates retrouvés dans l'arrêt.",
+    v_outcome_ok: "L'issue correspond au dispositif ({o}).", v_numbers_ok: "Montants, pourcentages et dates retrouvés dans l'arrêt.", v_passages_ok: "Chacune de vos {n} nouvelles phrases a un passage dans l'arrêt.", v_passages_run: "Apertus vérifie vos phrases dans l'arrêt…",
     v_repaired: "Le premier projet présentait des constats et a été corrigé automatiquement.",
     v_fewshot: "Modèles de style :", v_expert: "(modifié par vous)", model: "Modèle", warning: "Remarque", duration: "Durée",
     outcome_rejected: "rejeté", outcome_admitted: "admis", outcome_partially_admitted: "partiellement admis",
@@ -589,7 +589,13 @@ const DICT = {
 };
 
 const LANGS = ["en", "de", "fr"];
-let lang = "en";
+// a saved choice wins; otherwise the first browser language we have (de-CH -> de, fr-CH -> fr), else English
+function browserLang() {
+  const list = (typeof navigator !== "undefined" && (navigator.languages || [navigator.language])) || [];
+  for (const l of list) { const k = String(l || "").slice(0, 2).toLowerCase(); if (LANGS.includes(k)) return k; }
+  return "en";
+}
+let lang = browserLang();
 try { const v = localStorage.getItem("suva.lang"); if (LANGS.includes(v)) lang = v; } catch (_) { /* storage blocked */ }
 
 export function getLang() { return lang; }

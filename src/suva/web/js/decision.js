@@ -1,7 +1,7 @@
 // Decision view: original judgement | German summary | French summary, with relevance and the lawyer's verdict.
 import { h, add, clear, icon, api, saveBlob, fmtDate, fmtDateTime, store, wordDiff, diffCounts, dropCase } from "./util.js";
 import { t, getLang, sumLang, num } from "./i18n.js";
-import { S, on, activeJobs, startJob, toast, errText, invalidateLists, loadMeta, loadList, defaultPool } from "./state.js";
+import { S, on, activeJobs, startJob, refreshJobs, toast, errText, invalidateLists, loadMeta, loadList, defaultPool } from "./state.js";
 import { scoreBadge, menu } from "./inbox.js";
 
 // same pattern as suva.summarize.source.REF_RE: "E. 4.3.2 und 4.3.3", "consid. 5.1 et 5.2"
@@ -16,6 +16,7 @@ export function mount(root, params) {
   let data = null;
   const offs = [];
   const editing = { de: null, fr: null };   // {title, text} while a summary is being edited
+  const checking = { de: null, fr: null };  // id of the passage-check job started by the last save
   const mode = { de: "ai", fr: "ai" };       // 'ai' | 'suva' | 'diff'
   const cols = { j: true, de: true, fr: true, ...(store("cols") || {}) };
   let tab = params.tab === "fr" || params.tab === "de" ? params.tab : sumLang();   // summary language shown
@@ -582,6 +583,9 @@ export function mount(root, params) {
         onclick: () => { mode[lang] = m === "diff" ? "ai" : "diff"; renderSummary(lang); } }) : null));
     const vb = verification(s.meta || {}, lang);
     if (vb) body.append(vb);
+    if (checking[lang] && activeJobs(id).some((j) => j.id === checking[lang])) {
+      body.append(h("div", { class: "job-box small", role: "status" }, h("i", { class: "spin" }), " ", t("v_passages_run")));
+    }
     if (moduleOk("summarize") && !job) {
       add(body, h("div", { class: "regen" },
         h("button", { type: "button", class: "link-btn small", onclick: () => regenerate(lang) }, icon("refresh", "ic tiny"), t("regenerate_one", { l: lang.toUpperCase() })),
@@ -663,6 +667,8 @@ export function mount(root, params) {
     if (o && o.dispositive && o.stated && o.dispositive === o.stated) item(true, t("v_outcome_ok", { o: t("outcome_" + o.stated) }));
     const nums = v.numbers;
     if (nums && !["amounts_not_found", "percents_not_found", "dates_not_found"].some((k) => (nums[k] || []).length)) item(true, t("v_numbers_ok"));
+    const ps = v.passages;
+    if (ps && ps.checked && !(ps.flagged || []).length) item(true, t("v_passages_ok", { n: ps.checked }));
     if (meta.repaired) list.append(h("li", { class: "info" }, icon("refresh", "ic tiny"), h("span", { text: t("v_repaired") })));
     if (!list.children.length) return null;
     const wrap = h("div", { class: "meta-box" }, h("div", { class: "lbl", text: t("verification") }), list);
@@ -694,7 +700,9 @@ export function mount(root, params) {
         const r = await api(`/api/decisions/${encodeURIComponent(id)}/summaries/${lang}`, { method: "PUT",
           body: { title: title.value, text: text.value, approve, base_updated_at: s.updated_at } });
         data.summaries[lang] = r; editing[lang] = null; invalidateLists();
-        toast(approve ? t("approved_msg") : t("saved"), "ok");
+        if (r.passage_job) { checking[lang] = r.passage_job.id; refreshJobs(); }
+        const np = ((((r.meta || {}).verification || {}).problems) || []).length;  // re-checked on save
+        toast(np ? t("saved_problems", { n: np }) : approve ? t("approved_msg") : t("saved"), np ? "err" : "ok");
         if (!alive()) return;
         renderSummary(lang); layout(); renderActions(); refreshHistory(); loadMeta().catch(() => {});
       } catch (e) { toast(errText(e), "err"); }
@@ -742,7 +750,7 @@ export function mount(root, params) {
   offs.push(on("jobs", () => {
     if (!data || !alive()) return;
     const active = activeJobs(id);
-    if (active.some((j) => j.kind === "summarize")) { if (!editing.de) renderSummary("de"); if (!editing.fr) renderSummary("fr"); }
+    if (active.some((j) => j.kind === "summarize" || j.kind === "passages")) { if (!editing.de) renderSummary("de"); if (!editing.fr) renderSummary("fr"); }
     const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest(".rel");
     if (active.some((j) => j.kind === "score") && !typing) renderRelevance();
   }));

@@ -53,8 +53,10 @@ export async function refreshJobs() {
     const was = before.get(j.id);
     if ((j.status === "done" || j.status === "error") && was && was !== j.status && !seenDone.has(j.id)) {
       seenDone.add(j.id);
-      const kind = t(j.kind === "summarize" ? "job_summarize" : "job_score");
-      if (j.status === "done") toast(t("job_done_toast", { kind, c: j.case_number || j.decision_id }), "ok");
+      const kind = t("job_" + (j.kind === "summarize" || j.kind === "passages" ? j.kind : "score"));
+      const flagged = j.kind === "passages" && j.result ? Object.values(j.result).reduce((n, r) => n + ((r && r.flagged) || 0), 0) : 0;
+      if (j.status === "done" && flagged) toast(t("passages_flagged_toast", { n: flagged, c: j.case_number || j.decision_id }), "err");
+      else if (j.status === "done") toast(t("job_done_toast", { kind, c: j.case_number || j.decision_id }), "ok");
       else toast(t("job_error_toast", { kind, c: j.case_number || j.decision_id }) + " " + t("err_" + (j.error_code || "failed")), "err");
       invalidateLists();
       emit("job-finished", j);
