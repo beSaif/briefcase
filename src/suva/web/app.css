@@ -979,6 +979,13 @@ button.imp-pill:hover { filter: brightness(1.08); }
 .chat-fab:hover .chat-tip { opacity: 1; transform: none; }
 .chat-fab.on .chat-tip { display: none; }
 body.has-chat .toasts { bottom: 136px; }
+/* page changes (view transitions) scale and slide the page: the corner button and the panel stay put,
+   like the header, instead of being pulled along with the snapshot and cross-faded */
+.chat-fab { view-transition-name: chat-fab; }
+.chat-panel { view-transition-name: chat-panel; }
+::view-transition-group(chat-fab), ::view-transition-group(chat-panel) { animation: none; }
+::view-transition-old(chat-fab), ::view-transition-old(chat-panel) { display: none; }
+::view-transition-new(chat-fab), ::view-transition-new(chat-panel) { animation: none; }
 
 .chat-panel { position: fixed; right: 32px; bottom: 136px; z-index: 46; width: 420px; height: min(620px, calc(100vh - 160px));
   display: flex; flex-direction: column; background: #fff; border: 1.5px solid var(--line); border-radius: 24px;

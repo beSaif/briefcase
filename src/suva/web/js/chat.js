@@ -3,7 +3,7 @@
 // A click opens a chat about the rulings: on a ruling page it answers from that ruling first, on the
 // list it searches the period. Answers stream in; case numbers become links to the rulings.
 import { h, clear, icon } from "./util.js";
-import { t, getLang } from "./i18n.js";
+import { t, getLang, num } from "./i18n.js";
 import { S } from "./state.js";
 
 const KEY = "suva.chat";
@@ -175,7 +175,7 @@ function bubble(m, i) {
   }
   const el = h("div", { class: "chat-msg bot" + (m.streaming ? " streaming" : "") }, formatted(m.content, m.cites));
   if (!m.streaming && m.meta && m.meta.searched) {
-    el.append(h("p", { class: "chat-meta", text: t("chat_meta", { n: m.meta.searched.toLocaleString(), m: m.meta.matched.toLocaleString() }) }));
+    el.append(h("p", { class: "chat-meta", text: t("chat_meta", { n: num(m.meta.searched), m: num(m.meta.matched) }) }));
   }
   return el;
 }

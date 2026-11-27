@@ -558,8 +558,14 @@ def create_app(job_workers: int = 2) -> FastAPI:
         except llm.LLMError as e:
             raise HTTPException(502, f"llm_error: {e}")
 
+        canned = stats.pop("canned", None)
+
         def lines():
             yield json.dumps({"type": "meta", **stats}, ensure_ascii=False) + "\n"
+            if canned:  # a plain greeting: a fixed reply, no answering call
+                yield json.dumps({"type": "delta", "text": canned}, ensure_ascii=False) + "\n"
+                yield json.dumps({"type": "done", "answer": canned, "cites": []}, ensure_ascii=False) + "\n"
+                return
             parts: list[str] = []
             try:
                 for piece in llm.chat_stream(msgs, **chat.ANSWER_KW):

@@ -128,4 +128,13 @@ def test_chat_streams_an_answer_with_links(client, monkeypatch):
     done = events[-1]
     assert done["type"] == "done" and [c["case_number"] for c in done["cites"]] == ["8C_137/2025"]
     assert done["cites"][0]["id"] == TOP
-    assert "OPEN RULING" in seen["system"] and "8C_137/2025" in seen["system"] and "German" in seen["system"]
+    assert "Open ruling" in seen["system"] and "8C_137/2025" in seen["system"] and "German" in seen["system"]
+
+
+def test_chat_greeting_needs_no_model(client):
+    """A plain hello is answered at once in the UI language, without Apertus (no key in tests)."""
+    import json as _json
+    r = client.post("/api/chat", json={"messages": [{"role": "user", "content": "Hallo!"}], "lang": "de"})
+    assert r.status_code == 200
+    done = [_json.loads(x) for x in r.text.splitlines() if x.strip()][-1]
+    assert done["type"] == "done" and done["answer"].startswith("Hallo!") and done["cites"] == []
