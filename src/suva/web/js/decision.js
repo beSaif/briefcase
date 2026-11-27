@@ -1,0 +1,638 @@
+// Decision view: original judgement | German summary | French summary, with relevance and the lawyer's verdict.
+import { h, add, clear, icon, api, saveBlob, fmtDate, fmtDateTime, store, wordDiff, diffCounts } from "./util.js";
+import { t, getLang } from "./i18n.js";
+import { S, on, activeJobs, startJob, toast, errText, invalidateLists, loadMeta, loadList, defaultPool } from "./state.js";
+import { scoreBadge, menu } from "./inbox.js";
+
+// same pattern as suva.summarize.source.REF_RE: "E. 4.3.2 und 4.3.3", "consid. 5.1 et 5.2"
+const CITE_RE = /\b(E\.|Erw\.|Erwägung(?:en)?|consid\.|considérants?|consid(?:érant)?s?)\s*(\d{1,2}(?:\.\d{1,2}){0,4}[a-z]?(?:\s*(?:,|und|et|bis|à|-|–|sowie|ainsi que)\s*\d{1,2}(?:\.\d{1,2}){0,4}[a-z]?)*)/g;
+// ...unless the reference belongs to another cited decision: "BGE 145 V 57 E. 4.2", "arrêt 8C_1/2024 consid. 3"
+const OTHER_DECISION_RE = /(BGE|ATF|DTF)\s+\d+\s+[IV]+\s+\d+\s*$|\d+[A-Z]_\d+\/\d{4}[^()]{0,25}$/;
+
+export function mount(root, params) {
+  const gen = S.gen;
+  const alive = () => gen === S.gen;
+  const id = params.id;
+  let data = null;
+  const offs = [];
+  const editing = { de: null, fr: null };   // {title, text} while a summary is being edited
+  const mode = { de: "ai", fr: "ai" };       // 'ai' | 'suva' | 'diff'
+  const cols = { j: true, de: true, fr: true, ...(store("cols") || {}) };
+  let tab = params.tab || "j";               // narrow screens: one pane at a time
+  let findTerm = "";
+
+  root.append(h("div", { class: "muted pad", text: t("loading") }));
+
+  async function fetchData() { return api(`/api/decisions/${encodeURIComponent(id)}`); }
+
+  async function load() {
+    try {
+      data = await fetchData();
+    } catch (e) {
+      if (alive()) add(clear(root), h("div", { class: "empty err" }, errText(e), " ", h("a", { href: "#/", text: t("back") })));
+      return;
+    }
+    if (!alive()) return;
+    if (!(S.order.ids || []).includes(id)) await fallbackOrder();
+    if (!alive()) return;
+    render();
+  }
+
+  // opened from a link (search, log, bookmark): page through the decision's period, ranked by score
+  async function fallbackOrder() {
+    const pool = data.pools.includes(defaultPool()) ? defaultPool() : data.pools[0];
+    if (!pool) return;
+    try {
+      const l = await loadList(pool);
+      const ids = [...l.items].sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || (b.decision_date || "").localeCompare(a.decision_date || "")).map((r) => r.id);
+      const route = pool === defaultPool() ? "#/" : "#/?pool=" + encodeURIComponent(pool);
+      S.order = { ids, route, label: pool };
+    } catch (_) { /* no paging then */ }
+  }
+
+  // ---------------------------------------------------------------- layout
+  const els = {};
+  function render() {
+    const d = data.decision;
+    document.title = `${d.case_number} · Suva`;
+    clear(root);
+    els.top = topBar(d);
+    els.rel = h("section", { class: "rel" });
+    els.panes = h("div", { class: "panes" });
+    els.tabs = h("div", { class: "pane-tabs", role: "tablist" });
+    add(root, els.top, els.rel, els.tabs, els.panes);
+    renderRelevance();
+    els.j = h("section", { class: "pane pane-j", id: "pane-j" });
+    els.de = h("section", { class: "pane pane-sum", id: "pane-de", lang: "de" });
+    els.fr = h("section", { class: "pane pane-sum", id: "pane-fr", lang: "fr" });
+    els.panes.append(els.j, els.de, els.fr);
+    renderJudgement();
+    renderSummary("de"); renderSummary("fr");
+    layout();
+  }
+
+  const mq = window.matchMedia("(max-width: 1000px)");
+  function layout() {
+    const narrow = mq.matches;
+    els.panes.classList.toggle("narrow", narrow);
+    const on = narrow ? { j: tab === "j", de: tab === "de", fr: tab === "fr" } : { ...cols };
+    if (!on.j && !on.de && !on.fr) on.j = true;
+    els.j.hidden = !on.j; els.de.hidden = !on.de; els.fr.hidden = !on.fr;
+    els.panes.dataset.n = [on.j, on.de, on.fr].filter(Boolean).length;
+    els.panes.classList.toggle("with-j", !!on.j);
+    clear(els.tabs);
+    const labels = narrow ? { j: t("col_judgement"), de: "Deutsch", fr: "Français" } : { j: t("col_judgement"), de: t("tab_de"), fr: t("tab_fr") };
+    if (!narrow) els.tabs.append(h("span", { class: "muted small", text: t("columns") + ":" }));
+    for (const k of ["j", "de", "fr"]) {
+      const st = k !== "j" && data.summaries[k] ? data.summaries[k].status : null;
+      els.tabs.append(h("button", { type: "button", role: narrow ? "tab" : null,
+        class: `tab-btn ${on[k] ? "on" : ""}`, "aria-pressed": narrow ? null : String(!!on[k]), "aria-selected": narrow ? String(!!on[k]) : null,
+        title: st ? t("status_" + st) : null,
+        onclick: () => {
+          if (narrow) tab = k; else { cols[k] = !cols[k]; if (!cols.j && !cols.de && !cols.fr) cols[k] = true; store("cols", cols); }
+          layout();
+        } }, narrow ? null : icon(on[k] ? "check" : "plus", "ic tiny"), labels[k], st ? h("span", { class: `dot sum-${st}` }) : null));
+    }
+  }
+  const onMq = () => data && alive() && layout();
+  mq.addEventListener("change", onMq);
+
+  // ---------------------------------------------------------------- top bar
+  function topBar(d) {
+    const ids = S.order.ids || [];
+    const i = ids.indexOf(id);
+    const go = (j) => { if (j >= 0 && j < ids.length && confirmLeave()) { S.leaveGuard = null; location.hash = `#/d/${encodeURIComponent(ids[j])}`; } };
+    els.go = go; els.pos = i;
+    const nav = i >= 0 ? h("div", { class: "prevnext" },
+      h("button", { type: "button", class: "btn icon-btn", title: t("prev") + " (K)", "aria-label": t("prev"), disabled: i <= 0, onclick: () => go(i - 1) }, icon("prev")),
+      h("span", { class: "muted small nowrap", text: t("pos", { i: i + 1, n: ids.length }) }),
+      h("button", { type: "button", class: "btn icon-btn", title: t("next") + " (J)", "aria-label": t("next"), disabled: i >= ids.length - 1, onclick: () => go(i + 1) }, icon("next"))) : null;
+    const facts = [
+      d.decision_date ? t("decided", { d: fmtDate(d.decision_date) }) : null,
+      d.published_date ? t("published", { d: fmtDate(d.published_date) }) : null,
+      d.division || d.chamber, (d.language || "").toUpperCase(),
+    ].filter(Boolean);
+    const title = d.title || d.subject_area || "";
+    return h("header", { class: "dec-top" },
+      h("div", { class: "dec-top-row" },
+        h("a", { class: "btn ghost back", href: S.order.route || "#/", onclick: (e) => { if (!confirmLeave()) e.preventDefault(); else S.leaveGuard = null; } }, icon("back"), h("span", { text: t("back") })),
+        h("h1", { class: "case-h" }, h("span", { class: "case", text: d.case_number })),
+        h("div", { class: "dec-title" },
+          h("b", { text: title }),
+          d.subject_area && !title.startsWith(d.subject_area) ? h("span", { class: "muted", text: " · " + d.subject_area }) : null,
+          h("div", { class: "muted small", text: facts.join(" · ") })),
+        h("div", { class: "dec-actions" },
+          d.url ? h("a", { class: "btn", href: d.url, target: "_blank", rel: "noopener noreferrer" }, icon("ext"), h("span", { class: "btn-label", text: t("open_bger") })) : null,
+          exportMenu(d), nav)),
+      data.same_case && data.same_case.length ? h("div", { class: "small muted same-case" }, data.same_case.map((o) =>
+        h("a", { href: `#/d/${encodeURIComponent(o.id)}`, text: t("other_decision", { d: fmtDate(o.decision_date) }) }))) : null);
+  }
+
+  function exportMenu(d) {
+    if (!Object.keys(data.summaries).length) return null;
+    const author = h("input", { type: "text", value: store("author") || "", placeholder: "Muster Anna (MUA), Rechtsanwältin",
+      onchange: () => store("author", author.value) });
+    const panel = h("div", { class: "menu-panel wide", hidden: true },
+      h("label", { class: "field" }, h("span", { class: "small muted", text: t("export_author") }), author),
+      h("button", { type: "button", onclick: () => doExport("download") }, icon("download"), t("export_html")),
+      h("button", { type: "button", onclick: () => doExport("preview") }, icon("eye"), t("export_preview")),
+      h("button", { type: "button", onclick: () => doExport("copy") }, icon("copy"), t("export_copy")));
+    const btn = h("button", { type: "button", class: "btn", "aria-haspopup": "true", onclick: (e) => { e.stopPropagation(); panel.hidden = !panel.hidden; } },
+      icon("download"), h("span", { class: "btn-label", text: t("export") }), icon("down", "ic tiny"));
+    const close = (e) => { if (!panel.isConnected) { document.removeEventListener("click", close); return; } if (!panel.contains(e.target) && !btn.contains(e.target)) panel.hidden = true; };
+    document.addEventListener("click", close);
+    async function doExport(how) {
+      store("author", author.value);
+      const url = `/api/export/summary/${encodeURIComponent(id)}.html?author=${encodeURIComponent(author.value)}`;
+      try {
+        if (how === "download") saveBlob(await api(url, { blob: true }));
+        else if (how === "preview") window.open(url + "&inline=1", "_blank", "noopener");
+        else {
+          const r = await fetch(url + "&inline=1"); const html = await r.text();
+          const body = html.replace(/^[\s\S]*<body>/, "").replace(/<\/body>[\s\S]*$/, "");
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          const plain = [...doc.body.querySelectorAll("h1, h2, p")].map((e) => e.textContent.trim()).join("\n\n");
+          if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+            await navigator.clipboard.write([new ClipboardItem({
+              "text/html": new Blob([body], { type: "text/html" }), "text/plain": new Blob([plain], { type: "text/plain" }) })]);
+          } else await navigator.clipboard.writeText(plain);
+          toast(t("copied"), "ok");
+        }
+      } catch (e) { toast(errText(e), "err"); }
+      panel.hidden = true;
+    }
+    return h("div", { class: "menu" }, btn, panel);
+  }
+
+  // ---------------------------------------------------------------- relevance + verdict
+  function renderRelevance() {
+    const tr = data.triage, ov = data.override, lang = getLang();
+    const box = clear(els.rel);
+    const scoreJob = activeJobs(id).find((j) => j.kind === "score");
+    const scoreCol = h("div", { class: "rel-score" },
+      scoreBadge(tr ? tr.score : null, tr ? tr.band : null, true),
+      h("div", { class: "small muted", text: tr ? t("band_long_" + (tr.band || "low")) : t("not_scored") }));
+
+    const expl = tr ? (tr["explanation_" + lang] || tr.explanation_de || tr.explanation_fr || "") : "";
+    const sigs = (tr && Array.isArray(tr.signals)) ? tr.signals.filter((s) => s.key !== "override") : [];
+    const tags = [
+      data.labels.length ? h("span", { class: "tag tag-lab", title: t("tag_labelled_tip"), text: `${t("tag_labelled")} ${data.labels.map((l) => l.quarter).join(", ")}` }) : null,
+      data.example ? h("span", { class: "tag tag-ex", title: t("tag_example_tip"), text: t("tag_example") }) : null,
+      data.decision.starred ? h("span", { class: "tag tag-star", title: t("tag_star_tip"), text: t("tag_star") }) : null,
+      data.decision.source === "manual" ? h("span", { class: "tag", text: t("tag_manual") }) : null,
+    ].filter(Boolean);
+    // the triage explanation can run to a paragraph and a dozen evidence chips: show the gist
+    // (first lines + strongest chips) and let the lawyer expand it, so the texts keep the space
+    const open = !!store("relOpen");
+    const CHIPS = 6;
+    const long = sigs.length > CHIPS || expl.length > 260;
+    const shown = open ? sigs : sigs.slice(0, CHIPS);
+    const why = h("div", { class: `rel-why ${open ? "open" : ""}` },
+      h("div", { class: "lbl" }, t("why"), tags.length ? h("span", { class: "rel-tags" }, tags) : null,
+        h("span", { class: "grow" }),
+        scoreJob ? h("span", { class: "pill st-running" }, h("i", { class: "spin" }), t("job_score") + " · " + t("job_" + scoreJob.status))
+          : moduleOk("score") ? h("button", { type: "button", class: "link-btn small rescore", onclick: () => runJob("score", !!tr) },
+            icon("refresh", "ic tiny"), tr ? t("rescore") : t("score_now")) : null),
+      expl ? h("p", { class: "expl", text: expl, title: open ? null : expl }) : h("p", { class: "muted expl", text: tr ? "" : t("not_scored_hint") }),
+      h("div", { class: "chips", "aria-label": t("evidence") }, shown.map(signalChip),
+        long ? h("button", { type: "button", class: "link-btn small", "aria-expanded": String(open),
+          onclick: () => { store("relOpen", !open); renderRelevance(); } },
+          open ? t("show_less") : (sigs.length > CHIPS ? t("show_more_n", { n: sigs.length - CHIPS }) : t("show_more"))) : null));
+
+    const cur = ov ? ov.relevant : null;
+    const note = h("textarea", { class: "note", rows: 1, placeholder: t("note_ph"), value: ov ? ov.note || "" : "",
+      oninput: () => { saveNote.hidden = note.value === ((ov && ov.note) || ""); } });
+    const setVerdict = async (rel) => {
+      try {
+        const r = await api(`/api/decisions/${encodeURIComponent(id)}/override`, { method: "PUT", body: { relevant: rel, note: note.value } });
+        data.override = r.override; invalidateLists(); toast(t("verdict_saved"), "ok"); await refreshHistory();
+      } catch (e) { toast(errText(e), "err"); }
+    };
+    const saveNote = h("button", { type: "button", class: "btn small", hidden: true, text: t("save_note"),
+      onclick: () => setVerdict(cur === 1 ? true : cur === 0 ? false : null) });
+    const verdict = h("div", { class: "rel-verdict" },
+      h("div", { class: "lbl", text: t("your_verdict"), title: t("verdict_hint") }),
+      h("div", { class: "seg verdict-seg", role: "group", "aria-label": t("your_verdict") },
+        h("button", { type: "button", class: `seg-btn v-yes ${cur === 1 ? "on" : ""}`, "aria-pressed": String(cur === 1), title: cur === 1 ? t("clear_verdict") : null,
+          onclick: () => setVerdict(cur === 1 ? null : true) }, icon("check", "ic tiny"), t("mark_rel")),
+        h("button", { type: "button", class: `seg-btn v-no ${cur === 0 ? "on" : ""}`, "aria-pressed": String(cur === 0), title: cur === 0 ? t("clear_verdict") : null,
+          onclick: () => setVerdict(cur === 0 ? null : false) }, icon("x", "ic tiny"), t("mark_irr"))),
+      h("div", { class: "note-row" }, note, saveNote),
+      h("div", { class: "row gap small muted" },
+        ov ? h("span", { text: t("verdict_by_you", { d: fmtDateTime(ov.updated_at) }) }) : null,
+        h("div", { class: "grow" }), historyBox()));
+    add(box, scoreCol, why, verdict);
+  }
+
+  function signalChip(s) {
+    const label = s["label_" + getLang()] || s.label_de || s.label_fr || s.key || "";
+    const w = typeof s.weight === "number" ? s.weight : null;
+    const val = s.value;
+    const findable = s.key === "article" || (typeof val === "string" && val.length >= 3 && val.length < 120);
+    const needle = typeof val === "string" ? val : label.replace(/\s*\(\d+×?\)\s*$/, "");
+    return h(findable ? "button" : "span", { type: findable ? "button" : null,
+      class: `chip ${w == null ? "" : w > 0 ? "pos" : w < 0 ? "neg" : ""}`,
+      title: findable ? t("find_in_text", { q: needle }) : (w != null ? t("weight_tip", { w: (w > 0 ? "+" : "") + w }) : null),
+      onclick: findable ? () => find(needle) : null },
+      w != null && w !== 0 ? h("i", { class: "chip-dir", text: w > 0 ? "▲" : "▼" }) : null, h("span", { text: label }));
+  }
+
+  function historyBox() {
+    const fb = data.feedback || [];
+    if (!fb.length) return null;
+    const det = h("details", { class: "history" }, h("summary", {}, `${t("history")} (${fb.length})`));
+    const list = h("div", { class: "history-list" });
+    for (const f of fb.slice(0, 20)) list.append(h("div", { class: "hist-item small" },
+      h("span", { class: "muted", text: fmtDateTime(f.created_at) }), " ", h("b", { text: t("ev_" + f.kind) }), " ", feedbackDetail(f)));
+    det.append(list);
+    return det;
+  }
+  async function refreshHistory() {
+    try { const d = await fetchData(); if (!alive()) return; data.feedback = d.feedback; data.override = d.override; renderRelevance(); } catch (_) { /* ignore */ }
+  }
+
+  // ---------------------------------------------------------------- judgement text
+  function renderJudgement() {
+    const d = data.decision;
+    const pane = clear(els.j);
+    const findIn = h("input", { type: "search", placeholder: t("find_ph"), value: findTerm, "aria-label": t("find_ph"),
+      onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); e.shiftKey ? stepFind(-1) : (findIn.value === findTerm ? stepFind(1) : find(findIn.value)); } },
+      oninput: () => { if (!findIn.value) find(""); } });
+    els.findIn = findIn;
+    els.findCount = h("span", { class: "small muted find-count" });
+    const secs = [["header", "sec_header"], ["facts", "sec_facts"], ["considerations", "sec_cons"], ["dispositive", "sec_disp"]]
+      .filter(([k]) => d[k]);
+    const bar = h("div", { class: "pane-bar" },
+      h("b", { class: "pane-title", text: t("judgement") }),
+      h("nav", { class: "sec-nav", "aria-label": t("judgement") }, secs.map(([k, label]) => h("button", { type: "button", class: "link-btn small", text: t(label),
+        onclick: () => { const el = els.j.querySelector(`#sec-${k}`); if (el) scrollPane(el); } }))),
+      h("div", { class: "grow" }),
+      h("div", { class: "find" }, icon("search", "ic tiny"), findIn, els.findCount,
+        h("button", { type: "button", class: "icon-btn small", title: t("prev_hit"), "aria-label": t("prev_hit"), onclick: () => stepFind(-1) }, icon("up", "ic tiny")),
+        h("button", { type: "button", class: "icon-btn small", title: t("next_hit"), "aria-label": t("next_hit"), onclick: () => stepFind(1) }, icon("down", "ic tiny"))));
+    const body = h("div", { class: "pane-body judgement", lang: d.language || null });
+    if (secs.length) for (const [k, label] of secs) body.append(section(k, t(label), d[k]));
+    else body.append(section("full", t("sec_full"), d.full_text || ""));
+    pane.append(bar, body);
+    els.jbody = body;
+    if (findTerm) find(findTerm);
+  }
+
+  function section(key, title, text) {
+    const sec = h("div", { class: `jsec jsec-${key}`, id: `sec-${key}` }, h("h3", { class: "jsec-h", text: title }));
+    if (key === "header") {  // the rubrum: keep its line structure, compact
+      sec.append(h("div", { class: "rubrum" }, String(text || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)
+        .map((b) => h("div", { class: "rubrum-block", text: b }))));
+      return sec;
+    }
+    for (const raw of String(text || "").split(/\n/)) {
+      const line = raw.trim();
+      if (!line) continue;
+      let m;
+      if (key === "considerations" && (m = /^(\d{1,2}(?:\.\d{1,2}){0,5})\.(?:\s+([\s\S]*))?$/.exec(line))) {
+        const anchor = "c-" + m[1];
+        if (!m[2]) { sec.append(h("h4", { class: "cnum", id: anchor, dataset: { n: m[1] }, text: m[1] + "." })); continue; }
+        sec.append(h("p", { id: anchor, dataset: { n: m[1] } }, h("span", { class: "num", text: m[1] + ". " }), m[2]));
+        continue;
+      }
+      if (key === "facts" && (m = /^([A-Z](?:\.[a-z]{1,2})?)\.(?:\s+([\s\S]*))?$/.exec(line))) {
+        if (!m[2]) { sec.append(h("h4", { class: "cnum", text: m[1] + "." })); continue; }
+        sec.append(h("p", {}, h("span", { class: "num", text: m[1] + ". " }), m[2]));
+        continue;
+      }
+      sec.append(h("p", { text: line }));
+    }
+    return sec;
+  }
+
+  function scrollPane(el) {
+    if (els.panes.classList.contains("narrow") && tab !== "j") { tab = "j"; layout(); }
+    el.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  function jumpTo(num) {
+    if (els.j.hidden && !els.panes.classList.contains("narrow")) { cols.j = true; store("cols", cols); layout(); }
+    let n = num.replace(/[a-z]$/, ""), el = null;
+    while (n && !(el = els.jbody.querySelector(`[id="c-${n}"]`))) n = n.includes(".") ? n.slice(0, n.lastIndexOf(".")) : "";
+    if (!el) { toast(t("cite_missing", { n: num }), "err"); return; }
+    if (n !== num) toast(t("cite_parent", { n: num, p: n }));
+    scrollPane(el);
+    // flash the cited consideration and its continuation paragraphs
+    const flash = [el];
+    let sib = el.nextElementSibling;
+    if (el.tagName === "H4" && sib) { flash.push(sib); sib = sib.nextElementSibling; }
+    while (sib && sib.tagName === "P" && !sib.dataset.n && flash.length < 15) { flash.push(sib); sib = sib.nextElementSibling; }
+    els.jbody.querySelectorAll(".flash").forEach((x) => x.classList.remove("flash"));
+    flash.forEach((x) => x.classList.add("flash"));
+    setTimeout(() => flash.forEach((x) => x.classList.remove("flash")), 4000);
+  }
+
+  // find-in-text: wraps matches in <mark class=hit> by walking text nodes (never via innerHTML)
+  let hits = [], hitIdx = -1;
+  function find(term) {
+    findTerm = term || "";
+    if (els.findIn && els.findIn.value !== findTerm) els.findIn.value = findTerm;
+    const body = els.jbody;
+    body.querySelectorAll("mark.hit").forEach((m) => m.replaceWith(document.createTextNode(m.textContent)));
+    body.normalize();
+    hits = []; hitIdx = -1;
+    if (findTerm.length >= 2) {
+      const needle = findTerm.toLocaleLowerCase();
+      const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+      const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+      for (const node of nodes) {
+        const txt = node.nodeValue, low = txt.toLocaleLowerCase();
+        let i = low.indexOf(needle); if (i < 0) continue;
+        const frag = document.createDocumentFragment(); let last = 0;
+        while (i >= 0) {
+          frag.append(txt.slice(last, i));
+          const m = h("mark", { class: "hit", text: txt.slice(i, i + needle.length) }); frag.append(m); hits.push(m);
+          last = i + needle.length; i = low.indexOf(needle, last);
+        }
+        frag.append(txt.slice(last)); node.replaceWith(frag);
+      }
+    }
+    els.findCount.textContent = findTerm.length >= 2 ? (hits.length ? t("hits", { i: 1, n: hits.length }) : t("no_hits")) : "";
+    if (hits.length) stepFind(1);
+  }
+  function stepFind(dir) {
+    if (!hits.length) return;
+    if (hitIdx >= 0) hits[hitIdx].classList.remove("cur");
+    hitIdx = (hitIdx + dir + hits.length) % hits.length;
+    hits[hitIdx].classList.add("cur");
+    scrollPane(hits[hitIdx]);
+    els.findCount.textContent = t("hits", { i: hitIdx + 1, n: hits.length });
+  }
+
+  // ---------------------------------------------------------------- summaries
+  function moduleOk(kind) { return !S.meta || !S.meta.modules || S.meta.modules[kind] !== false; }
+
+  async function runJob(kind, force, langs) {
+    if (!moduleOk(kind)) { toast(t(kind === "score" ? "module_off_score" : "module_off_summarize"), "err"); return; }
+    try {
+      await startJob(id, kind, { force: !!force, ...(langs ? { langs } : {}) });
+      if (!alive()) return;
+      renderSummary("de"); renderSummary("fr"); renderRelevance();
+    } catch (e) { toast(errText(e), "err"); }
+  }
+
+  function regenerate(lang) {
+    const langs = lang ? [lang] : ["de", "fr"];
+    const protectedOnes = langs.filter((l) => data.summaries[l] && data.summaries[l].status !== "generated");
+    if (protectedOnes.length && !window.confirm(t("regenerate_confirm"))) return;
+    runJob("summarize", true, langs);
+  }
+
+  function renderSummary(lang) {
+    const pane = clear(els[lang]);
+    const s = data.summaries[lang];
+    const job = activeJobs(id).find((j) => j.kind === "summarize");
+    const ex = data.example;
+    const m = mode[lang];
+    const ed = editing[lang];
+
+    const status = s ? h("span", { class: `pill sum-${s.status}` }, s.status === "approved" ? icon("check", "ic tiny") : s.status === "edited" ? icon("edit", "ic tiny") : null, t("status_" + s.status)) : null;
+    const actions = h("div", { class: "row gap" });
+    if (ex && (ex["text_" + lang] || "").trim()) {
+      actions.append(h("div", { class: "seg mini", role: "group" },
+        h("button", { type: "button", class: `seg-btn ${m !== "suva" ? "on" : ""}`, "aria-pressed": String(m !== "suva"), text: t("ai_view"), onclick: () => { mode[lang] = "ai"; renderSummary(lang); } }),
+        h("button", { type: "button", class: `seg-btn ${m === "suva" ? "on" : ""}`, "aria-pressed": String(m === "suva"), text: t("suva_view"), onclick: () => { mode[lang] = "suva"; renderSummary(lang); } })));
+    }
+    if (s && !ed && m !== "suva") {
+      actions.append(h("button", { type: "button", class: "btn small", onclick: () => { editing[lang] = { title: s.title || "", text: s.text || "" }; renderSummary(lang); } }, icon("edit", "ic tiny"), t("edit")));
+      if (s.status === "approved") actions.append(h("button", { type: "button", class: "btn small ghost", text: t("reopen"), onclick: () => setStatus(lang, "edited") }));
+      else actions.append(h("button", { type: "button", class: "btn small ok", onclick: () => setStatus(lang, "approved") }, icon("check", "ic tiny"), t("approve")));
+    }
+    add(pane, h("div", { class: "pane-bar" },
+      h("b", { class: "pane-title", title: t("summary_" + lang), text: lang === "de" ? "Deutsch" : "Français" }), status, h("div", { class: "grow" }), actions));
+
+    const body = h("div", { class: "pane-body summary", lang });
+    pane.append(body);
+
+    if (m === "suva" && ex) {
+      add(body, h("div", { class: "note-box small", text: t("suva_original_note", { a: ex.author || "Suva" }) }),
+        h("h3", { class: "sum-title", text: ex.title || "" }), summaryText(ex["text_" + lang] || ""));
+      return;
+    }
+    if (job) body.append(jobBox(job));
+    if (!s) {
+      if (!job) add(body, h("div", { class: "empty-sum" },
+        h("p", { class: "muted", text: t("no_summary") }),
+        h("p", { class: "small muted", text: t("no_summary_hint") }),
+        moduleOk("summarize")
+          ? h("button", { type: "button", class: "btn primary", onclick: () => runJob("summarize", false) }, icon("spark"), t("summarise"))
+          : h("p", { class: "small err", text: t("module_off_summarize") })));
+      return;
+    }
+    if (ed) { body.append(editor(lang, s, ed)); return; }
+
+    body.append(h("h3", { class: "sum-title", text: s.title || "" }));
+    if (m === "diff" && s.meta && s.meta.ai_draft) body.append(diffView(s.meta.ai_draft.text, s.text));
+    else body.append(summaryText(s.text || "", (((s.meta || {}).verification || {}).considerations || {}).not_found));
+
+    const words = ((s.text || "").match(/\S+/g) || []).length;
+    const lt = s.meta && s.meta.length_target;
+    add(body, h("div", { class: "sum-foot small muted" },
+      h("span", { text: t("words", { n: words }) + (lt && lt.min ? " " + t("words_target", { a: lt.min, b: lt.max }) : "") }),
+      s.updated_at ? h("span", { text: " · " + t("updated", { d: fmtDateTime(s.updated_at) }) }) : null,
+      s.meta && s.meta.ai_draft ? h("button", { type: "button", class: "link-btn small", text: m === "diff" ? t("hide_diff") : t("show_diff"),
+        onclick: () => { mode[lang] = m === "diff" ? "ai" : "diff"; renderSummary(lang); } }) : null));
+    const vb = verification(s.meta || {}, lang);
+    if (vb) body.append(vb);
+    if (moduleOk("summarize") && !job) {
+      add(body, h("div", { class: "regen" },
+        h("button", { type: "button", class: "link-btn small", onclick: () => regenerate(lang) }, icon("refresh", "ic tiny"), t("regenerate_one", { l: lang.toUpperCase() })),
+        h("button", { type: "button", class: "link-btn small", onclick: () => regenerate(null) }, icon("refresh", "ic tiny"), t("regenerate_both"))));
+    }
+  }
+
+  function jobBox(job) {
+    const log = (job.log || []).slice(-4);
+    return h("div", { class: "job-box", role: "status" },
+      h("div", { class: "row gap" }, h("i", { class: "spin" }), h("b", { text: job.status === "queued" ? t("job_waiting") : t("working") }),
+        h("span", { class: "muted small", text: job.status === "queued" ? "" : t("elapsed", { s: Math.round(job.elapsed || 0) }) })),
+      log.length ? h("ol", { class: "job-log small" }, log.map((l) => h("li", {}, l.msg))) : null,
+      h("div", { class: "small muted", text: t("job_keep_working") }));
+  }
+
+  function summaryText(text, notFound) {
+    const bad = new Set(notFound || []);
+    const wrap = h("div", { class: "sum-text" });
+    let paras = String(text).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    if (paras.length === 1 && paras[0].includes("\n")) paras = paras[0].split(/\n/).map((p) => p.trim()).filter(Boolean);
+    for (const p of paras) wrap.append(withCitations(p, bad));
+    return wrap;
+  }
+
+  function withCitations(p, bad) {
+    const el = h("p");
+    let last = 0;
+    for (const m of p.matchAll(CITE_RE)) {
+      if (OTHER_DECISION_RE.test(p.slice(Math.max(0, m.index - 40), m.index))) continue;
+      el.append(p.slice(last, m.index), m[1] + " ");
+      const nums = m[2];
+      let k = 0;
+      for (const n of nums.matchAll(/\d{1,2}(?:\.\d{1,2})*[a-z]?/g)) {
+        el.append(nums.slice(k, n.index));
+        el.append(citeLink(n[0], bad && bad.has(n[0])));
+        k = n.index + n[0].length;
+      }
+      el.append(nums.slice(k));
+      last = m.index + m[0].length;
+    }
+    el.append(p.slice(last));
+    return el;
+  }
+
+  // an inline (not inline-block) control, so "(E. 5.4.3)." never breaks before the bracket
+  function citeLink(n, bad) {
+    return h("span", { class: `cite ${bad ? "bad" : ""}`, role: "button", tabindex: "0", title: bad ? t("cite_bad", { n }) : t("cite_tip", { n }), text: n,
+      onclick: () => jumpTo(n), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jumpTo(n); } } });
+  }
+
+  function diffView(a, b) {
+    const parts = wordDiff(a, b);
+    const { a: added, r: removed } = diffCounts(parts);
+    return h("div", { class: "sum-text diff" },
+      h("div", { class: "small muted", text: t("diff_stats", { a: added, r: removed }) }),
+      h("p", { class: "pre" }, parts.map((x) => x.op === "eq" ? x.text : h(x.op === "add" ? "ins" : "del", { text: x.text }))));
+  }
+
+  // verification report of suva.summarize.verify.check, written for a lawyer
+  function verification(meta, lang) {
+    const v = meta.verification;
+    if (!v || typeof v !== "object") return null;
+    const list = h("ul", { class: "verif" });
+    const item = (ok, ...kids) => list.append(h("li", { class: ok ? "good" : "bad" }, icon(ok ? "check" : "alert", "ic tiny"), h("span", {}, ...kids)));
+    for (const p of v.problems || []) item(false, typeof p === "string" ? p : JSON.stringify(p));
+    const cons = v.considerations;
+    if (cons && (cons.confirmed || []).length) {
+      item(true, t("v_cons_ok") + " ", ...cons.confirmed.map((n) => [citeLink(n), " "]));
+    }
+    const arts = v.articles;
+    if (arts && (arts.confirmed || []).length) item(true, t("v_arts_ok") + " " + arts.confirmed.join(", "));
+    const o = v.outcome;
+    if (o && o.dispositive && o.stated && o.dispositive === o.stated) item(true, t("v_outcome_ok", { o: t("outcome_" + o.stated) }));
+    const nums = v.numbers;
+    if (nums && !["amounts_not_found", "percents_not_found", "dates_not_found"].some((k) => (nums[k] || []).length)) item(true, t("v_numbers_ok"));
+    if (meta.repaired) list.append(h("li", { class: "info" }, icon("refresh", "ic tiny"), h("span", { text: t("v_repaired") })));
+    if (!list.children.length) return null;
+    const wrap = h("div", { class: "meta-box" }, h("div", { class: "lbl", text: t("verification") }), list);
+    const shots = (meta.fewshot || []).filter((s) => s && s.case_number);
+    if (shots.length) {
+      wrap.append(h("div", { class: "small muted shots" }, t("v_fewshot") + " ",
+        shots.map((s, i) => [i ? ", " : "", h("span", { class: "case", text: s.case_number }), s.kind === "expert" ? " " + t("v_expert") : ""])));
+    }
+    if ((v.warnings || []).length || meta.model) {
+      const det = h("details", { class: "small tech" }, h("summary", { text: t("details") }));
+      const dl = h("dl", { class: "kv" });
+      if (meta.model) dl.append(h("dt", { text: t("model") }), h("dd", { text: meta.model }));
+      for (const w of v.warnings || []) dl.append(h("dt", { text: t("warning") }), h("dd", { text: String(w) }));
+      if (meta.seconds) dl.append(h("dt", { text: t("duration") }), h("dd", { text: `${meta.seconds} s, ${meta.llm_calls || "?"} LLM-Calls` }));
+      det.append(dl); wrap.append(det);
+    }
+    return wrap;
+  }
+
+  function editor(lang, s, ed) {
+    const title = h("input", { type: "text", class: "ed-title", value: ed.title, placeholder: t("title_ph"), "aria-label": t("title_ph"), oninput: () => { ed.title = title.value; } });
+    const text = h("textarea", { class: "ed-text", value: ed.text, placeholder: t("text_ph"), "aria-label": t("text_ph"), spellcheck: true, lang,
+      oninput: () => { ed.text = text.value; grow(); counter(); } });
+    const cnt = h("span", { class: "small muted" });
+    const counter = () => { cnt.textContent = t("words", { n: (text.value.match(/\S+/g) || []).length }); };
+    const grow = () => { text.style.height = "auto"; text.style.height = Math.max(260, text.scrollHeight + 4) + "px"; };
+    const save = async (approve) => {
+      try {
+        const r = await api(`/api/decisions/${encodeURIComponent(id)}/summaries/${lang}`, { method: "PUT",
+          body: { title: title.value, text: text.value, approve, base_updated_at: s.updated_at } });
+        data.summaries[lang] = r; editing[lang] = null; invalidateLists();
+        toast(approve ? t("approved_msg") : t("saved"), "ok");
+        if (!alive()) return;
+        renderSummary(lang); layout(); refreshHistory(); loadMeta().catch(() => {});
+      } catch (e) { toast(errText(e), "err"); }
+    };
+    setTimeout(() => { grow(); counter(); text.focus(); }, 0);
+    return h("div", { class: "editor" },
+      h("p", { class: "small muted", text: t("edit_hint") }), title, text,
+      h("div", { class: "row gap wrap ed-actions" },
+        h("button", { type: "button", class: "btn primary", onclick: () => save(false) }, t("save")),
+        h("button", { type: "button", class: "btn ok", onclick: () => save(true) }, icon("check", "ic tiny"), t("save_approve")),
+        h("button", { type: "button", class: "btn ghost", text: t("cancel"), onclick: () => { editing[lang] = null; renderSummary(lang); } }),
+        h("div", { class: "grow" }), cnt));
+  }
+
+  async function setStatus(lang, status) {
+    try {
+      data.summaries[lang] = await api(`/api/decisions/${encodeURIComponent(id)}/summaries/${lang}/status`, { method: "POST", body: { status } });
+      invalidateLists(); toast(status === "approved" ? t("approved_msg") : t("reopened_msg"), "ok");
+      if (!alive()) return;
+      renderSummary(lang); layout(); refreshHistory(); loadMeta().catch(() => {});
+    } catch (e) { toast(errText(e), "err"); }
+  }
+
+  function feedbackDetail(f) {
+    const p = f.payload || {};
+    if (f.kind === "override") return [p.relevant === true ? t("rel_yes") : p.relevant === false ? t("rel_no") : t("verdict_cleared"), p.note ? ` – «${p.note}»` : ""].join("");
+    if (f.kind === "summary_edit" && p.after) {
+      const c = diffCounts(wordDiff(p.before ? p.before.text : "", p.after.text));
+      return `${(p.lang || "").toUpperCase()} ${t("diff_stats", c)}`;
+    }
+    if (p.lang) return (p.lang || "").toUpperCase();
+    return "";
+  }
+
+  function dirty() {
+    return ["de", "fr"].some((l) => editing[l] && data && data.summaries[l] &&
+      (editing[l].text !== (data.summaries[l].text || "") || editing[l].title !== (data.summaries[l].title || "")));
+  }
+  function confirmLeave() { return !dirty() || window.confirm(t("leave_confirm")); }
+  S.leaveGuard = confirmLeave;
+  const beforeUnload = (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } };
+  window.addEventListener("beforeunload", beforeUnload);
+
+  // ---------------------------------------------------------------- live updates
+  offs.push(on("jobs", () => {
+    if (!data || !alive()) return;
+    const active = activeJobs(id);
+    if (active.some((j) => j.kind === "summarize")) { if (!editing.de) renderSummary("de"); if (!editing.fr) renderSummary("fr"); }
+    const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest(".rel");
+    if (active.some((j) => j.kind === "score") && !typing) renderRelevance();
+  }));
+  offs.push(on("job-finished", async (j) => {
+    if (j.decision_id !== id || !data) return;
+    try {
+      const fresh = await fetchData();
+      if (!alive()) return;
+      const keep = { ...data.summaries };
+      data = fresh;
+      for (const l of ["de", "fr"]) { if (editing[l] && keep[l]) data.summaries[l] = keep[l]; else renderSummary(l); }
+      renderRelevance(); layout();
+      const top = topBar(data.decision); els.top.replaceWith(top); els.top = top;
+      if (j.status === "error") for (const l of ["de", "fr"]) if (!editing[l]) els[l].querySelector(".pane-body").prepend(jobError(j));
+    } catch (_) { /* ignore */ }
+  }));
+  offs.push(on("data-changed", async () => {
+    if (!data || editing.de || editing.fr || !alive()) return;
+    try { const fresh = await fetchData(); if (!alive()) return; data = fresh; renderRelevance(); renderSummary("de"); renderSummary("fr"); layout(); } catch (_) { /* ignore */ }
+  }));
+
+  function jobError(j) {
+    return h("div", { class: "notice err-box small", role: "alert" }, icon("alert", "ic tiny"), " ",
+      t("err_" + (j.error_code || "failed")), j.error ? h("div", { class: "muted", text: j.error }) : null);
+  }
+
+  function onKey(e) {
+    if (e.target.closest("input,textarea,select") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "j" && els.go) els.go(els.pos + 1);
+    else if (e.key === "k" && els.go) els.go(els.pos - 1);
+    else if (e.key === "/" && els.findIn) { e.preventDefault(); els.findIn.focus(); }
+  }
+  document.addEventListener("keydown", onKey);
+
+  load();
+  return () => {
+    offs.forEach((o) => o()); document.removeEventListener("keydown", onKey);
+    window.removeEventListener("beforeunload", beforeUnload); mq.removeEventListener("change", onMq);
+    document.title = "Suva · BGer";
+  };
+}

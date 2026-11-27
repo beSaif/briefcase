@@ -48,6 +48,61 @@ LLM_BASE_URL — endpoint base URL
 LLM_API_KEY — your API key
 ```
 
+## 🚀 Quick start
+
+The UI runs **without an API key**: every score, explanation and summary is committed in `results/`.
+The key is only needed to triage or summarise anew.
+
+**Prerequisites:** `git`, [`uv`](https://docs.astral.sh/uv/), the GitHub CLI `gh` (logged in), about
+1.5 GB of disk. Docker is optional.
+
+```bash
+git clone https://github.com/beSaif/suva.git && cd suva
+uv sync                                                    # Python >= 3.11, locked dependencies
+gh release download data-2026-11-27 --pattern '*.zip'      # judgements (see technical_report.md §6)
+unzip -o suva-data-2026-11-27.zip                          # fills data/
+```
+
+**Model endpoint** (any OpenAI-compatible Apertus v1.5 server). Set the three variables in the
+environment, or copy `.env.example` to `.env` (git-ignored):
+
+```bash
+LLM_NAME=apertus-v1-5-70b
+LLM_BASE_URL=https://gateway.keera.ch/api/v1
+LLM_API_KEY=...
+```
+
+**Run:**
+
+```bash
+uv run suva db init        # SQLite DB in var/ from data/ + results/ (~15 s, idempotent)
+uv run suva serve          # review UI on http://127.0.0.1:8000/  (--port 8080 if 8000 is taken)
+uv run suva db import      # only after pulling a newer results/ into an existing var/suva.db
+```
+
+**End-to-end pipeline:** build the DB, triage the Q2 2026 pool, write DE + FR summaries of the top 10,
+snapshot to `results/`. It is resumable, so re-running continues where it stopped:
+
+```bash
+uv run suva run                                  # --pool q2-2026 --top 30 for other choices
+uv run suva run --offline                        # no LLM: DB + committed snapshot only (default without a key)
+uv run suva triage --help; uv run suva summarize --help   # the stages on their own
+```
+
+**Docker** (port 8080 on the host; `data/` is mounted read-only, the DB is built at the first start):
+
+```bash
+docker compose up --build -d                     # http://localhost:8080/  (reads .env if present)
+SUVA_UID=$(id -u) docker compose run --rm app suva run   # full pipeline; results/ written as your user
+# or without compose (add --env-file .env for the LLM):
+docker build -t suva-bger . && docker run --rm -p 8080:8000 -v "$PWD/data:/app/data:ro" suva-bger
+```
+
+**Tests** (offline, a few seconds): `uv run pytest`
+
+Architecture and target deployment (on-premise / air-gapped / Swiss cloud): [`docs/architecture.md`](docs/architecture.md).
+Azure: [`deploy/azure/README.md`](deploy/azure/README.md).
+
 ## 📦 Submission Requirements & Deliverables
 
 The submission must:

@@ -1,0 +1,630 @@
+"""FastAPI application: JSON API under /api, static UI from src/suva/web/."""
+from __future__ import annotations
+
+import io
+import json
+import re
+import sqlite3
+import threading
+import time
+import unicodedata
+import zipfile
+from pathlib import Path
+from typing import Any, Literal
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from .. import config, examples, store
+from . import exports, ingest
+from .jobs import Jobs, available
+
+WEB_DIR = Path(__file__).resolve().parents[1] / "web"
+DEFAULT_POOL = "q2-2026-decided"   # Suva groups its quarterly lists by decision date
+POOL_ORDER = [DEFAULT_POOL, "q2-2026", "train", ingest.MANUAL_POOL]
+LANGS = ("de", "fr")
+
+_tls = threading.local()
+
+
+def db() -> sqlite3.Connection:
+    """One connection per server thread (FastAPI runs sync endpoints in a thread pool)."""
+    c = getattr(_tls, "c", None)
+    if c is None or getattr(_tls, "path", None) != str(config.DB_PATH):
+        c = store.connect()
+        _tls.c, _tls.path = c, str(config.DB_PATH)
+    return c
+
+
+def _json(s: str | None, default: Any) -> Any:
+    if not s:
+        return default
+    try:
+        return json.loads(s)
+    except (TypeError, ValueError):
+        return default
+
+
+def _fold(s: str) -> str:
+    """Case- and accent-insensitive form for in-memory matching."""
+    return "".join(ch for ch in unicodedata.normalize("NFKD", s.casefold()) if not unicodedata.combining(ch))
+
+
+def reindex(c: sqlite3.Connection, ids: list[str]) -> None:
+    """Refresh the knowledge-base index for some decisions (same rows as store.rebuild_fts)."""
+    for did in ids:
+        c.execute("DELETE FROM search_fts WHERE id=?", (did,))
+        c.execute("""INSERT INTO search_fts(id, case_number, title, body)
+                     SELECT d.id, d.case_number, coalesce(d.title,''),
+                            coalesce(d.full_text,'') || ' ' ||
+                            coalesce((SELECT group_concat(s.text, ' ') FROM summaries s WHERE s.id=d.id), '')
+                     FROM decisions d WHERE d.id=?""", (did,))
+    c.commit()
+
+
+# ---------------------------------------------------------------- request bodies
+class SummaryIn(BaseModel):
+    title: str = ""
+    text: str
+    approve: bool = False
+    base_updated_at: str | None = None
+
+
+class StatusIn(BaseModel):
+    status: Literal["approved", "edited"]
+
+
+class OverrideIn(BaseModel):
+    relevant: bool | None = None
+    note: str = ""
+
+
+class JobIn(BaseModel):
+    kind: Literal["summarize", "score"] = "summarize"
+    force: bool = False
+    langs: list[Literal["de", "fr"]] = Field(default_factory=lambda: ["de", "fr"])
+
+
+class BulkJobIn(JobIn):
+    ids: list[str]
+
+
+class ManualIn(BaseModel):
+    decision_id: str | None = None   # an existing local decision (found via /api/lookup)
+    text: str | None = None          # or pasted judgement text
+    case_number: str | None = None
+    decision_date: str | None = None
+    language: Literal["de", "fr", "it"] | None = None
+    score: bool = True
+    summarize: bool = True
+
+
+class ListExportIn(BaseModel):
+    ids: list[str]
+    format: Literal["csv", "xlsx"] = "xlsx"
+    lang: Literal["de", "fr"] = "de"
+    name: str = "Urteile"
+
+
+# ---------------------------------------------------------------- queries
+LIST_SQL = """
+SELECT d.id, d.case_number, d.decision_date, d.published_date, d.chamber, d.subject_area, d.title,
+       d.language, d.starred, d.source, d.url,
+       t.score, t.band, t.llm_score, t.rule_score, substr(t.explanation_de, 1, 400) AS explanation_de,
+       substr(t.explanation_fr, 1, 400) AS explanation_fr,
+       o.relevant AS override, sde.status AS summary_de, sfr.status AS summary_fr,
+       coalesce(sde.created_at, sfr.created_at) AS summary_created,
+       (l.decision_id IS NOT NULL) AS labelled, (e.decision_id IS NOT NULL) AS example
+FROM {src}
+LEFT JOIN triage t ON t.id = d.id
+LEFT JOIN overrides o ON o.id = d.id
+LEFT JOIN summaries sde ON sde.id = d.id AND sde.lang = 'de'
+LEFT JOIN summaries sfr ON sfr.id = d.id AND sfr.lang = 'fr'
+LEFT JOIN (SELECT DISTINCT decision_id FROM labels WHERE decision_id IS NOT NULL) l ON l.decision_id = d.id
+LEFT JOIN (SELECT DISTINCT decision_id FROM examples WHERE decision_id IS NOT NULL) e ON e.decision_id = d.id
+{where}
+"""
+
+
+def list_items(c: sqlite3.Connection, pool: str | None = None, ids: list[str] | None = None) -> list[dict]:
+    if ids is not None:
+        marks = ",".join("?" * len(ids))
+        sql = LIST_SQL.format(src="decisions d", where=f"WHERE d.id IN ({marks})")
+        by_id = {r["id"]: r for r in store.rows(c, sql, ids)}
+        return [by_id[i] for i in ids if i in by_id]
+    if pool and pool != "all":
+        sql = LIST_SQL.format(src="decision_pools p JOIN decisions d ON d.id = p.id", where="WHERE p.pool = ?")
+        return store.rows(c, sql, (pool,))
+    return store.rows(c, LIST_SQL.format(src="decisions d", where=""))
+
+
+def ranked(items: list[dict]) -> list[dict]:
+    """Score order with the triage stage's tie-break (suva.triage.core.rank_key): the unrounded model
+    output (rule_score is monotone in the logit), newer decision first, case number.  Must give the
+    same ranks as results/predictions_q2_2026.csv."""
+    items = sorted(items, key=lambda r: r["case_number"] or "")
+    items.sort(key=lambda r: r["decision_date"] or "", reverse=True)
+    return sorted(items, key=lambda r: (r["score"] is None, -(r["score"] or 0), -(r["rule_score"] or 0)))
+
+
+def decision_or_404(c: sqlite3.Connection, did: str) -> dict:
+    d = store.row(c, "SELECT * FROM decisions WHERE id=?", (did,))
+    if not d:
+        raise HTTPException(404, "decision not found")
+    return d
+
+
+def summaries_of(c: sqlite3.Connection, did: str) -> dict[str, dict]:
+    out = {}
+    for s in store.rows(c, "SELECT * FROM summaries WHERE id=?", (did,)):
+        s["meta"] = _json(s.get("meta"), {})
+        out[s["lang"]] = s
+    return out
+
+
+def data_version(c: sqlite3.Connection) -> str:
+    r = c.execute("""SELECT (SELECT count(*) FROM triage), (SELECT max(updated_at) FROM triage),
+                            (SELECT count(*) FROM summaries), (SELECT max(updated_at) FROM summaries),
+                            (SELECT count(*) FROM overrides), (SELECT max(updated_at) FROM overrides),
+                            (SELECT count(*) FROM decisions)""").fetchone()
+    return "|".join(str(x) for x in r)
+
+
+# ---------------------------------------------------------------- search helpers
+_FTS_TOKEN = re.compile(r'"[^"]+"|\S+')
+
+
+def fts_query(q: str) -> str:
+    parts: list[str] = []
+    for tok in _FTS_TOKEN.findall(q):
+        if tok in ("OR", "AND", "NOT"):
+            if parts and parts[-1] not in ("OR", "AND", "NOT"):
+                parts.append(tok)
+            continue
+        prefix = tok.endswith("*")
+        t = tok.strip('"').rstrip("*").replace('"', " ").strip()
+        if t:
+            parts.append(f'"{t}"' + ("*" if prefix else ""))
+    while parts and parts[-1] in ("OR", "AND", "NOT"):
+        parts.pop()
+    return " ".join(parts)
+
+
+def _terms(q: str) -> list[str]:
+    out = []
+    for tok in _FTS_TOKEN.findall(q):
+        if tok in ("OR", "AND", "NOT"):
+            continue
+        t = tok.strip('"').rstrip("*").strip()
+        if t:
+            out.append(t)
+    return out
+
+
+def text_snippet(text: str, terms: list[str], width: int = 260) -> str | None:
+    """Snippet around the first hit with \\x02..\\x03 marks; None unless every term occurs."""
+    folded = _fold(text)
+    fterms = [_fold(t) for t in terms]
+    pos = [folded.find(t) for t in fterms]
+    if not fterms or any(p < 0 for p in pos):
+        return None
+    start = max(0, min(pos) - width // 3)
+    end = min(len(text), start + width)
+    snip, fsnip = text[start:end], folded[start:end]
+    # _fold keeps lengths for Latin text (decomposed accents are dropped), so offsets line up
+    if len(fsnip) != len(snip):
+        return ("…" if start else "") + snip + ("…" if end < len(text) else "")
+    marks = []
+    for t in fterms:
+        i = fsnip.find(t)
+        while i >= 0:
+            marks.append((i, i + len(t)))
+            i = fsnip.find(t, i + len(t))
+    marks.sort()
+    out, last = [], 0
+    for a, b in marks:
+        if a < last:
+            continue
+        out += [snip[last:a], "\x02", snip[a:b], "\x03"]
+        last = b
+    out.append(snip[last:])
+    return ("…" if start else "") + "".join(out) + ("…" if end < len(text) else "")
+
+
+# ---------------------------------------------------------------- the app
+def create_app(job_workers: int = 2) -> FastAPI:
+    app = FastAPI(title="Suva BGer review", docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
+    app.add_middleware(GZipMiddleware, minimum_size=2048)
+    state: dict[str, Any] = {"fts_seen": None, "modules": None, "modules_at": 0.0}
+
+    def job_done(job: dict) -> None:
+        if job.get("status") == "done":
+            c = store.connect()
+            try:
+                reindex(c, [job["decision_id"]])
+            finally:
+                c.close()
+
+    jobs = Jobs(workers=job_workers, on_done=job_done)
+    app.state.jobs = jobs
+
+    def modules() -> dict:
+        if state["modules"] is None or time.time() - state["modules_at"] > 30:
+            state["modules"] = {"score": available("score"), "summarize": available("summarize")}
+            state["modules_at"] = time.time()
+        return state["modules"]
+
+    def catch_up_fts(c: sqlite3.Connection) -> None:
+        """Summaries written by the batch pipeline become searchable without a manual `suva db fts`."""
+        last = state["fts_seen"]
+        cur = c.execute("SELECT max(updated_at) FROM summaries").fetchone()[0]
+        if cur and cur != last:
+            ids = [r[0] for r in c.execute("SELECT DISTINCT id FROM summaries WHERE ? IS NULL OR updated_at > ?",
+                                           (last, last))]
+            reindex(c, ids)
+        state["fts_seen"] = cur
+
+    # ------------------------------------------------------------ pages
+    @app.get("/", include_in_schema=False)
+    def index() -> FileResponse:
+        return FileResponse(WEB_DIR / "index.html", headers={"Cache-Control": "no-cache"})
+
+    app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
+
+    @app.middleware("http")
+    async def no_store_static(request: Request, call_next):
+        resp = await call_next(request)
+        if request.url.path.startswith("/static/"):
+            resp.headers["Cache-Control"] = "no-cache"
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        return resp
+
+    # ------------------------------------------------------------ overview
+    @app.get("/api/meta")
+    def meta() -> dict:
+        c = db()
+        catch_up_fts(c)
+        pools = store.rows(c, """
+            SELECT p.pool, count(*) AS n, count(t.id) AS scored,
+                   count(DISTINCT s.id) AS summarised, count(DISTINCT a.id) AS approved,
+                   sum(CASE WHEN o.id IS NOT NULL THEN 1 ELSE 0 END) AS overrides,
+                   min(d.decision_date) AS decided_from, max(d.decision_date) AS decided_to,
+                   min(nullif(d.published_date,'')) AS published_from, max(d.published_date) AS published_to
+            FROM decision_pools p JOIN decisions d ON d.id = p.id
+            LEFT JOIN triage t ON t.id = p.id LEFT JOIN overrides o ON o.id = p.id
+            LEFT JOIN (SELECT DISTINCT id FROM summaries) s ON s.id = p.id
+            LEFT JOIN (SELECT id FROM summaries GROUP BY id HAVING min(status = 'approved') = 1) a ON a.id = p.id
+            GROUP BY p.pool""")
+        pools.sort(key=lambda p: POOL_ORDER.index(p["pool"]) if p["pool"] in POOL_ORDER else 99)
+        counts = {t: c.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
+                  for t in ("decisions", "triage", "summaries", "overrides", "feedback", "examples", "labels")}
+        counts["approved"] = c.execute("SELECT count(DISTINCT id) FROM summaries WHERE status='approved'").fetchone()[0]
+        return {
+            "pools": pools, "default_pool": DEFAULT_POOL, "counts": counts, "version": data_version(c),
+            "llm": {"configured": bool(config.LLM_API_KEY), "model": config.LLM_NAME},
+            "modules": modules(),
+            "jobs_active": sum(1 for j in jobs.list() if j["status"] in ("queued", "running")),
+        }
+
+    @app.get("/api/decisions")
+    def decisions(pool: str = DEFAULT_POOL) -> JSONResponse:
+        items = list_items(db(), pool)
+        for r in items:
+            r["labelled"], r["example"], r["starred"] = bool(r["labelled"]), bool(r["example"]), bool(r["starred"])
+            r.pop("summary_created", None)
+            r.pop("url", None)  # long; the decision view has it
+        return JSONResponse({"pool": pool, "items": items, "version": data_version(db())})
+
+    @app.get("/api/decisions/{did}")
+    def decision(did: str) -> dict:
+        c = db()
+        d = decision_or_404(c, did)
+        t = store.row(c, "SELECT * FROM triage WHERE id=?", (did,))
+        if t:
+            t["signals"] = _json(t.get("signals"), [])
+        ex = store.row(c, "SELECT * FROM examples WHERE case_number=?", (d["case_number"],))
+        if any(d.get(k) for k in ("facts", "considerations", "dispositive")):
+            d["full_text"] = None  # the UI renders the sections; don't ship the text twice
+        return {
+            "decision": d,
+            "pools": [r["pool"] for r in store.rows(c, "SELECT pool FROM decision_pools WHERE id=?", (did,))],
+            "triage": t,
+            "override": store.row(c, "SELECT * FROM overrides WHERE id=?", (did,)),
+            "summaries": summaries_of(c, did),
+            "example": ex,
+            "labels": store.rows(c, "SELECT quarter, created FROM labels WHERE case_number=?", (d["case_number"],)),
+            "feedback": [dict(f, payload=_json(f["payload"], {})) for f in store.rows(
+                c, "SELECT fid, kind, payload, created_at FROM feedback WHERE id=? ORDER BY fid DESC LIMIT 40", (did,))],
+            "jobs": jobs.list(did),
+            "same_case": store.rows(c, "SELECT id, decision_date FROM decisions WHERE case_number=? AND id<>?",
+                                    (d["case_number"], did)),
+        }
+
+    # ------------------------------------------------------------ lawyer's edits (all logged to feedback)
+    @app.put("/api/decisions/{did}/summaries/{lang}")
+    def save_summary(did: str, lang: Literal["de", "fr"], body: SummaryIn) -> dict:
+        c = db()
+        decision_or_404(c, did)
+        old = summaries_of(c, did).get(lang)
+        if old and body.base_updated_at and old["updated_at"] != body.base_updated_at:
+            raise HTTPException(409, "summary changed since it was loaded")
+        meta = dict(old["meta"]) if old else {}
+        if old and old["status"] == "generated" and "ai_draft" not in meta:
+            meta["ai_draft"] = {"title": old["title"], "text": old["text"], "model": old.get("model"),
+                                "created_at": old.get("updated_at")}
+        status = "approved" if body.approve else "edited"
+        store.upsert_summary(c, did, lang, title=body.title.strip(), text=body.text.strip(), status=status,
+                             model=(old or {}).get("model") or "", meta=meta)
+        store.add_feedback(c, did, "summary_edit", {
+            "lang": lang, "status": status,
+            "before": {"title": old["title"], "text": old["text"], "status": old["status"]} if old else None,
+            "after": {"title": body.title.strip(), "text": body.text.strip()},
+        })
+        if body.approve:
+            store.add_feedback(c, did, "summary_approve", {"lang": lang})
+        reindex(c, [did])
+        return summaries_of(c, did)[lang]
+
+    @app.post("/api/decisions/{did}/summaries/{lang}/status")
+    def set_status(did: str, lang: Literal["de", "fr"], body: StatusIn) -> dict:
+        c = db()
+        s = summaries_of(c, did).get(lang)
+        if not s:
+            raise HTTPException(404, "no summary")
+        c.execute("UPDATE summaries SET status=?, updated_at=? WHERE id=? AND lang=?",
+                  (body.status, store.now(), did, lang))
+        c.commit()
+        store.add_feedback(c, did, "summary_approve" if body.status == "approved" else "summary_reopen",
+                           {"lang": lang, "title": s["title"], "text": s["text"], "previous": s["status"]})
+        return summaries_of(c, did)[lang]
+
+    @app.put("/api/decisions/{did}/override")
+    def set_override(did: str, body: OverrideIn) -> dict:
+        c = db()
+        decision_or_404(c, did)
+        t = store.row(c, "SELECT score, band FROM triage WHERE id=?", (did,)) or {}
+        if body.relevant is None:
+            c.execute("DELETE FROM overrides WHERE id=?", (did,))
+        else:
+            # score stays NULL: the lawyer gives a verdict, not a number; on re-scoring the triage
+            # pins relevant -> >= 90 and not relevant -> <= 5, and uses the verdict as a training label
+            c.execute("INSERT OR REPLACE INTO overrides VALUES(?,?,?,?,?)",
+                      (did, int(body.relevant), None, body.note.strip(), store.now()))
+        c.commit()
+        store.add_feedback(c, did, "override", {"relevant": body.relevant, "note": body.note.strip(),
+                                                "model_score": t.get("score"), "model_band": t.get("band")})
+        return {"override": store.row(c, "SELECT * FROM overrides WHERE id=?", (did,))}
+
+    # ------------------------------------------------------------ background jobs
+    @app.post("/api/decisions/{did}/jobs")
+    def start_job(did: str, body: JobIn) -> dict:
+        d = decision_or_404(db(), did)
+        return jobs.submit(body.kind, did, d["case_number"], force=body.force, langs=list(body.langs))
+
+    @app.post("/api/jobs")
+    def start_jobs(body: BulkJobIn) -> list[dict]:
+        c = db()
+        out = []
+        for did in body.ids[:200]:
+            d = store.row(c, "SELECT case_number FROM decisions WHERE id=?", (did,))
+            if d:
+                out.append(jobs.submit(body.kind, did, d["case_number"], force=body.force, langs=list(body.langs)))
+        return out
+
+    @app.get("/api/jobs")
+    def list_jobs(decision_id: str | None = None) -> list[dict]:
+        return jobs.list(decision_id)
+
+    # ------------------------------------------------------------ add a judgement
+    @app.get("/api/lookup")
+    def lookup(case: str) -> dict:
+        c = db()
+        norm = examples.norm_case(case.replace(".", "_").replace(" ", "_")) or case.strip()
+        hits = list_items(c, ids=[r["id"] for r in store.rows(
+            c, "SELECT id FROM decisions WHERE case_number=? ORDER BY decision_date DESC", (norm,))])
+        for h in hits:
+            h["pools"] = [r["pool"] for r in store.rows(c, "SELECT pool FROM decision_pools WHERE id=?", (h["id"],))]
+        return {"query": case, "case_number": norm, "items": hits}
+
+    @app.post("/api/decisions/manual")
+    def add_manual(body: ManualIn) -> dict:
+        c = db()
+        if body.decision_id:
+            decision_or_404(c, body.decision_id)
+            did = body.decision_id
+            ingest.add_to_manual_pool(c, did)
+            store.add_feedback(c, did, "added", {"how": "local"})
+        elif body.text and len(body.text.strip()) > 200:
+            did = ingest.add_pasted(c, body.text, case_number=body.case_number,
+                                    decision_date=body.decision_date, language=body.language)
+            reindex(c, [did])
+            store.add_feedback(c, did, "added", {"how": "pasted", "chars": len(body.text)})
+        else:
+            raise HTTPException(422, "give a decision_id or paste the judgement text")
+        d = decision_or_404(c, did)
+        started = []
+        if body.score:
+            started.append(jobs.submit("score", did, d["case_number"]))
+        if body.summarize:
+            started.append(jobs.submit("summarize", did, d["case_number"]))
+        return {"id": did, "decision": {k: d[k] for k in ("id", "case_number", "decision_date", "language",
+                                                          "title", "chars")},
+                "parsed": {k: bool(d[k]) for k in ("header", "facts", "considerations", "dispositive")},
+                "jobs": started}
+
+    # ------------------------------------------------------------ knowledge base
+    @app.get("/api/search")
+    def search(q: str = Query(..., min_length=1), pool: str = "all", limit: int = 60) -> dict:
+        c = db()
+        terms = _terms(q)
+        limit = max(1, min(limit, 200))
+        out: dict[str, Any] = {"q": q, "judgements": [], "total": 0, "summaries": [], "examples": []}
+        # 1) exact case number
+        case = examples.norm_case(q.replace(" ", "_")) if re.search(r"\d+[A-Z][ _]\d+/\d{4}", q) else None
+        exact = [r["id"] for r in store.rows(c, "SELECT id FROM decisions WHERE case_number=?", (case,))] if case else []
+        # 2) judgements (full-text index)
+        fq = fts_query(q)
+        pool_sql, args = "", [fq]
+        if pool != "all":
+            pool_sql, args = " AND f.id IN (SELECT id FROM decision_pools WHERE pool=?)", [fq, pool]
+        hits: list[tuple[str, str]] = []
+        if fq:
+            try:
+                out["total"] = c.execute(f"SELECT count(*) FROM search_fts f WHERE search_fts MATCH ?{pool_sql}",
+                                         args).fetchone()[0]
+                hits = [(r[0], r[1]) for r in c.execute(
+                    f"""SELECT f.id, snippet(search_fts, 3, char(2), char(3), '…', 28)
+                        FROM search_fts f WHERE search_fts MATCH ?{pool_sql}
+                        ORDER BY bm25(search_fts, 0.0, 10.0, 4.0, 1.0) LIMIT ?""", [*args, limit]).fetchall()]
+            except sqlite3.OperationalError as e:
+                out["error"] = str(e)
+        snippets = dict(hits)
+        ids = list(dict.fromkeys(exact + [h for h, _ in hits]))
+        items = list_items(c, ids=ids)
+        for it in items:
+            it["snippet"] = snippets.get(it["id"], "")
+            it["exact"] = it["id"] in exact
+        out["judgements"] = items
+        # 3) generated / edited summaries and 4) Suva's own example summaries
+        if terms:
+            for s in store.rows(c, """SELECT s.id, s.lang, s.title, s.text, s.status, d.case_number, d.decision_date
+                                      FROM summaries s JOIN decisions d ON d.id = s.id"""):
+                snip = text_snippet(f"{s['title']}\n{s['text']}", terms)
+                if snip:
+                    out["summaries"].append({k: s[k] for k in ("id", "lang", "title", "status", "case_number",
+                                                              "decision_date")} | {"snippet": snip})
+            for e in store.rows(c, "SELECT * FROM examples"):
+                for lang in LANGS:
+                    snip = text_snippet(f"{e['title']}\n{e['text_' + lang]}", terms)
+                    if snip:
+                        out["examples"].append({"case_number": e["case_number"], "decision_id": e["decision_id"],
+                                                "title": e["title"], "lang": lang, "author": e["author"],
+                                                "snippet": snip})
+                        break
+        return out
+
+    # ------------------------------------------------------------ validation on Suva's labelled quarters
+    @app.get("/api/validation")
+    def validation(pool: str = "train") -> dict:
+        """Per labelled quarter: rank the pool's decisions decided in that quarter by score and count
+        how many of Suva's listed decisions are in our top 30 / top 50 (the challenge's hit score)."""
+        c = db()
+        items = list_items(c, pool)
+        lab_rows = store.rows(c, "SELECT raw, decision_id, case_number, quarter FROM labels")
+        out = []
+        for q in sorted({r["quarter"] for r in lab_rows if r["quarter"]}):
+            cand = ranked([r for r in items if exports.quarter(r["decision_date"]) == q])
+            rank = {r["id"]: i + 1 for i, r in enumerate(cand) if r["score"] is not None}
+            by_id = {r["id"]: r for r in cand}
+            listed = {r["decision_id"] for r in lab_rows if r["quarter"] == q and r["decision_id"]}
+
+            def entry(r: dict) -> dict:
+                return {k: r[k] for k in ("id", "case_number", "title", "score", "band", "override", "decision_date",
+                                          "chamber", "language")} | {"rank": rank.get(r["id"]),
+                                                                    "listed": r["id"] in listed}
+
+            labelled = sorted((entry(by_id[i]) for i in listed if i in by_id),
+                              key=lambda e: (e["rank"] is None, e["rank"] or 0))
+            ranks = sorted(e["rank"] for e in labelled if e["rank"])
+            curve_max = min(len(cand), 300)
+            curve, j = [], 0
+            for k in range(1, curve_max + 1):
+                while j < len(ranks) and ranks[j] <= k:
+                    j += 1
+                curve.append(j)
+            out.append({
+                "quarter": q, "candidates": len(cand), "scored": len(rank), "listed": len(labelled),
+                "at_k": [{"k": k, "hits": sum(1 for x in ranks if x <= k)} for k in (10, 30, 50, 100)],
+                "labelled": labelled,
+                "top": [entry(r) for r in cand[:50] if r["score"] is not None],
+                "not_in_pool": [r["raw"] for r in lab_rows if r["quarter"] == q
+                                and (not r["decision_id"] or r["decision_id"] not in by_id)],
+                "curve": curve,
+            })
+        return {"pool": pool, "quarters": out}
+
+    # ------------------------------------------------------------ learning log
+    @app.get("/api/feedback")
+    def feedback(limit: int = 200) -> dict:
+        c = db()
+        rows = store.rows(c, """SELECT f.fid, f.id, f.kind, f.payload, f.created_at, d.case_number
+                                FROM feedback f LEFT JOIN decisions d ON d.id = f.id
+                                ORDER BY f.fid DESC LIMIT ?""", (max(1, min(limit, 1000)),))
+        for r in rows:
+            r["payload"] = _json(r["payload"], {})
+        kinds = dict(c.execute("SELECT kind, count(*) FROM feedback GROUP BY kind").fetchall())
+        learn = {
+            "expert_summaries": c.execute("SELECT count(DISTINCT id) FROM summaries "
+                                          "WHERE status IN ('edited','approved')").fetchone()[0],
+            "overrides": c.execute("SELECT count(*) FROM overrides WHERE relevant IS NOT NULL").fetchone()[0],
+        }
+        return {"items": rows, "kinds": kinds, "learn": learn}
+
+    # ------------------------------------------------------------ exports
+    def _attachment(data: bytes, name: str, media: str) -> Response:
+        return Response(data, media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+    def _list_file(items: list[dict], fmt: str, lang: str, name: str) -> Response:
+        rows = exports.list_rows(items, lang)
+        stamp = time.strftime("%Y-%m-%d")
+        base = re.sub(r"[^0-9A-Za-z_-]+", "_", name).strip("_") or "Urteile"
+        if fmt == "csv":
+            return _attachment(exports.to_csv(rows), f"{base}_{stamp}.csv", "text/csv; charset=utf-8")
+        return _attachment(exports.to_xlsx(rows), f"{base}_{stamp}.xlsx",
+                           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+    @app.get("/api/export/list.{fmt}")
+    def export_list(fmt: Literal["csv", "xlsx"], pool: str = DEFAULT_POOL, top: int | None = None,
+                    min_score: float | None = None, lang: Literal["de", "fr"] = "de") -> Response:
+        items = ranked(list_items(db(), pool))
+        if min_score is not None:
+            items = [r for r in items if (r["score"] or 0) >= min_score]
+        if top:
+            items = items[:top]
+        return _list_file(items, fmt, lang, f"BG_Urteile_{pool}")
+
+    @app.post("/api/export/list")
+    def export_selection(body: ListExportIn) -> Response:
+        return _list_file(list_items(db(), ids=body.ids[:20000]), body.format, body.lang, body.name)
+
+    def _summary_export(c: sqlite3.Connection, did: str, author: str) -> tuple[str, str]:
+        d = decision_or_404(c, did)
+        sums = summaries_of(c, did)
+        if not sums:
+            raise HTTPException(404, "no summary yet")
+        return exports.export_filename(d["case_number"] or did, "html"), exports.summary_html(d, sums, author)
+
+    @app.get("/api/export/summary/{did}.html")
+    def export_summary(did: str, author: str = "", inline: bool = False) -> Response:
+        name, page = _summary_export(db(), did, author)
+        if inline:
+            return HTMLResponse(page)
+        return _attachment(page.encode("utf-8"), name, "text/html; charset=utf-8")
+
+    @app.get("/api/export/summaries.zip")
+    def export_summaries(pool: str = "all", status: Literal["approved", "any"] = "approved",
+                         author: str = "") -> Response:
+        c = db()
+        where = "WHERE s.status='approved'" if status == "approved" else ""
+        ids = [r[0] for r in c.execute(f"SELECT DISTINCT s.id FROM summaries s {where}")]
+        if pool != "all":
+            in_pool = {r[0] for r in c.execute("SELECT id FROM decision_pools WHERE pool=?", (pool,))}
+            ids = [i for i in ids if i in in_pool]
+        if not ids:
+            raise HTTPException(404, "no summaries to export")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            for did in ids:
+                name, page = _summary_export(c, did, author)
+                z.writestr(name, page)
+        return _attachment(buf.getvalue(), f"Zusammenfassungen_{time.strftime('%Y-%m-%d')}.zip", "application/zip")
+
+    @app.exception_handler(sqlite3.OperationalError)
+    async def db_busy(_request: Request, exc: sqlite3.OperationalError):
+        return JSONResponse({"detail": f"database: {exc}"}, status_code=503)
+
+    return app
+

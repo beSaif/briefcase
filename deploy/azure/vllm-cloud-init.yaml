@@ -1,0 +1,53 @@
+#cloud-config
+# Apertus v1.5 behind an OpenAI-compatible vLLM server on an Azure GPU VM (Ubuntu 22.04, gen2 image).
+# The NVIDIA driver comes from the NvidiaGpuDriverLinux VM extension (see README.md); this file adds
+# Docker + the NVIDIA container toolkit and a systemd unit that serves the model on port 8000.
+# UNTESTED against a live subscription.
+#
+# Before use, replace the three values in /etc/apertus/vllm.env below:
+#   VLLM_IMAGE      a vllm/vllm-openai release whose supported-models list includes Apertus (pin the tag)
+#   VLLM_API_KEY    the key the Suva app will send as LLM_API_KEY (or inject it from Key Vault at boot)
+#   TP              tensor-parallel size = number of GPUs (70B bf16: 4 x A100 80GB recommended)
+# Air-gapped: copy the weights to /models/<name> beforehand and set HF_HUB_OFFLINE=1; nothing is downloaded.
+package_update: true
+packages: [ca-certificates, curl, gnupg, docker.io]
+write_files:
+  - path: /etc/apertus/vllm.env
+    permissions: "0600"
+    content: |
+      VLLM_IMAGE=vllm/vllm-openai:REPLACE_WITH_PINNED_TAG
+      MODEL_REPO=swiss-ai/Apertus-v1.5-70B
+      SERVED_NAME=apertus-v1-5-70b
+      TP=4
+      MAX_LEN=65536
+      VLLM_API_KEY=REPLACE_ME
+      HF_TOKEN=
+      HF_HUB_OFFLINE=0
+  - path: /etc/systemd/system/apertus-vllm.service
+    content: |
+      [Unit]
+      Description=Apertus v1.5 (vLLM, OpenAI-compatible API on :8000)
+      After=docker.service network-online.target
+      Requires=docker.service
+      [Service]
+      EnvironmentFile=/etc/apertus/vllm.env
+      ExecStartPre=-/usr/bin/docker rm -f apertus-vllm
+      # first start downloads the weights (~140 GB for 70B) into /models unless they are already there
+      ExecStart=/usr/bin/docker run --name apertus-vllm --gpus all --ipc=host -p 8000:8000 \
+        -v /models:/root/.cache/huggingface -e HF_TOKEN -e HF_HUB_OFFLINE -e VLLM_API_KEY \
+        ${VLLM_IMAGE} --model ${MODEL_REPO} --served-model-name ${SERVED_NAME} \
+        --tensor-parallel-size ${TP} --max-model-len ${MAX_LEN} --gpu-memory-utilization 0.92
+      ExecStop=/usr/bin/docker stop apertus-vllm
+      Restart=always
+      RestartSec=30
+      TimeoutStartSec=0
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - mkdir -p /models
+  - curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+  - curl -fsSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' > /etc/apt/sources.list.d/nvidia-container-toolkit.list
+  - apt-get update && apt-get install -y nvidia-container-toolkit
+  - nvidia-ctk runtime configure --runtime=docker && systemctl restart docker
+  - systemctl daemon-reload && systemctl enable apertus-vllm
+  # starts once the driver extension has finished (it reboots the VM); `systemctl start apertus-vllm` otherwise

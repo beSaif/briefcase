@@ -1,0 +1,22 @@
+# Build context: code, lock file, Suva's examples, the results snapshot (and data/ for the `bundle` target).
+# Never secrets, runtime state, local environments or the large release zip.
+.env
+.env.*
+!.env.example
+var/
+.venv/
+**/__pycache__/
+**/*.py[cod]
+.git/
+.gitignore
+.pytest_cache/
+*.zip
+*.pdf
+*.txt
+docs/
+tests/
+deploy/
+data/*/raw/
+data/aug-nov-2026/
+.idea/
+.vscode/

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 import sqlite3
 from pathlib import Path
 from typing import Any, Iterable
@@ -130,9 +131,23 @@ def load_examples_and_labels(c: sqlite3.Connection) -> None:
         c.execute("INSERT OR REPLACE INTO examples VALUES(?,?,?,?,?,?,?,?)",
                   (e["case_number"], did(e["case_number"]), e["title"], e["text_de"], e["text_fr"],
                    e["author"], e["link"], e["source_file"]))
+    months = {m: i + 1 for i, m in enumerate(("januar", "februar", "märz", "april", "mai", "juni", "juli", "august",
+                                              "september", "oktober", "november", "dezember"))}
+
+    def resolve(raw: str) -> str | None:
+        """'BGer-Urteil 458/2025 vom 18. November 2025' (chamber prefix missing) -> '8C_458/2025' via the date."""
+        m = re.search(r"\b(\d{1,4})/(\d{4}) vom (\d{1,2})\. (\w+) (\d{4})", raw)
+        if not m or m.group(4).lower() not in months:
+            return None
+        date = f"{m.group(5)}-{months[m.group(4).lower()]:02d}-{int(m.group(3)):02d}"
+        r = c.execute("SELECT case_number FROM decisions WHERE case_number LIKE ? ESCAPE '\\' AND decision_date=?",
+                      (f"%\\_{m.group(1)}/{m.group(2)}", date)).fetchall()
+        return r[0][0] if len(r) == 1 else None
+
     for l in examples.load_labels():
+        case = l["case_number"] or (resolve(l["raw"]) if "BGer" in l["raw"] else None)
         c.execute("INSERT OR REPLACE INTO labels VALUES(?,?,?,?,?)",
-                  (l["raw"], l["case_number"], l["quarter"], l["created"], did(l["case_number"])))
+                  (l["raw"], case, l["quarter"], l["created"], did(case)))
     c.commit()
 
 
