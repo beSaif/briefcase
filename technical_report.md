@@ -1,9 +1,9 @@
-# Technical report — `project name`, `team name`
+# Technical report — Briefcase, Ctrl+Free
 
 - **Challenge partner:** Suva
 - **Challenge:** Identification of relevant Federal Court judgements and preparation of a legal summary
 - **Event:** On-site Zurich
-- **Team:** `team name` — `member`, `member`, `member`
+- **Team:** Ctrl+Free — `member`, `member`, `member`
 - **Demo:** [youtu.be/A920wLVzZnU](https://youtu.be/A920wLVzZnU)
 
 ## 1. Summary
@@ -24,7 +24,7 @@ its judgement, and all 86 texts state the outcome correctly (one confirmed by ha
 weaker: a development audit of the final top-10 summaries found an error or omission in each of
 the 20 texts, mostly real facts in the wrong context or a missed lead point, which no automatic check
 catches. The summaries are drafts that a lawyer must check against the judgement. The deliverable ranks the 2,096 decisions decided in Q2 2026
-(`results/predictions_q2_2026.csv`) and includes DE and FR summaries of the top 30. The system is
+(`results/predictions_q2_2026.csv`) and includes DE and FR summaries of 35 of the 41 listed, among them all 10 decided in June. The system is
 one container, and its only runtime dependency is an OpenAI-compatible Apertus endpoint, which can
 be self-hosted for on-premise or air-gapped use.
 
@@ -236,9 +236,10 @@ free. Prompts: `src/suva/triage/assess.py`, `src/suva/triage/decide.py`, `src/su
 our summaries over Suva's own (DE: 4 wins, 0 losses, 39 ties or order-dependent; FR: 19, 0, 23). It
 also preferred zero-shot output over Suva's (FR: 13, 0, 30). We do not use it as evidence of quality.
 
-**Other models.** AI coding assistants helped write the software, which the briefing allows for
-prototyping. No model other than Apertus v1.5 produces any score, explanation, summary or
-evaluation judgement in this repository.
+**Other models.** Two models were used only during development, which the briefing allows:
+Claude Code (Anthropic Claude Opus 5.5) helped write the software, and ElevenLabs `eleven_v3`
+read the demo video's narration. Neither runs in the product. No model other than Apertus v1.5
+produces any score, explanation, summary or evaluation judgement in this repository.
 
 ## 4. Data
 
@@ -279,7 +280,7 @@ they would be Suva's internal records. `.env`, `var/` and model weights are git-
 - Of the 22 held-out misses, 16 are invalidity-insurance rulings on the merits (ranks 34–117), which
   Apertus rates 5–12 %. The other 6 are accident-insurance rulings at ranks 36–42 (all in Q1 2026),
   which Apertus put at 10 %: on the list, but below the top 30.
-- Apertus's probabilities are coarse (17 Q2 rulings share 75), so the statistical estimate orders
+- Apertus's probabilities are coarse (16 Q2 rulings share 75), so the statistical estimate orders
   rulings inside a value. Q2 2026 has 38 accident-insurance rulings on the merits for about 30
   places; 37 of them are on the list.
 - The estimate rests on 59 positives from two quarters. If Suva's priorities changed in Q2, the

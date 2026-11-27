@@ -157,17 +157,17 @@ Re-check these after the last pipeline run. Apertus now sets every score, so the
 
 ## Say the caveat before they ask
 
-- **The ranking:** if Apertus isn't scoring yet on pitch day, drop "Apertus reads every ruling" and say "Apertus writes every brief. The ranking runs on Suva's rules today; Apertus takes over next."
-- **The check:** in the prototype the "found / contradicts" check runs on a fixed sentence list for this one ruling. The real version matches each sentence to a passage with embeddings (bge-m3), and Apertus judges the match.
+- **The ranking:** Apertus does set the score, but it doesn't read all 2,096. Rules set aside the clearly irrelevant ones; Apertus reads the 137 left and decides. If asked, say exactly that.
+- **The check:** in the prototype the "found / contradicts" check runs on a fixed sentence list for this one ruling. The real build checks, without a model, that every cited consideration and article exists in the ruling and that the stated outcome matches the operative part. It does not check each sentence's content. No embedding model is used.
 - **SharePoint:** the Done screen says "on SharePoint". Unless that export is real, the speaker skips it, as the script already does.
 
 ## Likely jury questions
 
-1. **"How do we know the brief is right?"** Every sentence links to its passage. Anything with no passage gets flagged. You saw it catch a lie.
-2. **"What does Apertus actually do?"** It writes both briefs and judges whether each sentence matches the ruling. bge-m3 only finds candidate passages. (Keep this true to the build.)
-3. **"Why did you miss 4?"** All 4 are disability insurance (IV) cases with Suva in the background. We can add a rule for it; the bigger "Maybe" list is how we keep recall high.
+1. **"How do we know the brief is right?"** Every consideration the brief cites is marked in the ruling, one click away. Citations, articles and the outcome are checked against the ruling automatically, and on 43 held-out cases none of the 299 cited considerations was missing from its ruling. Whether the content is right is still the lawyer's read: the brief is a draft.
+2. **"What does Apertus actually do?"** It reads the 137 shortlisted rulings and sets their scores, writes the case note and both briefs, repairs flagged problems, and answers Ask Apertus. No other model runs in the product. (Keep this true to the build.)
+3. **"Why did you miss 2?"** Both (8C_450/2025, 9C_311/2025) are disability insurance (IV) cases with Suva in the background. We can add a rule for it; the bigger "Maybe" list is how we keep recall high.
 4. **"Is French really not a translation?"** Both are written from the ruling, each in its own legal register. Show the French tab: "consid." and "TF", not "E." and "BGer".
-5. **"Does it learn from corrections?"** Yes. A house-style edit becomes a rule, shown in Settings, and it can be undone.
+5. **"Does it learn from corrections?"** Yes. Briefs a lawyer edits or approves become preferred style examples for the next brief. A "not important" call is logged as Suva's label for the next training run.
 6. **"Can it run at Suva?"** Open weights, no outside API, one container. Azure Switzerland North or on-prem.
 7. **"What's next?"** Real Apertus scoring on the full list, sentence checks on every brief, and learning from the "Not important" clicks.
 
