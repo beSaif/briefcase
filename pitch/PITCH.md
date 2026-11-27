@@ -4,7 +4,7 @@
 **Length:** 3:00, about 430 words at 145 words per minute.
 **What we demo:** the Claude Design prototype, *Briefcase screens* (https://claude.ai/artifact/C5bVo6Hbz1aW4YQ28E2CEi), in play mode.
 **The name, in one line:** *brief* is the summary, *case* is the ruling, and a briefcase is what a lawyer carries. Find the case, write the brief.
-**Story:** 2,011 rulings in → 43 that matter → every sentence checkable → it learns your style → nothing missed → you can't tell it from your lawyer.
+**Story:** 2,096 rulings in → 43 that matter → every sentence checkable → it learns your style → nothing missed → you can't tell it from your lawyer.
 
 Rules for the speaker: face the jury, never touch the laptop, never say "can you click". The driver is already there.
 Rules for the driver: click on the **bold** words in the script, not before. If anything breaks, paste the rescue link from the [cue sheet](cue-sheet.md) and say nothing.
@@ -15,7 +15,7 @@ Rules for the driver: click on the **bold** words in the script, not before. If 
 
 **0:00 · Cold open** · *Start screen, holding on the case with its tag*
 
-> Every week the Federal Supreme Court publishes about 150 rulings.
+> Every week the Federal Supreme Court decides about 160 rulings.
 > Suva's lawyers read them all, to find the few that matter.
 > Then they write a brief for each one. In German. And in French.
 > That's days of work, every month.
@@ -30,7 +30,7 @@ Rules for the driver: click on the **bold** words in the script, not before. If 
 
 **0:20 · The list** · *Driver clicks **Start**. The rulings sort themselves while the speaker talks.*
 
-> April to June: 2,011 new rulings.
+> April to June: 2,096 new rulings.
 > Briefcase says **43** matter to Suva.
 
 *Driver clicks **Show the 43**.*
@@ -121,7 +121,7 @@ If most hands went to B, add: *"You guessed it from the length. Not from the law
 
 > Apertus reads every ruling and writes every brief.
 > Open weights, running on Swiss servers. No closed API anywhere.
-> 2,011 rulings in. 43 briefs out.
+> 2,096 rulings in. 43 briefs out.
 >
 > **Briefcase. Every case, briefed.**
 
@@ -148,11 +148,11 @@ Re-check these after the last pipeline run. The prototype numbers are a rule-onl
 
 | Number | Meaning | Source | Status |
 |---|---|---|---|
-| 2,011 | rulings **published** Apr to Jun 2026 | `data/q2-2026` | ✅ matches the crawl. Note: by **decision** date it's 2,096 (`data/q2-2026-decided`) |
+| 2,096 | rulings **decided** Apr to Jun 2026 | `data/q2-2026-decided`, the app's default pool | ✅ what the Reading screen counts to. By **publication** date it's 2,011 (`data/q2-2026`) |
 | 43 | rulings marked Important | the real app: band "high" in the default pool (`q2-2026-decided`, 2,096 rulings) | ✅ what the app shows. The prototype still says 51 (old mock) |
 | 54 of 58 | Suva's Oct 2025 to Mar 2026 cases found, under Important + Maybe | canvas note | ⚠️ the xlsx has 59 BGer cases. Rerun `evaluate` and fix the number |
 
-"About 150 a week" is 2,011 over 13 weeks.
+"About 160 a week" is 2,096 over 13 weeks.
 
 ## Say the caveat before they ask
 
