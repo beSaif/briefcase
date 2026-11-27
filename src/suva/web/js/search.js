@@ -1,5 +1,5 @@
 // Knowledge base: full-text search over all rulings, generated summaries and Suva's own summaries.
-import { h, clear, icon, api, fmtDate, marked, debounce } from "./util.js";
+import { h, add, clear, icon, api, fmtDate, marked, debounce } from "./util.js";
 import { t, poolLabel, num } from "./i18n.js";
 import { S, errText } from "./state.js";
 import { scoreBadge, sumPills, opt } from "./inbox.js";
@@ -86,7 +86,7 @@ export function mount(root, params) {
         onclick: () => { active = tab; limit = PAGE; show(); } }, `${tab[0]} · ${num(tab[1])}`)));
       const rows = active[2];
       const rest = rows.length - limit;
-      clear(list).append(...(rows.length ? rows.slice(0, limit) : [h("div", { class: "muted pad", text: t("search_empty") })]),
+      add(clear(list), ...(rows.length ? rows.slice(0, limit) : [h("div", { class: "muted pad", text: t("search_empty") })]),
         rest > 0 || active[3] ? h("div", { class: "find-foot row gap wrap" },
           rest > 0 ? h("button", { type: "button", class: "btn", onclick: () => { limit += PAGE; show(); } },
             t("more_hits", { k: Math.min(PAGE, rest) })) : null,
