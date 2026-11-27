@@ -173,9 +173,8 @@ The **inbox** sorts and filters by score, date, case number, band, chamber, lang
 status. The **decision view** puts the judgement next to the DE and FR summaries. Consideration
 references link into the judgement, verification notes are listed, and the lawyer can edit, approve
 and record a relevance verdict. Other features:
-- summarise any decision on demand as a background job;
-- add a judgement by case number or by pasting its text;
-- full-text search over judgements and summaries;
+- summarise any decision on demand as a background job, including one the triage scored low;
+- full-text search over judgements, generated summaries and Suva's own summaries;
 - exports: CSV/XLSX in the columns of Suva's quarterly list, and HTML in the layout of Suva's
   SharePoint `Export_*.html`;
 - a validation view against the labelled quarters.

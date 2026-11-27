@@ -19,12 +19,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .. import config, examples, store
-from . import exports, ingest
+from . import exports
 from .jobs import Jobs, available
 
 WEB_DIR = Path(__file__).resolve().parents[1] / "web"
 DEFAULT_POOL = "q2-2026-decided"   # Suva groups its quarterly lists by decision date
-POOL_ORDER = [DEFAULT_POOL, "q2-2026", "train", ingest.MANUAL_POOL]
+POOL_ORDER = [DEFAULT_POOL, "q2-2026", "train"]
 LANGS = ("de", "fr")
 
 _tls = threading.local()
@@ -90,16 +90,6 @@ class JobIn(BaseModel):
 
 class BulkJobIn(JobIn):
     ids: list[str]
-
-
-class ManualIn(BaseModel):
-    decision_id: str | None = None   # an existing local decision (found via /api/lookup)
-    text: str | None = None          # or pasted judgement text
-    case_number: str | None = None
-    decision_date: str | None = None
-    language: Literal["de", "fr", "it"] | None = None
-    score: bool = True
-    summarize: bool = True
 
 
 class ListExportIn(BaseModel):
@@ -432,43 +422,6 @@ def create_app(job_workers: int = 2) -> FastAPI:
     @app.get("/api/jobs")
     def list_jobs(decision_id: str | None = None) -> list[dict]:
         return jobs.list(decision_id)
-
-    # ------------------------------------------------------------ add a judgement
-    @app.get("/api/lookup")
-    def lookup(case: str) -> dict:
-        c = db()
-        norm = examples.norm_case(case.replace(".", "_").replace(" ", "_")) or case.strip()
-        hits = list_items(c, ids=[r["id"] for r in store.rows(
-            c, "SELECT id FROM decisions WHERE case_number=? ORDER BY decision_date DESC", (norm,))])
-        for h in hits:
-            h["pools"] = [r["pool"] for r in store.rows(c, "SELECT pool FROM decision_pools WHERE id=?", (h["id"],))]
-        return {"query": case, "case_number": norm, "items": hits}
-
-    @app.post("/api/decisions/manual")
-    def add_manual(body: ManualIn) -> dict:
-        c = db()
-        if body.decision_id:
-            decision_or_404(c, body.decision_id)
-            did = body.decision_id
-            ingest.add_to_manual_pool(c, did)
-            store.add_feedback(c, did, "added", {"how": "local"})
-        elif body.text and len(body.text.strip()) > 200:
-            did = ingest.add_pasted(c, body.text, case_number=body.case_number,
-                                    decision_date=body.decision_date, language=body.language)
-            reindex(c, [did])
-            store.add_feedback(c, did, "added", {"how": "pasted", "chars": len(body.text)})
-        else:
-            raise HTTPException(422, "give a decision_id or paste the judgement text")
-        d = decision_or_404(c, did)
-        started = []
-        if body.score:
-            started.append(jobs.submit("score", did, d["case_number"]))
-        if body.summarize:
-            started.append(jobs.submit("summarize", did, d["case_number"]))
-        return {"id": did, "decision": {k: d[k] for k in ("id", "case_number", "decision_date", "language",
-                                                          "title", "chars")},
-                "parsed": {k: bool(d[k]) for k in ("header", "facts", "considerations", "dispositive")},
-                "jobs": started}
 
     # ------------------------------------------------------------ knowledge base
     @app.get("/api/search")

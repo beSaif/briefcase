@@ -5,7 +5,6 @@ import { S, on, loadMeta, refreshJobs, toast } from "./state.js";
 import * as inbox from "./inbox.js";
 import * as decision from "./decision.js";
 import * as search from "./search.js";
-import * as add from "./add.js";
 import * as validation from "./validation.js";
 import * as log from "./log.js";
 import * as start from "./start.js";
@@ -19,7 +18,6 @@ let current = { name: "", params: {} };
 
 const NAV = [
   ["inbox", "#/", "nav_inbox", "list"],
-  ["add", "#/add", "nav_add", "plus"],
   ["validation", "#/validation", "nav_validation", "chart"],
   ["log", "#/log", "nav_log", "log"],
   ["search", "#/search", "nav_search", "search"],
@@ -30,12 +28,13 @@ function parseHash() {
   const [path, qs] = raw.split("?");
   const params = Object.fromEntries(new URLSearchParams(qs || ""));
   const parts = path.split("/").filter(Boolean);
+  if (parts[0] === "add") return { name: "search", params: { q: params.case || "" } };   // the old add page
   if (parts[0] === "d" && parts[1]) return { name: "decision", params: { ...params, id: decodeURIComponent(parts[1]) } };
-  const name = { search: "search", add: "add", validation: "validation", log: "log", start: "start", done: "done", reading: "reading" }[parts[0]] || "inbox";
+  const name = { search: "search", validation: "validation", log: "log", start: "start", done: "done", reading: "reading" }[parts[0]] || "inbox";
   return { name, params };
 }
 
-const VIEWS = { inbox, decision, search, add, validation, log, start, done, reading };
+const VIEWS = { inbox, decision, search, validation, log, start, done, reading };
 
 let lastHash = location.hash;
 function route() {
