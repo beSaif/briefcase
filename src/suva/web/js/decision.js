@@ -81,8 +81,9 @@ export function mount(root, params, ready = () => {}) {
       h("div", { class: "sum-card-head" }, h("h2", { text: t("summary_h") }), els.tabs), els.de, els.fr);
     els.j = h("div", { class: "pane-j" });
     els.aside = h("aside", { class: "src-panel", "aria-labelledby": "src-h" },
-      h("div", { class: "src-head" }, h("h2", { id: "src-h", text: t("from_ruling") }), h("span", { class: "grow" }),
-        d.url ? h("a", { class: "src-ext", href: d.url, target: "_blank", rel: "noopener noreferrer" }, t("open_bger"), icon("ext", "ic tiny")) : null),
+      h("div", { class: "src-head" }, h("h2", { id: "src-h", text: t("from_ruling") }), els.citeSlot = h("div", { class: "cite-slot" }), h("span", { class: "grow" }),
+        d.url ? h("a", { class: "src-ext", href: d.url, target: "_blank", rel: "noopener noreferrer", title: t("open_bger"), "aria-label": t("open_bger") },
+          "bger.ch", icon("ext", "ic tiny")) : null),
       els.j);
     els.actions = h("div", { class: "action-bar" });
     add(root, els.top, els.rel, h("div", { class: "dec-grid" }, els.sumCard, els.aside), els.actions);
@@ -406,17 +407,19 @@ export function mount(root, params, ready = () => {}) {
     const secs = [["header", "sec_header"], ["facts", "sec_facts"], ["considerations", "sec_cons"], ["dispositive", "sec_disp"]].filter(([k]) => has.has(k));
     els.citeLbl = h("span", { class: "cite-lbl" });
     els.citePos = h("span", { class: "cite-pos small muted" });
+    // the cited-passage stepper sits small beside the title; the toolbar keeps sections and find
     els.citeNav = h("div", { class: "cite-nav" },
+      h("span", { class: "cite-dot", "aria-hidden": "true" }), els.citeLbl, els.citePos,
       h("button", { type: "button", class: "icon-btn small", title: t("prev_cite"), "aria-label": t("prev_cite"), onclick: () => stepCite(-1) }, icon("up", "ic tiny")),
-      els.citeLbl, els.citePos,
       h("button", { type: "button", class: "icon-btn small", title: t("next_cite"), "aria-label": t("next_cite"), onclick: () => stepCite(1) }, icon("down", "ic tiny")));
-    const bar = h("div", { class: "doc-tools" }, els.citeNav,
+    clear(els.citeSlot).append(els.citeNav);
+    els.find = h("div", { class: "find" }, icon("search", "ic tiny"), findIn, els.findCount,
+        h("button", { type: "button", class: "icon-btn small", title: t("prev_hit"), "aria-label": t("prev_hit"), onclick: () => stepFind(-1) }, icon("up", "ic tiny")),
+        h("button", { type: "button", class: "icon-btn small", title: t("next_hit"), "aria-label": t("next_hit"), onclick: () => stepFind(1) }, icon("down", "ic tiny")));
+    const bar = h("div", { class: "doc-tools" },
       h("nav", { class: "sec-nav", "aria-label": t("judgement") }, secs.map(([k, label]) => h("button", { type: "button", class: "link-btn small", text: t(label),
         onclick: () => { const el = els.jbody.querySelector(`#sec-${k}`); if (el) scrollDoc(el, 0); } }))),
-      h("div", { class: "grow" }),
-      h("div", { class: "find" }, icon("search", "ic tiny"), findIn, els.findCount,
-        h("button", { type: "button", class: "icon-btn small", title: t("prev_hit"), "aria-label": t("prev_hit"), onclick: () => stepFind(-1) }, icon("up", "ic tiny")),
-        h("button", { type: "button", class: "icon-btn small", title: t("next_hit"), "aria-label": t("next_hit"), onclick: () => stepFind(1) }, icon("down", "ic tiny"))));
+      els.find);
     const body = h("div", { class: `judgement ${original ? "bger-doc" : ""}`, lang: d.language || null });
     if (original) originalDoc(body, original);
     else {
@@ -526,8 +529,10 @@ export function mount(root, params, ready = () => {}) {
     root.querySelectorAll(".cite.on").forEach((x) => x.classList.remove("on"));
     const i = p ? cited.findIndex((c) => c.n === p.n) : -1;
     els.citeNav.hidden = !cited.length && !p;
-    els.citeLbl.textContent = p ? t("cons_n", { n: p.n }) : t("no_cites");
-    els.citePos.textContent = i >= 0 && cited.length > 1 ? t("cite_pos", { i: i + 1, n: cited.length }) : "";
+    els.citeLbl.textContent = p ? t("cons_short", { n: p.n }) : t("no_cites");
+    els.citeNav.title = p ? t("cons_n", { n: p.n }) : "";
+    els.citePos.textContent = i >= 0 && cited.length > 1 ? `${i + 1}/${cited.length}` : "";
+    els.citeNav.classList.toggle("multi", cited.length > 1);
     els.citeNav.querySelectorAll("button").forEach((b) => { b.disabled = cited.length < 2; });
     drawRail();
     if (!p) return;
@@ -587,6 +592,7 @@ export function mount(root, params, ready = () => {}) {
       }
     }
     els.findCount.textContent = findTerm.length >= 2 ? (hits.length ? t("hits", { i: 1, n: hits.length }) : t("no_hits")) : "";
+    els.find.classList.toggle("on", findTerm.length >= 2);
     if (hits.length) stepFind(1);
   }
   function stepFind(dir) {
