@@ -6,7 +6,7 @@ export function mount(root) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const label = "A brown briefcase drops in; its luggage tag falls off and lands in front of it, reading briefcase";
   const tag = h("p", { class: "start-tag start-wait", text: t("app_sub") });
-  const btn = h("a", { class: "btn-pill primary big start-wait", href: "#/", text: t("start_btn") });
+  const btn = h("a", { class: "btn-pill primary big start-wait", href: "#/reading", text: t("start_btn") });
   let timer;
   const reveal = () => {
     clearTimeout(timer);

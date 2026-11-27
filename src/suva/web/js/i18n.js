@@ -1,6 +1,10 @@
 // Interface strings: English (default), German and French. Judgement texts and summaries are never translated.
 const DICT = {
   en: {
+    rd_eyebrow: "Reading rulings", rd_done: "Briefcase packed", rd_period: "April to June 2026",
+    rd_s1: "Collecting the rulings", rd_s2: "Reading the full texts", rd_s3: "Setting aside the rest",
+    rd_s4: "Marking the maybes", rd_s5: "Packing the briefcase",
+    rd_matter: "matter to Suva.", rd_show: "Show the {k}", rd_skip: "Skip", rd_again: "Play again",
     start_btn: "Start",
     head_matter: "{k} rulings matter to Suva.", head_from: "Picked from {n} new rulings.", head_done: "{a} of {k} done",
     read: "Read", more_filters: "More filters", fewer_filters: "Fewer filters",
@@ -157,6 +161,10 @@ const DICT = {
     how_local: "from local data", how_pasted: "pasted text",
   },
   de: {
+    rd_eyebrow: "Urteile lesen", rd_done: "Aktenkoffer gepackt", rd_period: "April bis Juni 2026",
+    rd_s1: "Urteile sammeln", rd_s2: "Volltexte lesen", rd_s3: "Den Rest beiseitelegen",
+    rd_s4: "Mögliche markieren", rd_s5: "Aktenkoffer packen",
+    rd_matter: "sind für die Suva relevant.", rd_show: "Die {k} zeigen", rd_skip: "Überspringen", rd_again: "Nochmals abspielen",
     start_btn: "Starten",
     head_matter: "{k} Urteile sind wichtig für Suva.", head_from: "Ausgewählt aus {n} neuen Urteilen.", head_done: "{a} von {k} erledigt",
     read: "Lesen", more_filters: "Mehr Filter", fewer_filters: "Weniger Filter",
@@ -322,6 +330,10 @@ const DICT = {
     how_local: "aus lokalen Daten", how_pasted: "Text eingefügt",
   },
   fr: {
+    rd_eyebrow: "Lecture des arrêts", rd_done: "Mallette prête", rd_period: "Avril à juin 2026",
+    rd_s1: "Collecte des arrêts", rd_s2: "Lecture des textes intégraux", rd_s3: "Mise de côté du reste",
+    rd_s4: "Repérage des cas à revoir", rd_s5: "Préparation de la mallette",
+    rd_matter: "concernent la Suva.", rd_show: "Voir les {k}", rd_skip: "Passer", rd_again: "Rejouer",
     start_btn: "Commencer",
     head_matter: "{k} arrêts comptent pour la Suva.", head_from: "Choisis parmi {n} nouveaux arrêts.", head_done: "{a} sur {k} traités",
     read: "Lire", more_filters: "Plus de filtres", fewer_filters: "Moins de filtres",

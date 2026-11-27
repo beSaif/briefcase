@@ -10,6 +10,7 @@ import * as validation from "./validation.js";
 import * as log from "./log.js";
 import * as start from "./start.js";
 import * as done from "./done.js";
+import * as reading from "./reading.js";
 
 const header = document.getElementById("top");
 const view = document.getElementById("view");
@@ -30,11 +31,11 @@ function parseHash() {
   const params = Object.fromEntries(new URLSearchParams(qs || ""));
   const parts = path.split("/").filter(Boolean);
   if (parts[0] === "d" && parts[1]) return { name: "decision", params: { ...params, id: decodeURIComponent(parts[1]) } };
-  const name = { search: "search", add: "add", validation: "validation", log: "log", start: "start", done: "done" }[parts[0]] || "inbox";
+  const name = { search: "search", add: "add", validation: "validation", log: "log", start: "start", done: "done", reading: "reading" }[parts[0]] || "inbox";
   return { name, params };
 }
 
-const VIEWS = { inbox, decision, search, add, validation, log, start, done };
+const VIEWS = { inbox, decision, search, add, validation, log, start, done, reading };
 
 let lastHash = location.hash;
 function route() {
@@ -55,8 +56,10 @@ function route() {
   current = r;
   S.gen++;
   renderHeader();
-  header.hidden = r.name === "start";
-  document.body.classList.toggle("is-start", r.name === "start");
+  // Start and the reading screen fill the window on their own, without the header
+  const full = r.name === "start" || r.name === "reading";
+  header.hidden = full;
+  document.body.classList.toggle("is-start", full);
   clear(view);
   view.className = "view view-" + r.name;
   try {
