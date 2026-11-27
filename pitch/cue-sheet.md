@@ -15,7 +15,7 @@ Before going on stage
 | "We called it Briefcase." | Click **the briefcase**: it drops in again, the tag falls off and lands as the title. Hands off | `#play-Main` |
 | "…every month." → "Every case, briefed." | (nothing, let it sit) | |
 | "April to June…" | Click **Start**. The rulings sort themselves (about 6 s), hands off | `#play-Laden` |
-| "Briefcase says 51 matter." | Click **Show the 51** | `#play-Liste` |
+| "Briefcase says 43 matter." | Click **Show the 43** | `#play-Liste` |
 | "…not ours." | Click the **5th card** (Accident or not?) | `#play-Urteil` |
 | "Here's the brief." | Click the sentence "Im vorliegenden Fall…" | |
 | "So let's lie to it." | **Edit text** → chip **"Ein Zeuge sah den Sturz."** → **Check** → **Show** | |
