@@ -1,12 +1,12 @@
 /**
  * Starts Briefcase for filming on a throwaway database, so every run (and every resumed run) begins from
- * the same state: nothing approved yet. The pristine DB is built once (`suva db init`, ~15 s) and cached in
- * demo/.cache/pristine; each run gets an APFS clone of it in demo/.cache/run. The real var/suva.db is never touched.
- * The server reads the repo's .env, so with an LLM key the "no language model" banner stays hidden.
- * Nothing on camera calls the model.
+ * the same state: nothing approved yet. The pristine DB is built (`suva db init`, ~15 s) and cached in
+ * demo/.cache/pristine, and rebuilt whenever a file in results/ is newer; each run gets an APFS clone of it in
+ * demo/.cache/run. The real var/suva.db is never touched.
+ * The server reads the repo's .env (LLM_*): the chat clip makes a live Apertus call, waited out off camera.
  */
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 const DEMO = new URL('..', import.meta.url).pathname
@@ -16,8 +16,15 @@ const RUN = join(DEMO, '.cache', 'run')
 
 export const PORT = Number(new URL(process.env.DEMO_BASE ?? 'http://127.0.0.1:8777').port || 8777)
 
+/** Newest mtime under results/: the DB is built from it, so a newer result means a stale pristine copy. */
+function resultsTime() {
+  const dir = join(REPO, 'results')
+  return Math.max(0, ...readdirSync(dir).map((f) => statSync(join(dir, f)).mtimeMs))
+}
+
 function pristine() {
-  if (existsSync(join(PRISTINE, 'suva.db'))) return
+  const db = join(PRISTINE, 'suva.db')
+  if (existsSync(db) && statSync(db).mtimeMs > resultsTime()) return
   console.log('building the pristine demo database (once)…')
   rmSync(PRISTINE, { recursive: true, force: true })
   mkdirSync(PRISTINE, { recursive: true })

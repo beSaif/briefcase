@@ -1,12 +1,14 @@
 [
   {"id": "open", "clip": "start", "offset": 0.5, "text": "Every quarter the Federal Supreme Court puts out about two thousand rulings. Suva's lawyers have to find the few that matter... and brief each one in German and French."},
-  {"id": "list", "clip": "list", "text": "Briefcase reads all of them and keeps forty-three. Each one tells you why, in a line... Suva is a party, it's going to be published, that kind of thing."},
+  {"id": "list", "clip": "list", "text": "Briefcase reads all of them, and Apertus keeps the twenty-nine that matter. Each one says why, in a line... Suva is a party, it's going to be published, that kind of thing."},
   {"id": "ruling", "clip": "ruling", "text": "Take this one. A worker hurt her back lifting at work, and only after Suva turned her down did she say she'd slipped and fallen. The brief is already written."},
-  {"id": "cite", "clip": "cite", "text": "Every consideration it cites links back to the ruling. Click one... and the passage lights up on the right, so you can check it in seconds."},
+  {"id": "cite", "clip": "cite", "text": "Next to the brief is the ruling itself, laid out like on the court's site. Every consideration the brief cites is marked... click one and you're right there."},
   {"id": "french", "clip": "french", "text": "The French brief is written for French readers, not translated. And it checks itself: the considerations, the article and the outcome all match the ruling."},
   {"id": "approve", "clip": "approve", "text": "Looks good, so I approve it. German and French go out together."},
+  {"id": "notimportant", "clip": "notimportant", "text": "Not every pick is a keeper. This one's a disability-insurance case about re-applying for a pension... nothing that carries over to accident insurance. So I mark it not important."},
+  {"id": "learned", "clip": "learned", "text": "Both of those calls are kept. The brief I approved becomes a model for similar rulings right away... and the not-important goes into the next scoring run."},
+  {"id": "chat", "clip": "ask", "offset": 2.4, "text": "Got a question about the quarter? Ask Apertus. It searches every ruling, and every case number it gives you is checked before it turns into a link."},
   {"id": "missed", "clip": "missed", "text": "So... did it miss anything? Suva gave us their lists of the rulings that mattered in the last two quarters, and Briefcase ranked every ruling without seeing them."},
-  {"id": "numbers", "clip": "numbers", "text": "In the fourth quarter, twenty of Suva's twenty-eight made our top thirty... and all twenty-eight made the top hundred. The next quarter, twenty-nine of thirty-one."},
-  {"id": "onebyone", "clip": "onebyone", "text": "And you can check each one: Suva's ruling, and where we ranked it. Read our top hundred, and you miss almost nothing."},
-  {"id": "close", "clip": "onebyone", "after": "onebyone", "gap": 0.6, "text": "Apertus writes every explanation and every brief. Open weights, on Swiss servers, with no closed API anywhere."}
+  {"id": "numbers", "clip": "numbers", "text": "In the fourth quarter, twenty of Suva's twenty-eight made our top thirty... and all twenty-eight made the top hundred. The next quarter, twenty-nine of thirty-one. So read our top hundred, and you miss almost nothing."},
+  {"id": "close", "clip": "numbers", "after": "numbers", "gap": 0.6, "text": "Apertus makes every call, writes every brief and answers every question. Open weights, on Swiss servers, with no closed API anywhere."}
 ]

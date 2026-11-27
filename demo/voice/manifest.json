@@ -4,16 +4,16 @@
     "hash": "32aa732597cf"
   },
   "list": {
-    "seconds": 11.68,
-    "hash": "36fa5594ea2a"
+    "seconds": 12.08,
+    "hash": "0c6e3a7eeda9"
   },
   "ruling": {
     "seconds": 10.72,
     "hash": "09b53b515e7e"
   },
   "cite": {
-    "seconds": 9.04,
-    "hash": "ce09e196a393"
+    "seconds": 9.92,
+    "hash": "015201d4feff"
   },
   "french": {
     "seconds": 10.4,
@@ -23,20 +23,28 @@
     "seconds": 4.48,
     "hash": "0e642c455090"
   },
+  "notimportant": {
+    "seconds": 11.76,
+    "hash": "f128f5e586ac"
+  },
+  "learned": {
+    "seconds": 11.04,
+    "hash": "3aab1df80972"
+  },
+  "chat": {
+    "seconds": 9.04,
+    "hash": "63b47b62f971"
+  },
   "missed": {
     "seconds": 10.88,
     "hash": "643e97ace58e"
   },
   "numbers": {
-    "seconds": 11.2,
-    "hash": "3aeae3b57cda"
-  },
-  "onebyone": {
-    "seconds": 8.08,
-    "hash": "f61b5a9ecc87"
+    "seconds": 15.52,
+    "hash": "377bfc8332a1"
   },
   "close": {
-    "seconds": 8.72,
-    "hash": "5f6790e76865"
+    "seconds": 9.84,
+    "hash": "4c920a4146d9"
   }
 }
