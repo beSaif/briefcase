@@ -1,0 +1,297 @@
+{
+ "_doc": "Suva house style for Federal Supreme Court summaries, distilled from the 55 human examples (authors FRT 37, LC4 15, VIL 3). Used verbatim in the writer prompts (rules_*), for the outcome sentence (outcome_*), for deterministic post-editing (fixups) and for length targets (length, recomputed by `python -m suva.summarize.mine`).",
+ "observations": [
+  "Authors: FRT 37, LC4 15, VIL 3. Two house styles. (a) FRT 'Leitsatz' style: the court's legal principles as abstract present-tense sentences close to the judgement's wording, often no facts, consideration references rare, optional 'In casu …', 'Anmerkung:'/'Remarque:' and 'Fünfer-Entscheid.'/'Décision à cinq.'. (b) LC4/VIL narrative style: facts and procedure in 1-3 sentences, 'Das Bundesgericht erinnert (zunächst) daran, dass … (E. 3.1)' / 'Le Tribunal fédéral rappelle (d'abord) que … (consid. 3.1)', 'Im vorliegenden Fall …' / 'En l'espèce …', one-line outcome 'Die Beschwerde der Versicherten wird abgewiesen.' / 'Le recours de l'assurée est rejeté.'. The most recent examples (decisions of Jan-Mar 2026: 8C_508, 8C_525, 8C_613, 8C_223, 8C_314) are all type (b) and the most polished in both languages; the pipeline targets (b) with the principle-first focus of (a).",
+  "The summary in the judgement's own language is the original; the other one is a translation and often shows it (8C_318 DE 'Einspruchsfrist', 'klagte vor dem Genfer Gerichtshof'; 8C_334 DE 'gab … die Beschwerde zu'; 8C_185 FR 'gribouillage fécal'; 8C_498 FR garbled first sentence). Few-shots for a language therefore prefer examples whose judgement is in that language.",
+  "DE and FR versions are content-parallel (same paragraphs, same references) but each uses its own terms of art: E. ↔ consid. (older LC4 also 'Erw.'), Art. 6 Abs. 2 lit. g UVG ↔ art. 6 al. 2 let. g LAA (FRT writes 'Bst.' for lit.), Einspracheentscheid ↔ décision sur opposition, Suvaarzt / suvaärztlich ↔ médecin de la Suva, Versicherungsmedizin ↔ médecine d'assurance, Vorinstanz / kantonales Gericht ↔ juridiction cantonale / premiers juges / instance inférieure, Valideneinkommen ↔ revenu sans invalidité, Invalideneinkommen ↔ revenu d'invalide, Integritätsentschädigung ↔ indemnité pour atteinte à l'intégrité, LSE ↔ ESS, GAV ↔ CCT, Listenverletzung ↔ lésion de la liste, Schleudertrauma ↔ coup du lapin. Statute pairs attested in the examples: ATSG↔LPGA 19x, UVV↔OLAA 10x, UVG↔LAA 9x, BGG↔LTF 3x, EMRK↔CEDH, VG↔LRCF, ATSV↔OPGA 2x, KLV↔OPAS, IVV↔RAI 1x.",
+  "Suva is 'die Suva' / 'la Suva' in both languages (never CNA, although French judgements say CNA; 'SUVA' only as a slip). Other insurers: 'der Unfallversicherer' / 'l'assureur-accidents' or by name (SWICA). The court: 'das Bundesgericht' (also 'BGer'), 'die Bundesrichter' / 'le Tribunal fédéral' (also 'TF'), 'les juges fédéraux'.",
+  "Titles follow a fixed pattern: 'BGer-Urteil 8C_180/2025 vom 25. August 2025' / 'Arrêt du TF 8C_129/2025 du 11 novembre 2025' (two exports have a typo 'Arrêt du TC').",
+  "Amounts are always 'CHF 78'000.-' / 'CHF 16'751.65' in both languages (never 'fr.' as in French judgements). Swiss German spelling (ss, never ß).",
+  "Median length: DE ~180 words, FR ~225 words (FR ~15-25% longer); range 8-690 words. No names of private persons, lawyers or judges (initials as 'Dr. C.' when quoting); no court costs; no headings or bullet lists."
+ ],
+ "rules_de": [
+  "Aufbau: (1) Sachverhalt und Prozessgeschichte in ein bis drei knappen Sätzen (wer, welches Ereignis bzw. welche Leistung, wie entschieden Versicherer und Vorinstanz, wer gelangte ans Bundesgericht). (2) Die vom Bundesgericht dargelegten Rechtsgrundsätze, nah am Wortlaut des Urteils, mit Fundstelle in Klammern, z. B. (E. 4.2). (3) Die Anwendung auf den konkreten Fall («Im vorliegenden Fall …», «Im konkreten Fall …») mit den tragenden Argumenten und Fundstellen. (4) Ein Schlusssatz mit dem Ergebnis.",
+  "Im Zentrum steht, was die Suva-Juristin aus dem Urteil für die Praxis mitnimmt: die vom Bundesgericht bestätigten, präzisierten oder neu aufgestellten Rechtsgrundsätze. Den Sachverhalt nur so weit schildern, wie er zum Verständnis nötig ist; das Urteil nicht nacherzählen.",
+  "Fliesstext in zwei bis fünf Absätzen; keine Überschriften, keine Aufzählungen, kein Markdown, kein Titel.",
+  "Rechtsgrundsätze im Präsens («Das Bundesgericht erinnert daran, dass …», «Das Bundesgericht hält fest, dass …»), Sachverhalt im Präteritum oder Perfekt.",
+  "Erwägungen zitieren als (E. 4.2) bzw. (E. 2.4.1 und 2.4.2); Artikel als Art. 10 Abs. 1 lit. a UVG, Art. 21 Abs. 1 ATSG, Art. 15 Abs. 2 UVV. Nur Erwägungsnummern verwenden, die es im Urteil gibt.",
+  "Bezeichnungen: «das Bundesgericht» (auch «das BGer»), «die Bundesrichter», «die Vorinstanz» bzw. «das kantonale Gericht», «der Versicherte» / «die Versicherte», «die Suva» (nie SUVA, nie CNA), «der Suvaarzt» bzw. «die Versicherungsmedizin», «der Unfallversicherer», «die IV-Stelle».",
+  "Beträge als CHF 78'000.- bzw. CHF 16'751.65, Prozentsätze als 10 %. Daten nur, wenn sie für die Entscheidung wesentlich sind.",
+  "Schweizer Rechtschreibung: kein ß (immer ss), «gutgeheissen».",
+  "Keine Namen von Privatpersonen, Ärzten, Anwälten oder Richtern und keine anonymisierten Platzhalter (A.________): «der Versicherte», «der Gutachter», «der behandelnde Arzt», «die Arbeitgeberin». Keine Gerichtskosten, keine Wertungen, die nicht aus dem Urteil stammen.",
+  "Kein Übersetzungsdeutsch: Ist das Urteil französisch oder italienisch, die deutschen Fachbegriffe aus der Terminologietabelle verwenden und eigenständig formulieren.",
+  "Fakultativ am Schluss: «Fünfer-Entscheid.» (bei Fünferbesetzung); «Zur Publikation vorgesehen.» (wenn das Urteil zur Publikation bestimmt ist); «Anmerkung: …» nur für einen praxisrelevanten Hinweis, der sich direkt aus dem Urteil ergibt (z. B. vom Bundesgericht offen gelassene Frage).",
+  "Ärzte und Gutachter nach ihrer Rolle in diesem Urteil bezeichnen (Gerichtsgutachter, Gutachter der Verwaltung, Suvaarzt bzw. beratender Arzt des Unfallversicherers, behandelnder Arzt). Aus den Beispielen nur Stil und Formulierungsmuster übernehmen, nie Tatsachen oder Rollen."
+ ],
+ "rules_fr": [
+  "Structure : (1) les faits et la procédure en une à trois phrases concises (qui, quel événement ou quelle prestation, ce qu'ont décidé l'assureur et l'instance cantonale, qui a recouru au Tribunal fédéral). (2) Les principes juridiques rappelés par le Tribunal fédéral, au plus près du texte de l'arrêt, avec la référence entre parenthèses, p. ex. (consid. 4.2). (3) L'application au cas d'espèce (« En l'espèce, … », « Dans le cas particulier, … ») avec les arguments décisifs et leurs références. (4) Une phrase finale indiquant l'issue.",
+  "L'essentiel est ce que la juriste de la Suva doit retenir de l'arrêt pour la pratique : les principes juridiques confirmés, précisés ou posés par le Tribunal fédéral. Ne relater les faits que dans la mesure nécessaire à la compréhension ; ne pas raconter l'arrêt.",
+  "Texte suivi en deux à cinq paragraphes ; pas de titres, pas d'énumérations, pas de Markdown, pas de titre.",
+  "Principes au présent (« Le Tribunal fédéral rappelle que … », « Le Tribunal fédéral retient que … »), faits au passé composé ou au plus-que-parfait.",
+  "Citer les considérants sous la forme (consid. 4.2) ou (consid. 2.4.1 et 2.4.2) ; les articles sous la forme art. 10 al. 1 let. a LAA, art. 21 al. 1 LPGA, art. 15 al. 2 OLAA. N'utiliser que des numéros de considérants qui existent dans l'arrêt.",
+  "Désignations : « le Tribunal fédéral » (aussi « le TF »), « les juges fédéraux », « la juridiction cantonale » / « le tribunal cantonal » / « les premiers juges » / « l'instance inférieure », « l'assuré » / « l'assurée », « la Suva » (jamais CNA ni SUVA), « le médecin de la Suva » / « la médecine d'assurance », « l'assureur-accidents », « l'office AI ».",
+  "Montants sous la forme CHF 78'000.- ou CHF 16'751.65, taux sous la forme 10 %. Dates seulement si elles sont décisives.",
+  "Pas de noms de personnes privées, de médecins, d'avocats ou de juges ni de désignations anonymisées (A.________) : « l'assuré », « l'expert », « le médecin traitant », « l'employeur ». Pas de frais judiciaires, aucune appréciation qui ne découle pas de l'arrêt.",
+  "Pas de français de traduction : si l'arrêt est rédigé en allemand ou en italien, employer les termes juridiques français du tableau terminologique et formuler de manière autonome, comme un juriste romand.",
+  "Facultatif à la fin : « Décision à cinq. » (composition à cinq juges) ; « Prévu pour publication. » (si l'arrêt est destiné à la publication) ; « Remarque : … » uniquement pour une indication utile en pratique qui découle directement de l'arrêt (p. ex. question laissée ouverte par le Tribunal fédéral).",
+  "Désigner les médecins et experts selon leur rôle dans cet arrêt (expert judiciaire, expert mandaté par l'assureur, médecin de la Suva ou médecin-conseil de l'assureur, médecin traitant). Ne reprendre des exemples que le style et les tournures, jamais des faits ou des rôles."
+ ],
+ "outcome_de": {
+  "rejected": "Die Beschwerde {gen} wird abgewiesen.",
+  "admitted": "Die Beschwerde {gen} wird gutgeheissen{remand}.",
+  "partially_admitted": "Die Beschwerde {gen} wird teilweise gutgeheissen{remand}.",
+  "inadmissible": "Auf die Beschwerde {gen} wird nicht eingetreten.",
+  "moot": "Das Verfahren wird als gegenstandslos abgeschrieben.",
+  "remand": " und die Sache zu neuer Entscheidung an {target} zurückgewiesen",
+  "gen": {
+   "suva": "der Suva",
+   "iv": "der IV-Stelle",
+   "insurer": "des Unfallversicherers",
+   "insured_m": "des Versicherten",
+   "insured_f": "der Versicherten",
+   "company": "der Arbeitgeberin",
+   "other": "",
+   "unknown": ""
+  }
+ },
+ "outcome_fr": {
+  "rejected": "Le recours {gen} est rejeté.",
+  "admitted": "Le recours {gen} est admis{remand}.",
+  "partially_admitted": "Le recours {gen} est partiellement admis{remand}.",
+  "inadmissible": "Le recours {gen} est irrecevable.",
+  "moot": "La cause est rayée du rôle.",
+  "remand": " et la cause renvoyée à {target} pour nouvelle décision",
+  "gen": {
+   "suva": "de la Suva",
+   "iv": "de l'office AI",
+   "insurer": "de l'assureur-accidents",
+   "insured_m": "de l'assuré",
+   "insured_f": "de l'assurée",
+   "company": "de l'entreprise",
+   "other": "",
+   "unknown": ""
+  }
+ },
+ "fixups": {
+  "de": [
+   [
+    "ß",
+    "ss"
+   ],
+   [
+    "\\bSUVA\\b",
+    "Suva"
+   ],
+   [
+    "\\b(der|die|den|dem) CNA\\b",
+    "\\1 Suva"
+   ],
+   [
+    "\\bCNA\\b",
+    "Suva"
+   ],
+   [
+    "\\(\\s*(?:consid\\.|Erw\\.|Erwägung(?:en)?)\\s*(\\d)",
+    "(E. \\1"
+   ],
+   [
+    "\\bconsid\\.\\s*(\\d)",
+    "E. \\1"
+   ],
+   [
+    "\\bErw\\.\\s*(\\d)",
+    "E. \\1"
+   ],
+   [
+    "(\\bArt\\.\\s*\\d+[a-z]*)\\s+al\\.\\s*(\\d)",
+    "\\1 Abs. \\2"
+   ],
+   [
+    "(\\bAbs\\.\\s*\\d+[a-z]*)\\s+let\\.\\s*([a-z])",
+    "\\1 lit. \\2"
+   ],
+   [
+    "\\bTF\\b",
+    "BGer"
+   ],
+   [
+    "\\b(?:ATF|DTF)\\s+(\\d{2,3}\\s+[IVX]+\\s+\\d+)",
+    "BGE \\1"
+   ],
+   [
+    "\\bINSAI\\b",
+    "Suva"
+   ],
+   [
+    "\\bRSS\\b",
+    "LSE"
+   ],
+   [
+    "([Oo])phtalmolog",
+    "\\1phthalmolog"
+   ],
+   [
+    "\\b[Rr]ente complémentaire\\b",
+    "Komplementärrente"
+   ],
+   [
+    "(?m)^\\s*Dreier-?Entscheid\\.?\\s*$",
+    ""
+   ]
+  ],
+  "fr": [
+   [
+    "\\bSUVA\\b",
+    "Suva"
+   ],
+   [
+    "\\bCNA\\b",
+    "Suva"
+   ],
+   [
+    "\\b(?:E\\.|Erw\\.)\\s*(\\d)",
+    "consid. \\1"
+   ],
+   [
+    "(\\bart\\.\\s*\\d+[a-z]*)\\s+Abs\\.\\s*(\\d)",
+    "\\1 al. \\2"
+   ],
+   [
+    "(\\bal\\.\\s*\\d+[a-z]*)\\s+(?:lit\\.|Bst\\.)\\s*([a-z])",
+    "\\1 let. \\2"
+   ],
+   [
+    "\\bBGer\\b",
+    "TF"
+   ],
+   [
+    "\\b(?:BGE|DTF)\\s+(\\d{2,3}\\s+[IVX]+\\s+\\d+)",
+    "ATF \\1"
+   ],
+   [
+    "\\b1 er\\b",
+    "1er"
+   ],
+   [
+    "\\bINSAI\\b",
+    "Suva"
+   ],
+   [
+    "\\bRSS\\b",
+    "ESS"
+   ],
+   [
+    "\\bdécision d['’]opposition\\b",
+    "décision sur opposition"
+   ],
+   [
+    "(?m)^\\s*Décision à trois\\.?\\s*$",
+    ""
+   ]
+  ]
+ },
+ "length": {
+  "de": {
+   "p10": 64,
+   "p25": 101,
+   "p50": 179,
+   "p75": 242,
+   "p90": 337,
+   "min": 8,
+   "max": 673
+  },
+  "fr": {
+   "p10": 84,
+   "p25": 129,
+   "p50": 226,
+   "p75": 287,
+   "p90": 402,
+   "min": 11,
+   "max": 691
+  }
+ },
+ "mined": {
+  "law_abbreviation_pairs": {
+   "ATSG ↔ LPGA": 19,
+   "UVV ↔ OLAA": 10,
+   "UVG ↔ LAA": 9,
+   "BGG ↔ LTF": 3,
+   "EMRK ↔ CEDH": 2,
+   "VG ↔ LRCF": 2,
+   "ATSV ↔ OPGA": 2,
+   "OLAA ↔ OLAA": 1,
+   "KLV ↔ OPAS": 1,
+   "IVV ↔ RAI": 1
+  },
+  "examples_using": {
+   "de:Suva": 20,
+   "fr:Suva": 19,
+   "de:Bundesgericht": 21,
+   "fr:Tribunal fédéral": 21,
+   "de:E.": 9,
+   "de:BGer": 2,
+   "fr:TF": 3,
+   "fr:consid.": 17,
+   "de:Erw.": 7,
+   "de:Erwägung": 2,
+   "fr:SUVA": 2
+  },
+  "n_examples": 55
+ },
+ "_leakage_note": "Citation-format illustrations in the rules use numbers that occur in no example summary; the longest word sequence any human summary shares with this file and terminology.json is a single term of art (checked in evaluate / results/summary_eval.json).",
+ "avoid_terms": {
+  "_doc": "Wrong or non-Swiss terms seen in generated summaries (incl. Italian residue). Not swapped mechanically (gender / case would break): flagged as a problem, fixed by the span-edit repair.",
+  "de": [
+   [
+    "Einspracheverfügung",
+    "Einspracheentscheid (maskulin: der/den/dem/des Einspracheentscheid[s])"
+   ],
+   [
+    "Einspruch",
+    "Einsprache"
+   ],
+   [
+    "Exigibilität",
+    "Zumutbarkeit"
+   ],
+   [
+    "Suspendierung",
+    "Einstellung"
+   ],
+   [
+    "decisione su opposizione",
+    "Einspracheentscheid"
+   ],
+   [
+    "Istituto nazionale",
+    "Suva"
+   ],
+   [
+    "Tribunale delle assicurazioni",
+    "kantonales Versicherungsgericht"
+   ]
+  ],
+  "fr": [
+   [
+    "décision d'opposition",
+    "décision sur opposition"
+   ],
+   [
+    "decisione su opposizione",
+    "décision sur opposition"
+   ],
+   [
+    "Istituto nazionale",
+    "Suva"
+   ],
+   [
+    "Tribunale delle assicurazioni",
+    "tribunal cantonal des assurances"
+   ],
+   [
+    "Développement de l'AI",
+    "Développement continu de l'AI"
+   ]
+  ]
+ }
+}

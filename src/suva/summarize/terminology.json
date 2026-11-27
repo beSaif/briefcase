@@ -1,0 +1,2082 @@
+{
+ "_doc": "DE<->FR legal terminology of Suva's summaries. Curated by reading the 55 parallel human examples; `python -m suva.summarize.mine` recomputes `sources` (case numbers whose human DE text contains a `de` variant AND whose FR text contains a `fr` variant). Only pairs attested by at least one example are kept. Leave-one-out: an entry is used for a judgement only if it is attested by another example, or if its term occurs in the judgement itself. First variant = preferred form.",
+ "terms": [
+  {
+   "cat": "court",
+   "de": [
+    "Bundesgericht",
+    "BGer"
+   ],
+   "fr": [
+    "Tribunal fédéral",
+    "TF"
+   ],
+   "sources": [
+    "8C_129/2025",
+    "8C_135/2025",
+    "8C_145/2025",
+    "8C_154/2025",
+    "8C_172/2025",
+    "8C_176/2025",
+    "8C_178/2025",
+    "8C_184/2025",
+    "8C_223/2025",
+    "8C_314/2025",
+    "8C_318/2025",
+    "8C_334/2025",
+    "8C_351/2025",
+    "8C_508/2025",
+    "8C_525/2025",
+    "8C_613/2025",
+    "8C_62/2025",
+    "8C_626/2024",
+    "8C_656/2024",
+    "8C_7/2025",
+    "8C_719/2024",
+    "9C_581/2024",
+    "9C_65/2025"
+   ]
+  },
+  {
+   "cat": "court",
+   "de": [
+    "Bundesrichter"
+   ],
+   "fr": [
+    "juges fédéraux"
+   ],
+   "sources": [
+    "8C_172/2025",
+    "8C_176/2025",
+    "8C_184/2025",
+    "8C_314/2025",
+    "8C_351/2025",
+    "8C_62/2025",
+    "8C_7/2025"
+   ]
+  },
+  {
+   "cat": "court",
+   "de": [
+    "kantonale Gericht",
+    "kantonalen Gericht",
+    "Kantonsgericht"
+   ],
+   "fr": [
+    "tribunal cantonal",
+    "Tribunal cantonal",
+    "juridiction cantonale",
+    "Cour cantonale"
+   ],
+   "sources": [
+    "8C_145/2025",
+    "8C_172/2025",
+    "8C_176/2025",
+    "8C_179/2025",
+    "8C_275/2025",
+    "8C_314/2025",
+    "8C_334/2025",
+    "8C_351/2025",
+    "8C_399/2025",
+    "8C_517/2024",
+    "8C_613/2025",
+    "8C_62/2025",
+    "8C_626/2024",
+    "8C_656/2024",
+    "8C_7/2025",
+    "8C_719/2024",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "court",
+   "de": [
+    "Vorinstanz"
+   ],
+   "fr": [
+    "instance inférieure",
+    "juridiction cantonale",
+    "premiers juges",
+    "autorité précédente",
+    "Cour cantonale"
+   ],
+   "sources": [
+    "8C_241/2025",
+    "8C_275/2025",
+    "8C_314/2025",
+    "8C_330/2025",
+    "8C_351/2025",
+    "8C_535/2024",
+    "8C_62/2025",
+    "8C_656/2024",
+    "8C_78/2025"
+   ]
+  },
+  {
+   "cat": "court",
+   "de": [
+    "Fünfer-Entscheid"
+   ],
+   "fr": [
+    "Décision à cinq"
+   ],
+   "sources": [
+    "8C_458/2025",
+    "8C_626/2024",
+    "8C_687/2024"
+   ]
+  },
+  {
+   "cat": "court",
+   "de": [
+    "zur Publikation vorgesehen"
+   ],
+   "fr": [
+    "prévue pour publication",
+    "destiné à la publication"
+   ],
+   "sources": [
+    "8C_458/2025"
+   ]
+  },
+  {
+   "cat": "court",
+   "de": [
+    "Anmerkung"
+   ],
+   "fr": [
+    "Remarque"
+   ],
+   "sources": [
+    "8C_719/2024",
+    "9C_382/2025"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "Versicherte",
+    "versicherte Person"
+   ],
+   "fr": [
+    "assuré",
+    "personne assurée"
+   ],
+   "sources": [
+    "4A_106/2025",
+    "8C_135/2025",
+    "8C_154/2025",
+    "8C_172/2025",
+    "8C_176/2025",
+    "8C_178/2025",
+    "8C_179/2025",
+    "8C_184/2025",
+    "8C_185/2025",
+    "8C_223/2025",
+    "8C_224/2025",
+    "8C_241/2025",
+    "8C_275/2025",
+    "8C_313/2024",
+    "8C_314/2025",
+    "8C_318/2025",
+    "8C_330/2025",
+    "8C_334/2025",
+    "8C_348/2025",
+    "8C_351/2025",
+    "8C_356/2025",
+    "8C_368/2025",
+    "8C_399/2025",
+    "8C_44/2025",
+    "8C_450/2025",
+    "8C_508/2025",
+    "8C_517/2024",
+    "8C_525/2025",
+    "8C_531/2025",
+    "8C_535/2024",
+    "8C_607/2024",
+    "8C_613/2025",
+    "8C_62/2025",
+    "8C_626/2024",
+    "8C_656/2024",
+    "8C_676/2024",
+    "8C_687/2024",
+    "8C_7/2025",
+    "8C_72/2025",
+    "8C_78/2025",
+    "9C_382/2025",
+    "9C_65/2025"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "Beschwerdeführer"
+   ],
+   "fr": [
+    "recourant"
+   ],
+   "sources": [
+    "8C_129/2025",
+    "8C_145/2025",
+    "8C_241/2025",
+    "8C_311/2025",
+    "8C_535/2024",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "Beschwerdegegner"
+   ],
+   "fr": [
+    "intimé"
+   ],
+   "sources": [
+    "8C_185/2025",
+    "8C_676/2024",
+    "8C_720/2024"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "Unfallversicherer"
+   ],
+   "fr": [
+    "assureur-accidents",
+    "assureur accident",
+    "assurance-accidents"
+   ],
+   "sources": [
+    "8C_176/2025",
+    "8C_318/2025",
+    "8C_351/2025",
+    "8C_399/2025",
+    "8C_508/2025",
+    "8C_607/2024",
+    "8C_62/2025",
+    "8C_626/2024"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "Suvaarzt",
+    "Suva-Arzt",
+    "suvaärztlich"
+   ],
+   "fr": [
+    "médecin de la Suva",
+    "médecin Suva",
+    "médecins Suva"
+   ],
+   "sources": [
+    "8C_177/2025",
+    "8C_179/2025",
+    "8C_224/2025",
+    "8C_275/2025",
+    "8C_656/2024",
+    "8C_78/2025"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "Versicherungsmedizin"
+   ],
+   "fr": [
+    "médecine d'assurance",
+    "médecine d’assurance"
+   ],
+   "sources": [
+    "8C_154/2025",
+    "8C_172/2025",
+    "8C_62/2025"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "behandelnde Arzt",
+    "behandelnden Arzt",
+    "behandelnde Physiotherapeutin"
+   ],
+   "fr": [
+    "médecin traitant",
+    "physiothérapeute traitant"
+   ],
+   "sources": [
+    "8C_224/2025",
+    "8C_498/2024",
+    "8C_656/2024"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "Gutachter",
+    "Sachverständige",
+    "Experte"
+   ],
+   "fr": [
+    "expert"
+   ],
+   "sources": [
+    "8C_172/2025",
+    "8C_241/2025",
+    "8C_334/2025",
+    "8C_517/2024",
+    "8C_72/2025",
+    "8C_78/2025",
+    "9C_581/2024"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "IV-Stelle"
+   ],
+   "fr": [
+    "office AI"
+   ],
+   "sources": [
+    "8C_241/2025",
+    "8C_314/2025",
+    "8C_44/2025"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "RAD"
+   ],
+   "fr": [
+    "SMR"
+   ],
+   "sources": [
+    "8C_241/2025"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "MEDAS"
+   ],
+   "fr": [
+    "COMAI"
+   ],
+   "sources": [
+    "8C_450/2025"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "Rechtsschutz"
+   ],
+   "fr": [
+    "protection juridique"
+   ],
+   "sources": [
+    "8C_318/2025"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "Ersatzkasse"
+   ],
+   "fr": [
+    "caisse supplétive"
+   ],
+   "sources": [
+    "8C_458/2025"
+   ]
+  },
+  {
+   "cat": "party",
+   "de": [
+    "Sozialhilfebehörde"
+   ],
+   "fr": [
+    "autorité d'aide sociale",
+    "autorité d’aide sociale"
+   ],
+   "sources": [
+    "8C_44/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "E.",
+    "Erw.",
+    "Erwägung"
+   ],
+   "fr": [
+    "consid."
+   ],
+   "sources": [
+    "8C_145/2025",
+    "8C_154/2025",
+    "8C_172/2025",
+    "8C_176/2025",
+    "8C_178/2025",
+    "8C_184/2025",
+    "8C_223/2025",
+    "8C_314/2025",
+    "8C_318/2025",
+    "8C_351/2025",
+    "8C_508/2025",
+    "8C_525/2025",
+    "8C_613/2025",
+    "8C_62/2025",
+    "8C_7/2025",
+    "9C_581/2024",
+    "9C_65/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Verfügung"
+   ],
+   "fr": [
+    "décision"
+   ],
+   "sources": [
+    "8C_313/2024",
+    "8C_318/2025",
+    "8C_351/2025",
+    "8C_368/2025",
+    "8C_44/2025",
+    "8C_720/2024"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Einspracheentscheid"
+   ],
+   "fr": [
+    "décision sur opposition"
+   ],
+   "sources": [
+    "8C_172/2025",
+    "8C_179/2025",
+    "8C_334/2025",
+    "8C_348/2025",
+    "8C_368/2025",
+    "8C_62/2025",
+    "8C_719/2024"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Einsprache"
+   ],
+   "fr": [
+    "opposition"
+   ],
+   "sources": [
+    "8C_172/2025",
+    "8C_179/2025",
+    "8C_318/2025",
+    "8C_334/2025",
+    "8C_348/2025",
+    "8C_351/2025",
+    "8C_356/2025",
+    "8C_368/2025",
+    "8C_607/2024",
+    "8C_62/2025",
+    "8C_719/2024"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Beschwerde"
+   ],
+   "fr": [
+    "recours"
+   ],
+   "sources": [
+    "8C_135/2025",
+    "8C_172/2025",
+    "8C_176/2025",
+    "8C_177/2025",
+    "8C_178/2025",
+    "8C_179/2025",
+    "8C_223/2025",
+    "8C_275/2025",
+    "8C_314/2025",
+    "8C_318/2025",
+    "8C_334/2025",
+    "8C_348/2025",
+    "8C_351/2025",
+    "8C_356/2025",
+    "8C_399/2025",
+    "8C_458/2025",
+    "8C_508/2025",
+    "8C_525/2025",
+    "8C_613/2025",
+    "8C_62/2025",
+    "8C_626/2024",
+    "8C_656/2024",
+    "8C_7/2025",
+    "8C_72/2025",
+    "8C_720/2024",
+    "9C_65/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Beschwerde in öffentlich-rechtlichen Angelegenheiten"
+   ],
+   "fr": [
+    "recours en matière de droit public"
+   ],
+   "sources": [
+    "8C_334/2025",
+    "8C_626/2024"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "abgewiesen"
+   ],
+   "fr": [
+    "rejeté"
+   ],
+   "sources": [
+    "8C_176/2025",
+    "8C_178/2025",
+    "8C_179/2025",
+    "8C_223/2025",
+    "8C_275/2025",
+    "8C_508/2025",
+    "8C_525/2025",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "gutgeheissen"
+   ],
+   "fr": [
+    "admis"
+   ],
+   "sources": [
+    "8C_177/2025",
+    "8C_314/2025",
+    "8C_334/2025",
+    "8C_348/2025",
+    "8C_351/2025",
+    "8C_613/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "teilweise gutgeheissen"
+   ],
+   "fr": [
+    "partiellement admis"
+   ],
+   "sources": [
+    "8C_177/2025",
+    "8C_314/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "zurückgewiesen",
+    "zurückverwiesen",
+    "Rückweisung"
+   ],
+   "fr": [
+    "renvoyé",
+    "renvoi"
+   ],
+   "sources": [
+    "8C_177/2025",
+    "8C_314/2025",
+    "8C_351/2025",
+    "8C_399/2025",
+    "8C_62/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "weiteren Abklärung und neuen Entscheidung",
+    "ergänzenden Abklärung",
+    "ergänzende Abklärung"
+   ],
+   "fr": [
+    "instruction complémentaire"
+   ],
+   "sources": [
+    "8C_177/2025",
+    "8C_223/2025",
+    "8C_314/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "unzulässig",
+    "nicht eingetreten",
+    "Nichteintreten"
+   ],
+   "fr": [
+    "irrecevable",
+    "irrecevabilité",
+    "entrer en matière"
+   ],
+   "sources": [
+    "8C_318/2025",
+    "8C_351/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Zwischenverfügung",
+    "Zwischenentscheid"
+   ],
+   "fr": [
+    "décision incidente"
+   ],
+   "sources": [
+    "8C_318/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "nicht wieder gutzumachenden Nachteil",
+    "nicht wieder gutzumachender Nachteil"
+   ],
+   "fr": [
+    "préjudice irréparable"
+   ],
+   "sources": [
+    "8C_351/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "rechtliches Gehör",
+    "rechtlichen Gehörs"
+   ],
+   "fr": [
+    "droit d'être entendu"
+   ],
+   "sources": [
+    "8C_720/2024"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Begründungspflicht"
+   ],
+   "fr": [
+    "obligation de motiver",
+    "obligation de motivation"
+   ],
+   "sources": [
+    "4A_106/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "rechtskräftig"
+   ],
+   "fr": [
+    "entrée en force",
+    "entré en force",
+    "passée en force"
+   ],
+   "sources": [
+    "8C_179/2025",
+    "8C_313/2024",
+    "8C_368/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "prozessuale Revision"
+   ],
+   "fr": [
+    "révision procédurale"
+   ],
+   "sources": [
+    "8C_368/2025",
+    "8C_525/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Fristenstillstand"
+   ],
+   "fr": [
+    "suspension des délais"
+   ],
+   "sources": [
+    "8C_455/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "übertriebenen Formalismus",
+    "überspitzten Formalismus",
+    "überspitzter Formalismus"
+   ],
+   "fr": [
+    "formalisme excessif"
+   ],
+   "sources": [
+    "8C_351/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Willkür",
+    "willkürlich"
+   ],
+   "fr": [
+    "arbitraire"
+   ],
+   "sources": [
+    "8C_314/2025",
+    "8C_613/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Bundesrecht verletzt",
+    "Bundesrecht verletzen"
+   ],
+   "fr": [
+    "violé le droit fédéral",
+    "enfreint le droit fédéral"
+   ],
+   "sources": [
+    "8C_275/2025",
+    "8C_535/2024"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "offen gelassen",
+    "offen bleiben",
+    "offen lässt"
+   ],
+   "fr": [
+    "demeurer ouverte",
+    "reste ouvert",
+    "laissant indécis",
+    "ne tranche pas"
+   ],
+   "sources": [
+    "8C_311/2025",
+    "8C_348/2025",
+    "8C_535/2024",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Rechtsfrage"
+   ],
+   "fr": [
+    "question de droit",
+    "questions de droit"
+   ],
+   "sources": [
+    "8C_531/2025",
+    "8C_676/2024"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Tatfrage"
+   ],
+   "fr": [
+    "questions de fait",
+    "question de fait"
+   ],
+   "sources": [
+    "8C_531/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Beweiswert"
+   ],
+   "fr": [
+    "valeur probante"
+   ],
+   "sources": [
+    "8C_450/2025",
+    "8C_498/2024",
+    "8C_531/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Gutachten"
+   ],
+   "fr": [
+    "expertise"
+   ],
+   "sources": [
+    "8C_172/2025",
+    "8C_179/2025",
+    "8C_334/2025",
+    "8C_351/2025",
+    "8C_356/2025",
+    "8C_450/2025",
+    "8C_498/2024",
+    "8C_517/2024",
+    "8C_62/2025",
+    "8C_72/2025",
+    "9C_581/2024"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Gerichtsgutachten",
+    "gerichtliche Gutachten"
+   ],
+   "fr": [
+    "expertise judiciaire"
+   ],
+   "sources": [
+    "8C_172/2025",
+    "8C_334/2025",
+    "8C_498/2024"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Privatgutachten",
+    "Privatgutachter"
+   ],
+   "fr": [
+    "expertise privée",
+    "expert privé"
+   ],
+   "sources": [
+    "8C_72/2025",
+    "8C_78/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Aktenbeurteilung"
+   ],
+   "fr": [
+    "appréciation du dossier",
+    "appréciation sur dossier"
+   ],
+   "sources": [
+    "8C_224/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "freien Beweiswürdigung",
+    "Beweiswürdigung"
+   ],
+   "fr": [
+    "libre appréciation des preuves",
+    "appréciation des preuves"
+   ],
+   "sources": [
+    "8C_313/2024",
+    "8C_607/2024"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Verwaltungsweisungen"
+   ],
+   "fr": [
+    "directives administratives"
+   ],
+   "sources": [
+    "8C_314/2025"
+   ]
+  },
+  {
+   "cat": "procedure",
+   "de": [
+    "Einsprachefrist",
+    "Einsprache Frist"
+   ],
+   "fr": [
+    "délai d’opposition",
+    "délai d'opposition"
+   ],
+   "sources": [
+    "8C_318/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Invalidenrente",
+    "Invaliditätsrente",
+    "UVG-Rente"
+   ],
+   "fr": [
+    "rente d'invalidité",
+    "rente d’invalidité",
+    "rente LAA"
+   ],
+   "sources": [
+    "8C_184/2025",
+    "8C_351/2025",
+    "8C_356/2025",
+    "8C_399/2025",
+    "8C_525/2025",
+    "8C_656/2024",
+    "8C_687/2024",
+    "8C_7/2025",
+    "8C_719/2024",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Integritätsentschädigung"
+   ],
+   "fr": [
+    "indemnité pour atteinte à l'intégrité",
+    "indemnité pour atteinte à l’intégrité"
+   ],
+   "sources": [
+    "8C_356/2025",
+    "8C_368/2025",
+    "8C_508/2025",
+    "8C_656/2024",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Integritätsschaden",
+    "Integritätsschadens"
+   ],
+   "fr": [
+    "atteinte à l'intégrité",
+    "atteinte à l’intégrité"
+   ],
+   "sources": [
+    "8C_656/2024",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Taggeld",
+    "Taggelder",
+    "Taggeldes"
+   ],
+   "fr": [
+    "indemnité journalière",
+    "indemnités journalières"
+   ],
+   "sources": [
+    "4A_106/2025",
+    "8C_176/2025",
+    "8C_179/2025",
+    "8C_613/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Hilflosenentschädigung"
+   ],
+   "fr": [
+    "allocation pour impotent"
+   ],
+   "sources": [
+    "8C_314/2025",
+    "8C_626/2024"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Hilflosigkeit"
+   ],
+   "fr": [
+    "impotence"
+   ],
+   "sources": [
+    "8C_314/2025",
+    "8C_531/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "alltägliche Lebensverrichtung",
+    "alltäglichen Lebensverrichtung",
+    "Lebensverrichtung"
+   ],
+   "fr": [
+    "acte ordinaire de la vie",
+    "actes de la vie",
+    "acte de la vie"
+   ],
+   "sources": [
+    "8C_314/2025",
+    "8C_531/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Hilfsmittel"
+   ],
+   "fr": [
+    "moyens auxiliaires",
+    "moyen auxiliaire"
+   ],
+   "sources": [
+    "8C_314/2025",
+    "8C_531/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Geldleistungen",
+    "Barleistungen"
+   ],
+   "fr": [
+    "prestations en espèces"
+   ],
+   "sources": [
+    "8C_176/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Versicherungsleistungen"
+   ],
+   "fr": [
+    "prestations d'assurance",
+    "prestations d’assurance"
+   ],
+   "sources": [
+    "8C_172/2025",
+    "8C_275/2025",
+    "8C_62/2025",
+    "8C_78/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Hilfe und Pflege zu Hause"
+   ],
+   "fr": [
+    "aide et soins à domicile"
+   ],
+   "sources": [
+    "8C_626/2024"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Rückerstattung"
+   ],
+   "fr": [
+    "restitution"
+   ],
+   "sources": [
+    "8C_399/2025",
+    "8C_613/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Erlass"
+   ],
+   "fr": [
+    "remise"
+   ],
+   "sources": [
+    "8C_613/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "guten Glauben",
+    "guter Glaube"
+   ],
+   "fr": [
+    "bonne foi"
+   ],
+   "sources": [
+    "8C_613/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "grosse Härte"
+   ],
+   "fr": [
+    "situation difficile"
+   ],
+   "sources": [
+    "8C_613/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Rentenrevision",
+    "Revision der Rente"
+   ],
+   "fr": [
+    "révision de la rente",
+    "révision de rente"
+   ],
+   "sources": [
+    "8C_223/2025",
+    "8C_313/2024",
+    "8C_351/2025",
+    "8C_687/2024"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Rückfall"
+   ],
+   "fr": [
+    "rechute"
+   ],
+   "sources": [
+    "8C_525/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Spätfolgen",
+    "Spätfolge"
+   ],
+   "fr": [
+    "séquelles tardives",
+    "conséquence secondaire"
+   ],
+   "sources": [
+    "8C_525/2025",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "versicherten Verdienst",
+    "versicherte Verdienst",
+    "versicherten Verdienstes"
+   ],
+   "fr": [
+    "gain assuré"
+   ],
+   "sources": [
+    "8C_178/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "versicherte Jahresverdienst",
+    "versicherten Jahresverdienst"
+   ],
+   "fr": [
+    "gain annuel assuré"
+   ],
+   "sources": [
+    "8C_687/2024"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Leistungspflicht"
+   ],
+   "fr": [
+    "obligation d’allouer des prestations",
+    "obligation d'allouer des prestations"
+   ],
+   "sources": [
+    "8C_224/2025",
+    "8C_78/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Prämien"
+   ],
+   "fr": [
+    "primes"
+   ],
+   "sources": [
+    "8C_129/2025"
+   ]
+  },
+  {
+   "cat": "benefit",
+   "de": [
+    "Unterstellung"
+   ],
+   "fr": [
+    "assujettissement"
+   ],
+   "sources": [
+    "8C_129/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Unfallbegriff"
+   ],
+   "fr": [
+    "notion d’accident",
+    "notion d'accident"
+   ],
+   "sources": [
+    "8C_224/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "ungewöhnliche äussere Einwirkung",
+    "ungewöhnlichen äusseren Faktor"
+   ],
+   "fr": [
+    "facteur extérieur de caractère extraordinaire"
+   ],
+   "sources": [
+    "8C_180/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "unfallähnliche Körperschädigung",
+    "unfallähnlichen Körperschädigung",
+    "unfallähnlichen Körperschädigungen"
+   ],
+   "fr": [
+    "lésion corporelle assimilée à un accident",
+    "lésions corporelles assimilées à un accident"
+   ],
+   "sources": [
+    "8C_177/2025",
+    "8C_224/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Listenverletzung"
+   ],
+   "fr": [
+    "lésion de la liste",
+    "lésions figurant sur la liste",
+    "lésion répertoriée à la liste"
+   ],
+   "sources": [
+    "8C_224/2025",
+    "8C_78/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Berufskrankheit"
+   ],
+   "fr": [
+    "maladie professionnelle"
+   ],
+   "sources": [
+    "8C_21/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Nichtberufsunfall",
+    "Nichtberufsunfällen"
+   ],
+   "fr": [
+    "accident non professionnel",
+    "accidents non professionnels"
+   ],
+   "sources": [
+    "8C_176/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "natürlichen Kausalzusammenhang",
+    "natürliche Kausalzusammenhang",
+    "natürlichem Kausalzusammenhang"
+   ],
+   "fr": [
+    "lien de causalité naturelle"
+   ],
+   "sources": [
+    "8C_179/2025",
+    "8C_78/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "adäquaten Kausalzusammenhang",
+    "adäquate Kausalzusammenhang",
+    "adäquate Kausalität"
+   ],
+   "fr": [
+    "lien de causalité adéquate",
+    "causalité adéquate"
+   ],
+   "sources": [
+    "8C_311/2025",
+    "8C_348/2025",
+    "8C_351/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Kausalzusammenhang",
+    "Unfallkausalität"
+   ],
+   "fr": [
+    "lien de causalité",
+    "rapport de causalité",
+    "causalité"
+   ],
+   "sources": [
+    "8C_179/2025",
+    "8C_184/2025",
+    "8C_311/2025",
+    "8C_334/2025",
+    "8C_348/2025",
+    "8C_498/2024",
+    "8C_62/2025",
+    "8C_78/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "überwiegenden Wahrscheinlichkeit",
+    "überwiegend wahrscheinlich",
+    "überwiegender Wahrscheinlichkeit"
+   ],
+   "fr": [
+    "vraisemblance prépondérante"
+   ],
+   "sources": [
+    "8C_154/2025",
+    "8C_223/2025",
+    "8C_275/2025",
+    "8C_348/2025",
+    "8C_517/2024"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Status quo sine vel ante"
+   ],
+   "fr": [
+    "statu quo sine vel ante"
+   ],
+   "sources": [
+    "8C_62/2025",
+    "8C_78/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Vorzustand",
+    "vorbestehenden krankhaften Zustands"
+   ],
+   "fr": [
+    "état préexistant",
+    "état maladif préexistant"
+   ],
+   "sources": [
+    "8C_275/2025",
+    "8C_62/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "richtunggebende Verschlimmerung",
+    "richtungsweisenden Verschlimmerung",
+    "richtunggebenden Verschlimmerung"
+   ],
+   "fr": [
+    "aggravation déterminante"
+   ],
+   "sources": [
+    "8C_275/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Abnützung",
+    "Abnutzung"
+   ],
+   "fr": [
+    "usure"
+   ],
+   "sources": [
+    "8C_366/2024",
+    "8C_78/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "mittelschwerer Unfall im engeren Sinn",
+    "mittelschwerer Unfall im engeren Sinne",
+    "mittelschwer im eigentlichen Sinn",
+    "mittelschweren Unfall"
+   ],
+   "fr": [
+    "gravité moyenne stricto sensu",
+    "gravité moyenne au sens strict",
+    "gravité moyenne"
+   ],
+   "sources": [
+    "8C_311/2025",
+    "8C_356/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Schleudertrauma"
+   ],
+   "fr": [
+    "coup du lapin",
+    "traumatismes de la colonne cervicale"
+   ],
+   "sources": [
+    "8C_348/2025",
+    "8C_498/2024"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Schädel-Hirn-Trauma"
+   ],
+   "fr": [
+    "traumatisme crânio-cérébral",
+    "traumatisme cranio-cérébral"
+   ],
+   "sources": [
+    "8C_176/2025",
+    "8C_311/2025",
+    "8C_348/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "psychische Störungen",
+    "psychischen Störung",
+    "psychischen Beschwerden"
+   ],
+   "fr": [
+    "troubles psychiques"
+   ],
+   "sources": [
+    "8C_351/2025",
+    "8C_356/2025",
+    "8C_525/2025",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "besonders dramatisch",
+    "besonderen Eindrücklichkeit",
+    "besonders dramatische Begleitumstände"
+   ],
+   "fr": [
+    "particulièrement dramatiques",
+    "particulièrement impressionnant"
+   ],
+   "sources": [
+    "8C_311/2025",
+    "8C_356/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Schwere oder besonderen Art",
+    "schwer oder von besonderer Art",
+    "schwerwiegend oder besonderer Art"
+   ],
+   "fr": [
+    "gravité ou la nature particulière",
+    "gravité ou de la nature particulière",
+    "graves ou d'une nature particulière",
+    "graves ou d’une nature particulière"
+   ],
+   "sources": [
+    "8C_356/2025",
+    "8C_498/2024",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "anhaltenden körperlichen Schmerz",
+    "anhaltende körperliche Schmerzen"
+   ],
+   "fr": [
+    "douleurs physiques persistantes"
+   ],
+   "sources": [
+    "8C_311/2025",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Wagnis",
+    "Wagnisse",
+    "Wagnisses"
+   ],
+   "fr": [
+    "entreprise téméraire",
+    "entreprises téméraires"
+   ],
+   "sources": [
+    "8C_176/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "grobe Fahrlässigkeit",
+    "grober Fahrlässigkeit"
+   ],
+   "fr": [
+    "négligence grave"
+   ],
+   "sources": [
+    "8C_176/2025",
+    "8C_613/2025"
+   ]
+  },
+  {
+   "cat": "accident",
+   "de": [
+    "Urteilsunfähigkeit"
+   ],
+   "fr": [
+    "incapacité de discernement"
+   ],
+   "sources": [
+    "8C_517/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Valideneinkommen",
+    "Einkommen ohne Invalidität",
+    "Verdienst ohne Unfall"
+   ],
+   "fr": [
+    "revenu sans invalidité",
+    "revenu de valide",
+    "gain sans accident"
+   ],
+   "sources": [
+    "8C_135/2025",
+    "8C_223/2025",
+    "8C_656/2024",
+    "8C_7/2025",
+    "8C_719/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Invalideneinkommen",
+    "Einkommen mit Invalidität"
+   ],
+   "fr": [
+    "revenu d'invalide",
+    "revenu d’invalide",
+    "revenu avec invalidité",
+    "gain d’invalidité"
+   ],
+   "sources": [
+    "8C_135/2025",
+    "8C_154/2025",
+    "8C_330/2025",
+    "8C_676/2024",
+    "8C_7/2025",
+    "8C_719/2024",
+    "9C_382/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Einkommensvergleich",
+    "Einkommensvergleichs"
+   ],
+   "fr": [
+    "comparaison des revenus"
+   ],
+   "sources": [
+    "8C_313/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Invaliditätsgrad"
+   ],
+   "fr": [
+    "degré d’invalidité",
+    "degré d'invalidité",
+    "taux d'invalidité"
+   ],
+   "sources": [
+    "8C_687/2024",
+    "8C_7/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "LSE"
+   ],
+   "fr": [
+    "ESS"
+   ],
+   "sources": [
+    "8C_178/2025",
+    "8C_330/2025",
+    "8C_656/2024",
+    "8C_7/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Kompetenzniveau"
+   ],
+   "fr": [
+    "niveau de compétences",
+    "niveau de compétence"
+   ],
+   "sources": [
+    "8C_135/2025",
+    "8C_178/2025",
+    "8C_330/2025",
+    "8C_676/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Tabellenlohn",
+    "Tabellenlohnes"
+   ],
+   "fr": [
+    "salaire statistique"
+   ],
+   "sources": [
+    "8C_719/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Abzug"
+   ],
+   "fr": [
+    "déduction",
+    "abattement"
+   ],
+   "sources": [
+    "8C_656/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Leistungsminderung"
+   ],
+   "fr": [
+    "baisse de rendement",
+    "diminution de rendement"
+   ],
+   "sources": [
+    "8C_7/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "ausgeglichene Arbeitsmarkt",
+    "ausgeglichenen Arbeitsmarkt"
+   ],
+   "fr": [
+    "marché du travail équilibré",
+    "marché (théorique) du travail équilibré"
+   ],
+   "sources": [
+    "8C_313/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Verwertbarkeit"
+   ],
+   "fr": [
+    "exploitabilité",
+    "exploitable",
+    "mettre en valeur"
+   ],
+   "sources": [
+    "8C_535/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "zumutbar",
+    "Zumutbarkeit"
+   ],
+   "fr": [
+    "exigible",
+    "raisonnablement exigible"
+   ],
+   "sources": [
+    "4A_106/2025",
+    "8C_135/2025",
+    "8C_154/2025",
+    "8C_531/2025",
+    "8C_535/2024",
+    "8C_613/2025",
+    "8C_656/2024",
+    "8C_676/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "angepasste Tätigkeit",
+    "angepassten Tätigkeit",
+    "leidensangepasste Tätigkeit"
+   ],
+   "fr": [
+    "activité adaptée"
+   ],
+   "sources": [
+    "4A_106/2025",
+    "8C_154/2025",
+    "8C_356/2025",
+    "8C_7/2025",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Arbeitsunfähigkeit"
+   ],
+   "fr": [
+    "incapacité de travail"
+   ],
+   "sources": [
+    "8C_176/2025",
+    "8C_348/2025",
+    "8C_356/2025",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Arbeitsfähigkeit"
+   ],
+   "fr": [
+    "capacité de travail"
+   ],
+   "sources": [
+    "8C_154/2025",
+    "8C_179/2025",
+    "8C_313/2024",
+    "8C_450/2025",
+    "8C_525/2025",
+    "8C_535/2024",
+    "8C_607/2024",
+    "8C_7/2025",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Erwerbsunfähigkeit"
+   ],
+   "fr": [
+    "incapacité de gain"
+   ],
+   "sources": [
+    "8C_179/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "medizinisch-theoretisch",
+    "medizinisch-theoretischen"
+   ],
+   "fr": [
+    "médico-théorique"
+   ],
+   "sources": [
+    "8C_176/2025",
+    "8C_313/2024",
+    "8C_535/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Schadenminderungspflicht",
+    "Schadenminderungsgründen"
+   ],
+   "fr": [
+    "obligation de réduire le dommage",
+    "réduction du dommage"
+   ],
+   "sources": [
+    "4A_106/2025",
+    "8C_185/2025",
+    "8C_531/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "GAV"
+   ],
+   "fr": [
+    "CCT"
+   ],
+   "sources": [
+    "8C_129/2025",
+    "8C_656/2024",
+    "8C_7/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "EFZ",
+    "eidgenössische Fähigkeitszeugnis"
+   ],
+   "fr": [
+    "CFC",
+    "attestation fédérale de capacité"
+   ],
+   "sources": [
+    "8C_135/2025",
+    "8C_330/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Soziallohn"
+   ],
+   "fr": [
+    "salaire social"
+   ],
+   "sources": [
+    "9C_382/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Erheblichkeitsschwelle"
+   ],
+   "fr": [
+    "seuil de notabilité"
+   ],
+   "sources": [
+    "8C_687/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Belastungsprofil",
+    "Zumutbarkeitsprofil"
+   ],
+   "fr": [
+    "profil des contraintes",
+    "profil d’exigibilité",
+    "profil d'exigibilité"
+   ],
+   "sources": [
+    "8C_313/2024",
+    "8C_656/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Stabilisierung des Gesundheitszustandes",
+    "Stabilisierung seines Gesundheitszustands"
+   ],
+   "fr": [
+    "stabilisation de l'état de santé",
+    "stabilisation de l’état de santé"
+   ],
+   "sources": [
+    "8C_7/2025",
+    "8C_72/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Observation"
+   ],
+   "fr": [
+    "observation"
+   ],
+   "sources": [
+    "8C_241/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Gesundheitsschaden",
+    "Gesundheitsschädigung"
+   ],
+   "fr": [
+    "atteinte à la santé"
+   ],
+   "sources": [
+    "8C_154/2025",
+    "8C_223/2025",
+    "8C_334/2025",
+    "8C_366/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Umschulung"
+   ],
+   "fr": [
+    "reclassement"
+   ],
+   "sources": [
+    "8C_676/2024"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Kausalhaftung"
+   ],
+   "fr": [
+    "responsabilité causale"
+   ],
+   "sources": [
+    "8C_184/2025"
+   ]
+  },
+  {
+   "cat": "invalidity",
+   "de": [
+    "Beratungspflicht"
+   ],
+   "fr": [
+    "devoir de conseil"
+   ],
+   "sources": [
+    "8C_184/2025"
+   ]
+  }
+ ]
+}

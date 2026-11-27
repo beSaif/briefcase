@@ -1,0 +1,215 @@
+{
+ "_doc": "Labelled error set from an AI-assisted development audit (Claude, 27 Nov 2026) of the generated Q2 2026 summaries: full reading of the top 10 against the judgements, skim of ranks 11-30. Each entry quotes the erroneous wording of the summary as it stood then and gives the correction from the judgement. Development evaluation data only: not product output, not shown in the UI, not a lawyer's review.",
+ "notes": [
+  {
+   "case": "8C_137/2025",
+   "lang": "de",
+   "quote": "Das kantonale Gericht erhöhte die Integritätsentschädigung auf 5 %",
+   "note": "Laut Sachverhalt B. sprach die Vorinstanz eine zusätzliche Integritätsentschädigung von 5 % zu (um 5 %, insgesamt 35 %, vgl. E. 5.5), nicht «auf 5 %».",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_137/2025",
+   "lang": "de",
+   "quote": "der die unfallbedingte Erwerbseinbusse",
+   "note": "E. 4.4.3: Art. 32 Abs. 1 UVV folgt der sachlichen, nicht der ereignisbezogenen Kongruenz; abgezogen wird nur der Teil der IV-Rente für die nicht UVG-versicherte Tätigkeit, nicht der für unfallfremde Gesundheitsschäden. Die 90 %-Regel steht in E. 4.4.1.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_137/2025",
+   "lang": "fr",
+   "quote": "indemnité pour atteinte à l'intégrité complémentaire de 5 %",
+   "note": "Selon A.e, l'IPAI complémentaire allouée par Helsana a porté le taux à 30 % ; c'est la cour cantonale (B.) qui a accordé 5 % supplémentaires (35 % au total). L'étape cantonale manque dans les faits.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_137/2025",
+   "lang": "fr",
+   "quote": "non corrigé par une prothèse (art. 36 al. 2 OLAA)",
+   "note": "La règle de l'état non corrigé découle de la jurisprudence et du ch. 1 de l'annexe 3 OLAA (consid. 5.3.4), non de l'art. 36 al. 2 OLAA.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_254/2025",
+   "lang": "de",
+   "quote": "Die von der Suva ermittelten Vergleichseinkommen sind daher zu bestätigen",
+   "note": "Es fehlt, was die beiden Bestimmungen regeln: Art. 26bis Abs. 3 IVV (pauschaler Abzug von 10 % vom Invalideneinkommen, E. 7) und Art. 26 IVV (Parallelisierung des Valideneinkommens, E. 8.2: keine Änderung der UV-Praxis). Kernbegriff: qualifiziertes Schweigen, keine echte Lücke (E. 7.4.1, 7.5). Erstmals entschieden (E. 5).",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_254/2025",
+   "lang": "fr",
+   "quote": "Le Tribunal fédéral rappelle que l’uniformité",
+   "note": "Question tranchée pour la première fois (consid. 5 : le TF ne s'était pas encore prononcé), « rappelle » est inexact.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_657/2025",
+   "lang": "fr",
+   "quote": "révèle la nécessité d'un complément d'instruction sur un point nouveau",
+   "note": "Consid. 3 : l'exception vise le cas où « une expertise administrative doit être simplement clarifiée, précisée ou complétée » ; le second terme cité ici ne figure pas dans l'arrêt. Manque la règle : en principe, l'instance de recours ordonne une expertise judiciaire (ATF 137 V 210).",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_657/2025",
+   "lang": "de",
+   "quote": "bei veränderten Umständen",
+   "note": "E. 5.2 hält nur die Bindungswirkung des Rückweisungsurteils fest; der fallbezogene Grund (psychiatrischer Bedarf erst nachträglich erkennbar) steht in E. 5.3. Es fehlt die Regel aus E. 3 (grundsätzlich Gerichtsgutachten) und im Sachverhalt das Rückweisungsurteil des Bundesgerichts vom 20. März 2024.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_256/2025",
+   "lang": "de",
+   "quote": "fast vier Jahre andauernde vollständige Arbeitsunfähigkeit",
+   "note": "E. 5.3.2: «incapacité de travail presque totale sur une période de quatre ans et huit mois» (fast vollständig, vier Jahre und acht Monate); das Bundesgericht nennt als Richtwert rund drei Jahre.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_654/2024",
+   "lang": "de",
+   "quote": "ab September 2016 eine halbe und ab September 2016 eine ganze Rente",
+   "note": "Sachverhalt A.d: halbe IV-Rente vom 1. Oktober 2013 bis 31. August 2016, ganze Rente ab 1. September 2016.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_654/2024",
+   "lang": "de",
+   "quote": "Die Ausnahmeregelung von Art. 32 Abs. 1 UVV ist nicht analog anwendbar, da der Versicherte vor dem Unfall keine IV-Rente bezog",
+   "note": "Zwei Punkte vermischt: Abs. 1 ist nicht anwendbar, weil er nur die sachliche Kongruenz (gemischte Methode, nicht versicherte Tätigkeit) betrifft (E. 5.3.2); Abs. 2 nicht, weil vor dem Unfall keine IV-Rente bestand (E. 5.3.3).",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_654/2024",
+   "lang": "fr",
+   "quote": "ne s'applique pas par analogie lorsque la rente AI est allouée pour la première fois",
+   "note": "Confusion des deux alinéas : l'al. 1 ne vise que la concordance matérielle (consid. 5.3.2) ; l'absence de rente AI avant l'accident concerne l'al. 2 (consid. 5.3.3).",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_654/2024",
+   "lang": "fr",
+   "quote": "seules les prestations AI consécutives à l'événement assuré",
+   "note": "Le consid. 4.1.2 concerne les indemnités journalières (art. 69 LPGA). Pour la rente LAA, le TF retient l'imputation intégrale de la rente AI, liée ou non à l'accident (art. 20 al. 2 LAA, consid. 5.3.1) ; la phrase contredit le 3e paragraphe.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_654/2024",
+   "lang": "fr",
+   "quote": "juin 2016 à juin 2017",
+   "note": "Consid. 4.3 : la période concordante va du 1er septembre 2016 au 30 juin 2017.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_344/2025",
+   "lang": "de",
+   "quote": "Antizäsion",
+   "note": "Kein deutsches Wort; gemeint ist der Nachweis des Vorbestehens (preuve de l'antériorité). Bewiesen hat ihn die Militärversicherung, E. 5.3.2.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_344/2025",
+   "lang": "de",
+   "quote": "solange der Status quo sine vel ante nicht wiederhergestellt ist (E. 3.1)",
+   "note": "Formel aus einem UVG-Beispiel; E. 3.1 gibt nur Art. 5 MVG wieder. Kern ist die Vermutung nach Art. 5 MVG und der Gegenbeweis «mit Sicherheit» (E. 3.2). Es fehlt die zweite Aussage zu E. 6 (Streitgegenstand umfasst auch die Integritätsrente nach Art. 48 MVG, E. 6.4).",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_184/2026",
+   "lang": "fr",
+   "quote": "rétroactivement s'il nie le lien de causalité naturelle",
+   "note": "Consid. 5.1 : la suppression rétroactive n'est admise que si l'assureur ne réclame pas la restitution des prestations (« sofern der Unfallversicherer keine Leistungen zurückfordern will »).",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_184/2026",
+   "lang": "fr",
+   "quote": "statu quo ante avait été atteint",
+   "note": "Selon A.b, l'assureur a nié toute causalité de l'accident (ni pour le court ni pour le long péronier), non un retour au statu quo ante.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_27/2026",
+   "lang": "de",
+   "quote": "war danach als Küchenchef tätig",
+   "note": "Sachverhalt A.a: Chef de salle (Servicechef) bei B. Sàrl seit Juli 2021, also vor dem Unfall vom 23. August 2021; nicht Küchenchef.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_27/2026",
+   "lang": "de",
+   "quote": "(E. 7.2 der Vorinstanz)",
+   "note": "E. 7.2 ist die eigene Begründung des Bundesgerichts (kein Ermessensmissbrauch dargetan), nicht eine Erwägung der Vorinstanz; E. 4.1 gibt dagegen die Vorinstanz wieder (eigene Würdigung des Bundesgerichts: E. 4.3).",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_470/2025",
+   "lang": "de",
+   "quote": "Im vorliegenden Fall qualifizierte es die Verträge als Umgehungsgeschäft",
+   "note": "Diese Qualifikation stammt von der Vorinstanz (E. 4.2); das Bundesgericht prüft sie nur auf Willkür (E. 5.1, Art. 105 Abs. 1 BGG). Es fehlt die Rechtsgrundlage (Arbeitnehmerbegriff: Art. 1a UVG, Art. 1 UVV, Art. 10 ATSG; Subunternehmer in der Regel Arbeitnehmer, E. 3.2).",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_470/2025",
+   "lang": "fr",
+   "quote": "placement de personnel",
+   "note": "Consid. 4.2 : il manquait l'autorisation de location de services (Personalverleih, art. 12 LSE), non de placement.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_470/2025",
+   "lang": "fr",
+   "quote": "absence de justification commerciale",
+   "note": "Le consid. 5.1 constate seulement que la recourante oppose sa propre appréciation à celle des premiers juges sans démontrer d'arbitraire ; ce motif n'y figure pas.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_459/2025",
+   "lang": "fr",
+   "quote": "évolution certaine vers une arthrose",
+   "note": "Critère du TF : une aggravation prévisible avec vraisemblance (« nicht als wahrscheinlich prognostizieren », consid. 4.4.2), non la certitude ; le médecin attendait une gonarthrose précoce, seul le moment n'était pas prévisible (consid. 3.3).",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_681/2025",
+   "lang": "fr",
+   "quote": "confirmée par le Tribunal cantonal vaudois qui a renvoyé la cause",
+   "note": "Faits B. : la juridiction cantonale a admis le recours et annulé la décision d'irrecevabilité (la version allemande est correcte).",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_689/2025",
+   "lang": "fr",
+   "quote": "concluent à une incapacité totale de travail",
+   "note": "Faits A.c : sur la base de ses experts, la CNA a mis fin aux prestations et nié toute séquelle causale ; ils n'ont pas conclu à une incapacité totale.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_686/2025",
+   "lang": "fr",
+   "quote": "il n'existe pas de lien de causalité naturelle",
+   "note": "Consid. 5.3 : c'est l'existence d'un accident (art. 4 LPGA) qui n'est pas prouvée (absence de preuve), non la causalité naturelle.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_365/2025",
+   "lang": "de",
+   "quote": "durfte sich nicht auf den Bericht der gerichtlichen Expertise stützen",
+   "note": "Die BEM-Expertise wurde von der Suva nach Rückweisung eingeholt und betraf den Unfall von 2013; massgebend sind laut E. 4.2-4.3 die Berichte des Suva-Arztes, welche die Vorinstanz zu Unrecht übergangen hat.",
+   "date": "2026-11-27"
+  },
+  {
+   "case": "8C_184/2026",
+   "lang": "de",
+   "quote": "stellte die Leistungen rückwirkend per 22. August 2019 ein",
+   "date": "2026-11-27",
+   "note": "Es fehlt der Leitsatz aus E. 5.1: Die Leistungseinstellung ist ohne Rückkommenstitel ex nunc et pro futuro und auch rückwirkend zulässig, sofern der Unfallversicherer keine Leistungen zurückfordert."
+  },
+  {
+   "case": "8C_459/2025",
+   "lang": "de",
+   "quote": "da weder eine Instabilität noch eine wesentliche Arthrose vorlag",
+   "date": "2026-11-27",
+   "note": "Es fehlt die Kernaussage aus E. 4.2.2: Physiotherapie, Krafttraining und MTT schieben den Fallabschluss nach Art. 19 Abs. 1 UVG nicht hinaus; es geht nicht um das Dahinfallen jeglichen Behandlungsbedarfs."
+  }
+ ]
+}

@@ -13,6 +13,7 @@ from __future__ import annotations
 import collections
 import re
 
+from ..summarize.style import fix_law_abbreviations
 from . import features as F
 
 # key -> (label_de, label_fr); {n} is filled with the value where it makes sense
@@ -159,6 +160,26 @@ def _first_sentence(s: str) -> str:
     return _sentence(_SPLIT.split(re.sub(r"\s+", " ", s or "").strip(), maxsplit=1)[0])
 
 
+# neuter nouns Apertus sometimes gives a masculine article ('der von der Suva ermittelte Valideneinkommen')
+_NEUTER = r"(?:Validen|Invaliden|Erwerbs|Ersatz|Vergleichs)?[Ee]inkommen|Taggeld|Gutachten|Urteil"
+
+
+def _german_gender(t: str) -> str:
+    """'der (von der Suva) ermittelte Valideneinkommen' -> 'das …': 'der' + adjective in -e + neuter noun is never
+    correct German (a genitive / dative plural would need -en), so only that pattern is changed."""
+    return re.sub(r"\b([Dd])er(\s+(?:von|vom)\s+(?:der|dem)\s+[\w-]+)?(\s+\w+e\s+)(" + _NEUTER + r")\b",
+                  lambda m: m.group(1) + "as" + (m.group(2) or "") + m.group(3) + m.group(4), t)
+
+
+def clean_llm_text(t: str, lang: str) -> str:
+    """Apertus' reading goes into the explanation: statute abbreviations in the explanation's language (an Italian
+    judgement gave 'Art. 26 OAI' in the German text; IVV / RAI is right) and the article of a few neuter nouns."""
+    t, _ = fix_law_abbreviations(t, lang)
+    if lang == "de":
+        t = _german_gender(t)
+    return t
+
+
 def _context(d: dict, f: dict, lang: str) -> str:
     """Rule-based description of what the decision is (used when no LLM reading exists)."""
     ch = F.chamber_label(d.get("chamber"), lang)
@@ -292,12 +313,12 @@ def explanations(d: dict, f: dict, a: dict | None, chip_list: list[dict], score:
         q = (a or {}).get("kernfrage_de" if lang == "de" else "kernfrage_fr") or ""
         if q:
             lead = f"{d['case_number']}: " if lang == "de" else f"{d['case_number']}: "
-            parts.append(lead + _sentence(q))
+            parts.append(lead + _sentence(clean_llm_text(q, lang)))
         else:
             parts.append(_context(d, f, lang))
         parts.append(_reasons(f, lang, rates))
         if llm_agrees and not override:
-            parts.append(_first_sentence(a["begruendung_de"] if lang == "de" else a["justification_fr"]))
+            parts.append(_first_sentence(clean_llm_text(a["begruendung_de"] if lang == "de" else a["justification_fr"], lang)))
         labels = "label_de" if lang == "de" else "label_fr"
         parts.append(_verdict(score, band, [c[labels] for c in pos], [c[labels] for c in neg], lang))
         parts = [p for p in parts if p]
