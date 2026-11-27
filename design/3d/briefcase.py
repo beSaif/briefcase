@@ -2,7 +2,9 @@
 
     blender -b -P design/3d/briefcase.py -- --pose closed --out design/3d/renders/closed.png
     blender -b -P design/3d/briefcase.py -- --pose open --out design/3d/renders/open.png
+    blender -b -P design/3d/briefcase.py -- --pose closed --notag --res 1100 --out design/3d/renders/closed_notag_t.png
     blender -b -P design/3d/briefcase.py -- --anim --out design/3d/renders/anim/   (frames 1..N)
+    blender -b -P design/3d/briefcase.py -- --drop --res 1100 --out design/3d/renders/drop/   (start screen intro)
 
 Poses: closed, open (front half tips forward, a page with a marker stroke rises), empty (tilted, no page).
 Everything is built from primitives so the look stays consistent across poses and frames.
@@ -39,6 +41,9 @@ def args():
     p.add_argument("--pose", default="closed", choices=["closed", "open", "empty", "reading", "logo", "icon"])
     p.add_argument("--out", required=True)
     p.add_argument("--anim", action="store_true")
+    p.add_argument("--drop", action="store_true", help="the case drops in, its tag swings down and becomes the title card")
+    p.add_argument("--only", default="", help="comma separated frame numbers to render (for checking a sequence)")
+    p.add_argument("--notag", action="store_true", help="hide the luggage tag (the start screen drops it in separately)")
     p.add_argument("--intro", action="store_true", help="pages rain into the open case, then it shuts")
     p.add_argument("--res", type=int, default=1600)
     p.add_argument("--samples", type=int, default=128)
@@ -384,6 +389,122 @@ def run_intro(rig, out, frames=110):
         bpy.ops.render.render(write_still=True)
 
 
+def run_drop(rig, out, frames=96, only=None):
+    """1-18: the case falls in. 18-31: squash and one bounce. 34-56: the tag comes off, its string slides
+    off the handle, and it tumbles down and forward. 56-72: it lands propped in front of the case, facing
+    the camera, as the title card. Rest: hold."""
+    from mathutils import Euler, Matrix
+    sc = bpy.context.scene
+    case, tg, strap = rig["case"], rig["tag"], rig["tag_parts"][-1]
+    for o in rig["page"].children:
+        o.hide_render = True
+    floor = [o for o in bpy.data.objects if o.is_shadow_catcher]
+    # Pull back and look lower, so the whole case and the card below it both fit.
+    cam = sc.camera
+    cam.data.lens = 48
+    target = Vector((-0.37, -1.11, 0.78))
+    cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.view_layer.update()
+    # Hang the tag and its string straight off the case, so they ride the drop and can then move freely.
+    for o in (tg, strap):
+        m = o.matrix_world.copy()
+        o.parent = case
+        o.matrix_parent_inverse = Matrix.Identity(4)
+        o.matrix_basis = m
+    strap_inv = strap.matrix_basis.inverted()
+    pts0 = [strap_inv @ (strap.matrix_basis @ bp.co) for bp in strap.data.splines[0].bezier_points]
+    e0 = tg.location.copy()
+    r0 = Vector(tg.rotation_euler[:])
+    handle = Vector((-0.44, -0.02, H + 0.22))
+
+    # Final title-card pose: on the floor in front of the case, leaning back a little, facing the camera.
+    scale1 = 1.4
+    rot1 = Vector((math.radians(-22), 0.0, math.radians(-24)))
+    tag_h = 0.54
+    c1 = Vector((-1.03, -2.52, 0.0))
+    c1.z = tag_h * scale1 / 2 * math.cos(math.radians(22)) + 0.012
+    eye_to_center = Vector((1.08 / 2 - 0.1, 0.0, -(tag_h / 2 - 0.1)))
+    e1 = c1 - Euler(rot1[:], "XYZ").to_matrix() @ (eye_to_center * scale1)
+
+    def smooth(t):
+        t = min(max(t, 0.0), 1.0)
+        return t * t * (3 - 2 * t)
+
+    def set_strap(eye=None, rot=None, s=1.0, k=0.0):
+        """k = 0: the long string up to the handle. k = 1: a short loop left on the eyelet."""
+        sp = strap.data.splines[0].bezier_points
+        if eye is None:
+            pts = pts0
+        else:
+            R = Euler(rot, "XYZ").to_matrix()
+            mid = handle.lerp(eye, 0.35)
+            mid.y = min(mid.y, -D / 2 - 0.14)
+            mid.z += 0.06
+            long_ = [eye, mid, handle]
+            short = [eye, eye + R @ (Vector((-0.13, -0.01, 0.09)) * s), eye + R @ (Vector((-0.05, -0.01, 0.21)) * s)]
+            pts = [strap_inv @ (a.lerp(b, k) + Vector((0, -0.005, 0))) for a, b in zip(long_, short)]
+        for bp, p in zip(sp, pts):
+            bp.co = p
+
+    out.mkdir(parents=True, exist_ok=True)
+    for f in range(1, frames + 1):
+        # The floor shadow only shows once the case is close, so there is no smear while it is out of frame.
+        for o in floor:
+            o.hide_render = f < 15
+
+        # The case: free fall, squash on landing, one small bounce.
+        z, sxy, sz = 0.0, 1.0, 1.0
+        if f < 18:
+            t = (f - 1) / 17
+            z = 6.5 * (1 - t * t)
+        elif f < 22:
+            k = math.sin(math.pi * (f - 18) / 4)
+            sz, sxy = 1 - 0.09 * k, 1 + 0.045 * k
+        elif f < 28:
+            z = 0.16 * math.sin(math.pi * (f - 22) / 6)
+        elif f < 31:
+            k = math.sin(math.pi * (f - 28) / 3)
+            sz, sxy = 1 - 0.03 * k, 1 + 0.015 * k
+        case.location = (0, 0, z)
+        case.scale = (sxy, sxy, sz)
+
+        # The tag: jiggles on impact, comes off, tumbles down and forward, lands propped up.
+        if f < 34:
+            swing = 0.0 if f < 18 else 16 * math.exp(-(f - 18) / 5) * math.sin((f - 18) * 0.9)
+            tg.location = e0
+            tg.rotation_euler = (r0.x, r0.y + math.radians(swing), r0.z)
+            tg.scale = (1, 1, 1)
+            set_strap()
+        else:
+            u = (f - 34) / 22
+            if u <= 1:
+                fall = u * u                       # gravity
+                fwd = 1 - (1 - u) ** 2             # pushed off the case, slowing
+                eye = Vector((e0.x + (e1.x - e0.x) * smooth(u), e0.y + (e1.y - e0.y) * fwd, e0.z + (e1.z - e0.z) * fall))
+                eye.z += 0.35 * math.sin(math.pi * min(u * 1.6, 1.0)) * (1 - u)  # a small hop as it leaves
+                swing = 22 * math.sin(math.pi * u) * (1 - u * 0.4)
+                rot = r0.lerp(rot1, smooth(u))
+                s = 1 + (scale1 - 1) * smooth(u)
+                k = smooth(u / 0.45)
+            else:
+                g = f - 56
+                eye = e1.copy()
+                eye.z += 0.07 * abs(math.sin(g * 0.55)) * math.exp(-g / 4)   # settles on the floor
+                swing = -6 * math.exp(-g / 5) * math.sin(g * 0.7)
+                rot = rot1
+                s = scale1
+                k = 1.0
+            r = (rot.x, rot.y + math.radians(swing), rot.z)
+            tg.location = eye
+            tg.rotation_euler = r
+            tg.scale = (s, s, s)
+            set_strap(eye, r, s, k)
+        if only and f not in only:
+            continue
+        sc.render.filepath = str(out / f"f{f:03d}.png")
+        bpy.ops.render.render(write_still=True)
+
+
 def main():
     a = args()
     reset()
@@ -392,6 +513,10 @@ def main():
     sc = bpy.context.scene
     if a.intro:
         run_intro(rig, Path(a.out))
+        return
+    if a.drop:
+        only = {int(x) for x in a.only.split(",") if x}
+        run_drop(rig, Path(a.out), only=only)
         return
     if a.anim:
         out = Path(a.out)
@@ -404,6 +529,10 @@ def main():
             bpy.ops.render.render(write_still=True)
     else:
         apply_pose(rig, a.pose, 1.0)
+        if a.notag:
+            # The start screen drops the case in, so its floor shadow is drawn in CSS instead.
+            for o in rig["tag_parts"] + [o for o in bpy.data.objects if o.is_shadow_catcher]:
+                o.hide_render = True
         if a.pose in ("logo", "icon"):
             shot(rig, a.pose)
         sc.render.filepath = str(Path(a.out).resolve())

@@ -1,15 +1,35 @@
-// Start screen: the briefcase intro, the logo tag, the tagline and one button.
+// Start screen: the briefcase drops in, its tag falls off and lands as the title, then the tagline and one button.
 import { h, add } from "./util.js";
 import { t } from "./i18n.js";
-import { logoTag } from "./brand.js";
 
 export function mount(root) {
-  const video = h("video", { class: "start-case", src: "/static/assets/intro.mp4", poster: "/static/assets/intro-poster.webp",
-    autoplay: true, muted: true, playsinline: true, "aria-label": "Pages drop into an open briefcase, then it snaps shut" });
-  video.muted = true;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const label = "A brown briefcase drops in; its luggage tag falls off and lands in front of it, reading briefcase";
+  const tag = h("p", { class: "start-tag start-wait", text: t("app_sub") });
+  const btn = h("a", { class: "btn-pill primary big start-wait", href: "#/", text: t("start_btn") });
+  let timer;
+  const reveal = () => {
+    clearTimeout(timer);
+    tag.classList.replace("start-wait", "start-in");
+    btn.classList.replace("start-wait", "start-in");
+  };
+
+  let caseEl;
+  if (still) {
+    caseEl = h("img", { class: "start-case", src: "/static/assets/drop-end.webp", alt: label });
+  } else {
+    caseEl = h("video", { class: "start-case", src: "/static/assets/drop.mp4", autoplay: true, muted: true, playsinline: true,
+      "aria-label": label, title: "Play again", onended: reveal });
+    caseEl.muted = true;
+    // Clicking the case plays the drop again (handy in rehearsal).
+    caseEl.addEventListener("click", () => { caseEl.currentTime = 0; caseEl.play(); });
+  }
+
   add(root, h("div", { class: "start" },
-    video,
-    logoTag("start-logo"),
-    h("p", { class: "start-tag", text: t("app_sub") }),
-    h("a", { class: "btn-pill primary big", href: "#/", text: t("start_btn") })));
+    h("h1", { class: "sr-only", text: "Briefcase" }),
+    caseEl, tag, btn));
+
+  if (still) reveal();
+  // If the video can't autoplay, the tagline and the button still come in.
+  else timer = setTimeout(reveal, 3600);
 }

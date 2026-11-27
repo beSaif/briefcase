@@ -13,7 +13,7 @@ Rules for the driver: click on the **bold** words in the script, not before. If 
 
 ## The script
 
-**0:00 · Cold open** · *Start screen, video paused on the open briefcase*
+**0:00 · Cold open** · *Start screen, holding on the case with its tag*
 
 > Every week the Federal Supreme Court publishes about 150 rulings.
 > Suva's lawyers read them all, to find the few that matter.
@@ -24,14 +24,17 @@ Rules for the driver: click on the **bold** words in the script, not before. If 
 > It finds the case. It writes the brief.
 > We called it **Briefcase**.
 
-*Driver plays the intro: pages drop in, the case snaps shut. Let it finish. One second of silence.*
+*Driver clicks the briefcase: it drops in, the tag falls off and lands as the title. Let it finish. One second of silence.*
 
 > Every case, briefed.
 
-**0:20 · The list** · *Driver clicks **Start***
+**0:20 · The list** · *Driver clicks **Start**. The rulings sort themselves while the speaker talks.*
 
 > April to June: 2,011 new rulings.
 > Briefcase says **51** matter to Suva.
+
+*Driver clicks **Show the 51**.*
+
 > Each one tells you why, in one line. Suva is a party. Set for publication. Appeal upheld.
 > Those are Suva's own triage rules, not ours.
 
@@ -132,7 +135,7 @@ Say these words as written. They're what makes the name stick, so don't swap in 
 
 | Moment | Line | On screen |
 |---|---|---|
-| Cold open | "It finds the case. It writes the brief. We called it Briefcase." | case snaps shut |
+| Cold open | "It finds the case. It writes the brief. We called it Briefcase." | the case drops, its tag lands |
 | Tagline | "Every case, briefed." | under the logo |
 | Read a ruling | "Every line of the brief points back to the case." | passage lights up |
 | Approve | "Case closed. Brief filed." | the case opens, a page comes out |
