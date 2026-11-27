@@ -36,3 +36,7 @@ data/aug-nov-2026/**
 # Runtime state (SQLite DB, LLM cache) — rebuilt from data/ + results/
 var/
 *.zip
+
+# Blender frame sequences (re-render with design/3d/briefcase.py; the encoded videos are committed)
+design/3d/renders/intro*/
+design/3d/renders/anim/
