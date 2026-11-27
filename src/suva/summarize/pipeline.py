@@ -24,7 +24,7 @@ from . import analysis, fewshot, grounding, prompts, review
 from . import source as S
 from . import style, verify
 
-PIPELINE_VERSION = "sum-v3"
+PIPELINE_VERSION = "sum-v4"   # v4: facts without dates or procedure, narrative or headnote shape, length by judgement size
 # Apertus self-check of the draft against the judgement (review.py). Off by default: on the top-ranked Q2 2026
 # cases it reported no error at all for drafts with clear factual errors and backed "ok" verdicts with invented
 # quotes (see review.py), at +10-45 s per call. SUVA_SUM_REVIEW=1 switches it on.

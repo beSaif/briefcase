@@ -130,6 +130,8 @@ def test_trim_procedure_drops_confirm_only_sentences_but_keeps_changes():
     assert got.startswith("Der Versicherte stürzte und verletzte sich am Knie.\n\n") and len(dropped) == 2
     keep = "Er stürzte. Das kantonale Gericht erhöhte die Integritätsentschädigung auf 40 %.\n\nText.\n\nSchluss."
     assert style.trim_procedure(keep) == (keep, [])
+    rate = "Il a chuté. La juridiction cantonale a confirmé ce choix, retenant un taux d'invalidité de 64 %.\n\nTexte.\n\nFin."
+    assert style.trim_procedure(rate) == (rate, [])
 
 
 def test_outcome_announced_in_a_middle_paragraph_is_flagged():

@@ -476,7 +476,8 @@ def trim_procedure(text: str) -> tuple[str, list[str]]:
     sents = re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜÉÈÀ])", paras[0])
     keep, dropped = [], []
     for x in sents:
-        if _PROC_ONLY.search(x) and not _PROC_CHANGE.search(x) and len(x.split()) <= 14 and len(sents) > 1:
+        if (_PROC_ONLY.search(x) and not _PROC_CHANGE.search(x) and not re.search(r"\d", x)   # keeps '… taux de 64 %'
+                and len(x.split()) <= 14 and len(sents) > 1):
             dropped.append(x)
         else:
             keep.append(x)
