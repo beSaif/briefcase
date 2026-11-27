@@ -1,12 +1,58 @@
-# Hack Apertus Zurich — Challenge Partner: Suva
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/briefcase-on-dark.png" />
+    <img src="docs/brand/briefcase.png" width="230" alt="Briefcase logo: a brown leather briefcase with a luggage tag that reads briefcase" />
+  </picture>
+</p>
+
+<h1 align="center">Briefcase</h1>
+
+<p align="center">The Federal Supreme Court's rulings of the quarter, ranked for Suva and briefed in German and French.</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/hackapertus-on-dark.png" />
+    <img src="docs/brand/hackapertus.png" height="40" alt="Hack Apertus" />
+  </picture>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/brand/suva.png" height="30" alt="Suva" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/brand/swissai.png" height="30" alt="Swiss AI Initiative (Apertus)" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/cscs-on-dark.svg" />
+    <img src="docs/brand/cscs.svg" height="34" alt="CSCS, Swiss National Supercomputing Centre" />
+  </picture>
+</p>
+
+<p align="center">Team <b>Ctrl+Free</b> on the Suva case at «Hack Apertus» Zurich, 27–28 Nov 2026. Built on Apertus v1.5.</p>
+
+Suva's legal service reads about 2,000 new Federal Supreme Court rulings a quarter, picks the 30 or
+so that matter for accident insurance and summarises each one in German and French. Briefcase does
+the first pass. Rules set aside most rulings, Apertus reads the rest and scores them, then writes
+both briefs in Suva's house style. The lawyer checks each brief against the original ruling, fixes
+it, approves it or overrules the pick, and Briefcase learns from those calls.
+
+Tested on Suva's own lists for Q4 2025 and Q1 2026, each quarter ranked by a model that had not seen
+it: 20 of 28 and 17 of 31 of Suva's rulings made our top 30, and 57 of 59 our top 100.
+
+<p align="center">
+  <img src="docs/screenshots/briefcase-ruling.png" width="900" alt="A ruling in Briefcase: why it matters, the German brief, and the original ruling with the cited consideration marked" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/briefcase-list.png" width="445" alt="The list: 29 rulings matter to Suva, picked from 2,096" />
+  <img src="docs/screenshots/briefcase-missed.png" width="445" alt="Nothing missed? Suva's rulings found in our top 30, 50 and 100" />
+</p>
+
+**Demo video:** [youtu.be/A920wLVzZnU](https://youtu.be/A920wLVzZnU)
+
+---
 
 ## 🎯 The Challenge
 
 ### Identification of relevant Federal Court judgements and preparation of a legal summary
 
-`Add your team name`
-<br>
-<br>
+**Team:** Ctrl+Free
 
 Template repository for [Hack Apertus](https://hackapertus.ch/) submissions.
 Every project keeps the same layout, so organizers and judges find the same
@@ -57,7 +103,7 @@ The key is only needed to triage or summarise anew.
 1.5 GB of disk. Docker is optional.
 
 ```bash
-git clone https://github.com/beSaif/suva.git && cd suva
+git clone https://github.com/beSaif/briefcase.git && cd briefcase
 uv sync                                                    # Python >= 3.11, locked dependencies
 gh release download data-2026-11-27 --pattern '*.zip'      # judgements (see technical_report.md §6)
 unzip -o suva-data-2026-11-27.zip                          # fills data/

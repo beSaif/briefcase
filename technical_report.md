@@ -4,7 +4,7 @@
 - **Challenge:** Identification of relevant Federal Court judgements and preparation of a legal summary
 - **Event:** On-site Zurich
 - **Team:** `team name` — `member`, `member`, `member`
-- **Demo:** `link to video`
+- **Demo:** [youtu.be/A920wLVzZnU](https://youtu.be/A920wLVzZnU)
 
 ## 1. Summary
 
@@ -335,7 +335,7 @@ Requirements: `git`, [`uv`](https://docs.astral.sh/uv/) and the GitHub CLI `gh`
 (logged in with `gh auth login`).
 
 ```bash
-git clone https://github.com/beSaif/suva.git && cd suva
+git clone https://github.com/beSaif/briefcase.git && cd briefcase
 uv sync
 gh release download data-2026-11-27 --pattern '*.zip'
 unzip -o suva-data-2026-11-27.zip       # fills data/ (-o: index files already in the repo are replaced by identical copies)
