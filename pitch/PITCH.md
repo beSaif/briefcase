@@ -149,7 +149,7 @@ Re-check these after the last pipeline run. The prototype numbers are a rule-onl
 | Number | Meaning | Source | Status |
 |---|---|---|---|
 | 2,096 | rulings **decided** Apr to Jun 2026 | `data/q2-2026-decided`, the app's default pool | ✅ what the Reading screen counts to. By **publication** date it's 2,011 (`data/q2-2026`) |
-| 43 | rulings marked Important | the real app: band "high" in the default pool (`q2-2026-decided`, 2,096 rulings) | ✅ what the app shows. The prototype still says 51 (old mock) |
+| 43 | rulings marked Important | the real app: band "high" in the default pool (`q2-2026-decided`, 2,096 rulings) | ✅ what the app and the prototype show |
 | 54 of 58 | Suva's Oct 2025 to Mar 2026 cases found, under Important + Maybe | canvas note | ⚠️ the xlsx has 59 BGer cases. Rerun `evaluate` and fix the number |
 
 "About 160 a week" is 2,096 over 13 weeks.
