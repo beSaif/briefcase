@@ -5,6 +5,7 @@
     blender -b -P design/3d/briefcase.py -- --pose closed --notag --res 1100 --out design/3d/renders/closed_notag_t.png
     blender -b -P design/3d/briefcase.py -- --anim --out design/3d/renders/anim/   (frames 1..N)
     blender -b -P design/3d/briefcase.py -- --drop --res 1100 --out design/3d/renders/drop/   (start screen intro)
+    blender -b -P design/3d/briefcase.py -- --launcher --res 360 --frames 30 --out design/3d/renders/launcher/   (chat button)
 
 Poses: closed, open (front half tips forward, a page with a marker stroke rises), empty (tilted, no page).
 Everything is built from primitives so the look stays consistent across poses and frames.
@@ -45,6 +46,7 @@ def args():
     p.add_argument("--only", default="", help="comma separated frame numbers to render (for checking a sequence)")
     p.add_argument("--notag", action="store_true", help="hide the luggage tag (the start screen drops it in separately)")
     p.add_argument("--intro", action="store_true", help="pages rain into the open case, then it shuts")
+    p.add_argument("--launcher", action="store_true", help="chat button: the case opens and the Apertus mark rises out")
     p.add_argument("--res", type=int, default=1600)
     p.add_argument("--samples", type=int, default=128)
     p.add_argument("--frames", type=int, default=60)
@@ -505,12 +507,103 @@ def run_drop(rig, out, frames=96, only=None):
         bpy.ops.render.render(write_still=True)
 
 
+def apertus_mark(height=1.5, depth=0.14):
+    """The red A from the HackApertus logo: a sharp Λ with a notch under the apex and flat-cut feet,
+    extruded and softly bevelled. Measured off the logo (apex 27, notch 53, feet 116, feet 68-77 and
+    127-136 px). Origin at the middle of the base, so it tilts from its feet."""
+    m_red = mat("mark_red", (0.636, 0.027, 0.019, 1), rough=0.36, coat=0.5)
+    k = height / 89.5
+    outline = [(0, 89.5), (34.5, 0), (24.5, 0), (0, 63.5), (-24.5, 0), (-34.5, 0)]   # x, up
+    verts = [(x * k, y, z * k) for y in (-depth / 2, depth / 2) for x, z in outline]
+    n = len(outline)
+    faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))]
+    faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    me = bpy.data.meshes.new("mark")
+    me.from_pydata(verts, [], faces)
+    me.update()
+    o = bpy.data.objects.new("mark", me)
+    bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    for x in bpy.context.selected_objects:
+        x.select_set(False)
+    o.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    bev = o.modifiers.new("bevel", "BEVEL")
+    bev.width = 0.022
+    bev.segments = 5
+    bev.limit_method = "ANGLE"
+    bev.harden_normals = True
+    bpy.ops.object.shade_smooth()
+    o.data.materials.append(m_red)
+    return o, [o]
+
+
+def run_launcher(rig, out, frames=30, only=None):
+    """The chat button: a closed case with no tag. Hovering plays 1..N: the lid cracks open, the
+    Apertus logo peeks out with its feet still inside, has a little look left and right, and settles.
+    Leaving plays it backwards, so frame 1 is the resting button and frame N the held hover."""
+    sc = bpy.context.scene
+    case = rig["case"]
+    for o in rig["tag_parts"] + list(rig["page"].children):
+        o.hide_render = True
+    mark, mark_parts = apertus_mark()
+    mark.parent = case
+
+    cam = sc.camera
+    cam.data.lens = 70
+    cam.location = (-3.0, -8.4, 3.4)
+    target = Vector((0.04, 0, 1.32))
+    cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+    sc.render.resolution_y = sc.render.resolution_x
+
+    def clamp(t):
+        return min(max(t, 0.0), 1.0)
+
+    def smooth(t):
+        t = clamp(t)
+        return t * t * (3 - 2 * t)
+
+    def back_out(t, k=1.9):
+        t = clamp(t) - 1
+        return 1 + (k + 1) * t ** 3 + k * t ** 2
+
+    out.mkdir(parents=True, exist_ok=True)
+    z_in, z_peek = -0.2, H - 0.42
+    for f in range(1, frames + 1):
+        u = (f - 1) / (frames - 1)
+        # the lid cracks open, a little past and back
+        ang = 17 * back_out(u / 0.32, 1.3)
+        rig["front"].rotation_euler = (math.radians(ang), 0, 0)
+        # a small squash as it opens
+        k = math.sin(math.pi * clamp(u / 0.3))
+        case.scale = (1 + 0.025 * k, 1 + 0.025 * k, 1 - 0.04 * k)
+        # the logo pops up to peek, then looks left and right and settles
+        r = back_out((u - 0.14) / 0.4, 2.2)
+        v = clamp((u - 0.5) / 0.5)
+        look = math.sin(2 * math.pi * v) * (1 - v) ** 1.3
+        mark.location = (0.04 * look, -0.12, z_in + (z_peek - z_in) * r)
+        mark.rotation_euler = (0, math.radians(-8 * (1 - smooth((u - 0.14) / 0.4)) + 7 * look), 0)
+        for o in mark_parts:
+            o.hide_render = u < 0.1
+        if only and f not in only:
+            continue
+        sc.render.filepath = str(out / f"f{f:03d}.png")
+        bpy.ops.render.render(write_still=True)
+
+
 def main():
     a = args()
     reset()
     stage(a.res, a.samples)
     rig = build(a.pose)
     sc = bpy.context.scene
+    if a.launcher:
+        only = {int(x) for x in a.only.split(",") if x}
+        run_launcher(rig, Path(a.out), frames=a.frames, only=only)
+        return
     if a.intro:
         run_intro(rig, Path(a.out))
         return

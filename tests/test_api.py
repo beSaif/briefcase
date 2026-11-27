@@ -93,3 +93,39 @@ def test_summarize_job_without_key_fails_cleanly(client):
         time.sleep(0.1)
     assert j["status"] == "error" and j["error_code"] == "llm_error", j
     assert client.get("/api/meta").status_code == 200
+
+
+def test_chat_without_key_fails_cleanly(client):
+    r = client.post("/api/chat", json={"messages": [{"role": "user", "content": "Which rulings matter?"}]})
+    assert r.status_code == 502 and "llm_error" in r.json()["detail"]
+    assert client.post("/api/chat", json={"messages": [{"role": "user", "content": "x"}],
+                                          "decision_id": "does-not-exist"}).status_code == 404
+
+
+def test_chat_streams_an_answer_with_links(client, monkeypatch):
+    import json as _json
+
+    from suva import llm
+    seen = {}
+
+    def fake_keywords(msgs, **kw):
+        return {"topic": True, "keywords": ["Integritätsentschädigung", "intégrité"]}
+
+    def fake_stream(msgs, **kw):
+        seen["system"] = msgs[0]["content"]
+        yield "8C_137/2025 is about "
+        yield "integrity compensation; 9C_999/2099 is made up."
+
+    monkeypatch.setattr(llm, "chat_json", fake_keywords)
+    monkeypatch.setattr(llm, "chat_stream", fake_stream)
+    r = client.post("/api/chat", json={"messages": [{"role": "user", "content": "What is this ruling about?"}],
+                                       "decision_id": TOP, "lang": "de"})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("application/x-ndjson")
+    events = [_json.loads(line) for line in r.text.splitlines() if line.strip()]
+    assert events[0]["type"] == "meta" and events[0]["scope"] == "ruling"
+    assert [e["text"] for e in events if e["type"] == "delta"] == ["8C_137/2025 is about ",
+                                                                   "integrity compensation; 9C_999/2099 is made up."]
+    done = events[-1]
+    assert done["type"] == "done" and [c["case_number"] for c in done["cites"]] == ["8C_137/2025"]
+    assert done["cites"][0]["id"] == TOP
+    assert "OPEN RULING" in seen["system"] and "8C_137/2025" in seen["system"] and "German" in seen["system"]

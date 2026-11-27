@@ -202,3 +202,50 @@ def pmap(fn: Callable[[Any], Any], items: Iterable[Any], workers: int | None = N
 
     with ThreadPoolExecutor(max_workers=workers or config.LLM_CONCURRENCY) as ex:
         return list(ex.map(run, items))
+
+
+def chat_stream(messages: list[dict], *, model: str | None = None, temperature: float = 0.0, max_tokens: int = 1024,
+                cache: bool = True) -> Iterable[str]:
+    """Like chat(), but yields the reply in pieces as the server writes it (OpenAI-style SSE).
+    A cached reply comes back as one piece; a finished reply is cached under the same key as chat()."""
+    model = model or config.LLM_NAME
+    body: dict[str, Any] = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+    key = hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    if cache:
+        with _cache() as c:
+            row = c.execute("SELECT response FROM cache WHERE key=?", (key,)).fetchone()
+        if row:
+            with _usage_lock:
+                usage["cache_hits"] += 1
+            yield row[0]
+            return
+    if not config.LLM_API_KEY:
+        raise LLMError("LLM_API_KEY is not set (see README: LLM_NAME, LLM_BASE_URL, LLM_API_KEY)")
+    parts: list[str] = []
+    try:
+        with _sem, _http().stream("POST", f"{config.LLM_BASE_URL}/chat/completions",
+                                  headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
+                                  json={**body, "stream": True}) as r:
+            if r.status_code != 200:
+                raise LLMError(f"HTTP {r.status_code}: {r.read()[:300]!r}")
+            for line in r.iter_lines():
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                try:
+                    delta = json.loads(data)["choices"][0].get("delta", {}).get("content") or ""
+                except (ValueError, KeyError, IndexError):
+                    continue
+                if delta:
+                    parts.append(delta)
+                    yield delta
+    except httpx.HTTPError as e:
+        raise LLMError(f"{type(e).__name__}: {e}") from e
+    text = "".join(parts)
+    with _usage_lock:
+        usage["calls"] += 1
+    if cache and text.strip():
+        with _cache() as c:
+            c.execute("INSERT OR REPLACE INTO cache VALUES(?,?,?,?)", (key, model, text, time.time()))

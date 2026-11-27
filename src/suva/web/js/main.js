@@ -10,6 +10,7 @@ import * as log from "./log.js";
 import * as start from "./start.js";
 import * as done from "./done.js";
 import * as reading from "./reading.js";
+import * as chat from "./chat.js";
 
 const header = document.getElementById("top");
 const view = document.getElementById("view");
@@ -68,6 +69,7 @@ function route() {
     view.append(h("div", { class: "empty err" }, t("error") + ": " + e.message));
   }
   if (r.name !== "decision") window.scrollTo(0, 0);
+  chat.setRoute(r);
 }
 
 function renderHeader() {
@@ -148,6 +150,7 @@ window.addEventListener("hashchange", route);
 async function boot() {
   if (!location.hash) history.replaceState(null, "", "#/start");
   try { await loadMeta(); } catch (e) { console.error(e); }
+  chat.init();
   route();
   refreshJobs();
   setInterval(() => { if (!document.hidden) loadMeta().catch(() => {}); }, 20000);

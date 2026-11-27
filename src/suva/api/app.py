@@ -14,7 +14,7 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -90,6 +90,17 @@ class JobIn(BaseModel):
 
 class BulkJobIn(JobIn):
     ids: list[str]
+
+
+class ChatMsg(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=6000)
+
+
+class ChatIn(BaseModel):
+    messages: list[ChatMsg] = Field(min_length=1, max_length=40)
+    decision_id: str | None = None
+    lang: Literal["en", "de", "fr"] = "en"
 
 
 class ListExportIn(BaseModel):
@@ -227,7 +238,9 @@ def text_snippet(text: str, terms: list[str], width: int = 260) -> str | None:
 # ---------------------------------------------------------------- the app
 def create_app(job_workers: int = 2) -> FastAPI:
     app = FastAPI(title="Suva BGer review", docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
-    app.add_middleware(GZipMiddleware, minimum_size=2048)
+    # the chat answer streams as NDJSON: gzip would hold its small pieces back
+    app.add_middleware(GZipMiddleware, minimum_size=2048,
+                       exclude_content_types=("text/event-stream", "application/x-ndjson"))
     state: dict[str, Any] = {"fts_seen": None, "modules": None, "modules_at": 0.0}
 
     def job_done(job: dict) -> None:
@@ -527,6 +540,40 @@ def create_app(job_workers: int = 2) -> FastAPI:
                 "curve": curve,
             })
         return {"pool": pool, "quarters": out}
+
+    # ------------------------------------------------------------ Ask Apertus (questions about the rulings)
+    @app.post("/api/chat")
+    def ask(body: ChatIn) -> StreamingResponse:
+        """Streams NDJSON: {"type":"meta",...search stats}, {"type":"delta","text":...}*, then
+        {"type":"done","answer":...,"cites":[...]} or {"type":"error","detail":...}."""
+        from .. import llm
+        from . import chat
+        c = db()
+        if body.decision_id:
+            decision_or_404(c, body.decision_id)
+        try:
+            msgs, known, stats = chat.prepare(c, [m.model_dump() for m in body.messages], body.decision_id, body.lang)
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+        except llm.LLMError as e:
+            raise HTTPException(502, f"llm_error: {e}")
+
+        def lines():
+            yield json.dumps({"type": "meta", **stats}, ensure_ascii=False) + "\n"
+            parts: list[str] = []
+            try:
+                for piece in llm.chat_stream(msgs, **chat.ANSWER_KW):
+                    parts.append(piece)
+                    yield json.dumps({"type": "delta", "text": piece}, ensure_ascii=False) + "\n"
+            except llm.LLMError as e:
+                yield json.dumps({"type": "error", "detail": f"llm_error: {e}"}) + "\n"
+                return
+            text = "".join(parts).strip()
+            yield json.dumps({"type": "done", "answer": text, "cites": chat.cites_in(db(), text, known)},
+                             ensure_ascii=False) + "\n"
+
+        return StreamingResponse(lines(), media_type="application/x-ndjson",
+                                 headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
     # ------------------------------------------------------------ learning log
     @app.get("/api/feedback")
