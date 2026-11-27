@@ -1,5 +1,5 @@
 // Decision view: original judgement | German summary | French summary, with relevance and the lawyer's verdict.
-import { h, add, clear, icon, api, saveBlob, fmtDate, fmtDateTime, store, wordDiff, diffCounts } from "./util.js";
+import { h, add, clear, icon, api, saveBlob, fmtDate, fmtDateTime, store, wordDiff, diffCounts, dropCase } from "./util.js";
 import { t, getLang, sumLang, num } from "./i18n.js";
 import { S, on, activeJobs, startJob, toast, errText, invalidateLists, loadMeta, loadList, defaultPool } from "./state.js";
 import { scoreBadge, menu } from "./inbox.js";
@@ -107,13 +107,10 @@ export function mount(root, params) {
     const sd = data.summaries.de, sf = data.summaries.fr;
     const both = !!(sd && sf);
     const allOk = both && sd.status === "approved" && sf.status === "approved";
-    const cur = data.summaries[tab];
     add(box,
       allOk
         ? h("a", { class: "btn-pill primary big", href: `#/done?id=${encodeURIComponent(id)}` }, icon("check"), t("approved_msg"))
         : h("button", { type: "button", class: "btn-pill primary big", disabled: !both, onclick: approveBoth }, t("approve_both")),
-      cur && !editing[tab] ? h("button", { type: "button", class: "btn-pill outline big", text: t("edit_text"),
-        onclick: () => { editing[tab] = { title: cur.title || "", text: cur.text || "" }; renderSummary(tab); } }) : null,
       h("button", { type: "button", class: `btn-pill ghost big ${data.override && data.override.relevant === 0 ? "on" : ""}`, text: t("not_important"),
         onclick: () => els.setVerdict && els.setVerdict(data.override && data.override.relevant === 0 ? null : false) }),
       h("span", { class: "grow" }),
@@ -202,8 +199,6 @@ export function mount(root, params) {
   // ---------------------------------------------------------------- relevance + verdict
   function renderRelevance() {
     const tr = data.triage, ov = data.override, lang = getLang();
-    const prevNote = els.rel.querySelector("textarea.note");
-    const typedNote = prevNote && prevNote.dataset.saved !== prevNote.value ? prevNote.value : null;
     const box = clear(els.rel);
     const scoreJob = activeJobs(id).find((j) => j.kind === "score");
     const d = data.decision;
@@ -220,7 +215,7 @@ export function mount(root, params) {
           : h("span", { class: `imp-pill band-${band}` }, t("not_scored")),
         tr ? h("button", { type: "button", class: "link-btn how-btn", "aria-haspopup": "dialog", onclick: openHow }, t("how_link")) : null));
 
-    const expl = tr ? (tr["explanation_" + lang] || tr.explanation_de || tr.explanation_fr || "") : "";
+    const expl = tr ? dropCase(tr["explanation_" + lang] || tr.explanation_de || tr.explanation_fr || "", d.case_number) : "";
     const sigs = (tr && Array.isArray(tr.signals)) ? tr.signals.filter((s) => s.key !== "override") : [];
     const tags = [
       data.labels.length ? h("span", { class: "tag tag-lab", title: t("tag_labelled_tip"), text: `${t("tag_labelled")} ${data.labels.map((l) => l.quarter).join(", ")}` }) : null,
@@ -246,34 +241,19 @@ export function mount(root, params) {
           onclick: () => { store("relOpen", !open); renderRelevance(); } },
           open ? t("show_less") : (sigs.length > CHIPS ? t("show_more_n", { n: sigs.length - CHIPS }) : t("show_more"))) : null));
 
-    const cur = ov ? ov.relevant : null;
-    const savedNote = ov ? ov.note || "" : "";
-    const note = h("textarea", { class: "note", rows: 1, placeholder: t("note_ph"), value: typedNote ?? savedNote,
-      dataset: { saved: savedNote },
-      oninput: () => { saveNote.hidden = note.value === savedNote; } });
+    // "Not important" in the action bar is the only verdict control; it keeps any note saved earlier
     const setVerdict = async (rel) => {
       try {
-        const r = await api(`/api/decisions/${encodeURIComponent(id)}/override`, { method: "PUT", body: { relevant: rel, note: note.value } });
-        data.override = r.override; note.dataset.saved = note.value;
+        const r = await api(`/api/decisions/${encodeURIComponent(id)}/override`, { method: "PUT", body: { relevant: rel, note: ov ? ov.note || "" : "" } });
+        data.override = r.override;
         invalidateLists(); toast(rel === false ? t("marked_irr") : t("verdict_saved"), "ok"); await refreshHistory();
         if (els.actions) renderActions();
       } catch (e) { toast(errText(e), "err"); }
     };
-    const saveNote = h("button", { type: "button", class: "btn small", hidden: (typedNote ?? savedNote) === savedNote, text: t("save_note"),
-      onclick: () => setVerdict(cur === 1 ? true : cur === 0 ? false : null) });
-    const verdict = h("div", { class: "rel-verdict" },
-      h("div", { class: "lbl", text: t("your_verdict"), title: t("verdict_hint") }),
-      h("div", { class: "seg verdict-seg", role: "group", "aria-label": t("your_verdict") },
-        h("button", { type: "button", class: `seg-btn v-yes ${cur === 1 ? "on" : ""}`, "aria-pressed": String(cur === 1), title: cur === 1 ? t("clear_verdict") : null,
-          onclick: () => setVerdict(cur === 1 ? null : true) }, icon("check", "ic tiny"), t("mark_rel")),
-        h("button", { type: "button", class: `seg-btn v-no ${cur === 0 ? "on" : ""}`, "aria-pressed": String(cur === 0), title: cur === 0 ? t("clear_verdict") : null,
-          onclick: () => setVerdict(cur === 0 ? null : false) }, icon("x", "ic tiny"), t("mark_irr"))),
-      h("div", { class: "note-row" }, note, saveNote),
-      h("div", { class: "row gap small muted" },
-        ov ? h("span", { text: t("verdict_by_you", { d: fmtDateTime(ov.updated_at) }) }) : null,
-        h("div", { class: "grow" }), historyBox()));
     els.setVerdict = setVerdict;
-    add(box, heroHead, h("div", { class: "hero-body" }, why, verdict));
+    const hist = historyBox();
+    if (hist) why.append(h("div", { class: "row small muted rel-hist" }, h("div", { class: "grow" }), hist));
+    add(box, heroHead, h("div", { class: "hero-body" }, why));
   }
 
   // ---------------------------------------------------------------- how the score was computed (popup)
@@ -329,6 +309,10 @@ export function mount(root, params) {
       out.push(h("p", { class: "muted", text: t("how_na_" + b.reason) + (b.err ? ` (${b.err})` : "") }));
       return out;
     }
+    // who set the score: Apertus' decision, the rules (not read, estimate capped), or the estimate as a fallback
+    if (b.decided_by) out.push(h("p", { class: "how-note", text: b.decided_by === "apertus"
+      ? t("how_apertus", { s: scoreTxt(b.apertus), e: scoreTxt(b.estimate) })
+      : t(b.decided_by === "rules" ? "how_rules" : "how_fallback") }));
     if (b.override) out.push(h("p", { class: "how-note", text: t("how_pinned", { s: scoreTxt(b.score), m: scoreTxt(b.model_score) }) }));
     // the gist: the factors that really moved it, as plain reasons
     const strong = b.factors.filter((f) => Math.abs(f.weight) >= 0.3);
@@ -362,11 +346,13 @@ export function mount(root, params) {
         h("tbody", {},
           row(t("how_start"), t("how_score", { s: scoreTxt(b.start_score) }), "", null, "how-edge"),
           b.factors.map((f) => row(t("f_" + f.key), valueOf(f), typOf(f), f.weight)),
-          row(t("how_end"), t("how_score", { s: scoreTxt(b.model_score) }), "", sum, "how-edge"))),
+          row(t("how_end"), t("how_score", { s: scoreTxt(b.estimate) }), "", sum, "how-edge"))),
       h("p", { class: "how-formula", title: t("how_formula_tip") },
-        `score = 100 / (1 + e^−(${b.intercept.toFixed(2)} ${sgn(sum).replace(/^([+−])/, "$1 ")} − ${par(b.cut)})) = ${b.model_score.toFixed(2)}`),
+        `estimate = 100 / (1 + e^−(${b.intercept.toFixed(2)} ${sgn(sum).replace(/^([+−])/, "$1 ")})) = ${b.estimate.toFixed(2)}`),
       h("p", { class: `how-check ${b.matches ? "ok" : "warn"}` }, icon(b.matches ? "check" : "x", "ic tiny"),
-        h("span", { text: b.override || b.matches ? t("how_check", { s: b.model_score.toFixed(2) }) : t("how_mismatch") })),
+        h("span", { text: !(b.override || b.matches) ? t("how_mismatch") : b.decided_by === "apertus"
+          ? t("how_check_apertus", { s: scoreTxt(b.apertus), e: b.estimate.toFixed(2) })
+          : t("how_check", { s: b.model_score.toFixed(2) }) })),
       tk && tk.n ? h("div", { class: "how-sub" }, h("div", { class: "lbl", text: t("how_record") }),
         h("table", { class: "how-table" },
           h("thead", {}, h("tr", {}, [t("how_c_score"), t("how_c_rulings"), t("how_c_listed")].map((x) => h("th", { text: x })))),

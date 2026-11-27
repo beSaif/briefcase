@@ -133,6 +133,12 @@ export function caseKey(c) {
   return `${m[4]}-${m[1].padStart(2, "0")}${m[2]}-${m[3].padStart(5, "0")}`;
 }
 
+// The triage explanation opens with "8C_137/2025: ..."; the case number already sits next to it, so drop it.
+export function dropCase(text, c) {
+  if (!text || !c || !text.startsWith(c)) return text || "";
+  return text.slice(c.length).replace(/^\s*[:–—-]\s*/, "");
+}
+
 // Word diff (LCS) for "changes vs. AI draft"
 export function wordDiff(a, b) {
   const A = (a || "").split(/(\s+)/).filter((x) => x !== "");

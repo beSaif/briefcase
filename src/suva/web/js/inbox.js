@@ -1,5 +1,5 @@
 // Triage inbox: every decision of a period, sortable and filterable client-side (2,000+ rows, instant).
-import { h, add, clear, icon, api, saveBlob, fmtDate, debounce, store, caseKey } from "./util.js";
+import { h, add, clear, icon, api, saveBlob, fmtDate, debounce, store, caseKey, dropCase } from "./util.js";
 import { t, getLang, sumLang, poolLabel, poolEyebrow, num } from "./i18n.js";
 import { S, on, loadList, startJobs, toast, errText, defaultPool } from "./state.js";
 
@@ -232,7 +232,7 @@ export function mount(root, params) {
   }
 
   function rowEl(r, i) {
-    const reason = r["explanation_" + getLang()] || r["explanation_" + sumLang()] || r.explanation_de || r.explanation_fr || "";
+    const reason = dropCase(r["explanation_" + getLang()] || r["explanation_" + sumLang()] || r.explanation_de || r.explanation_fr || "", r.case_number);
     const href = `#/d/${encodeURIComponent(r.id)}`;
     const band = r.score == null ? "none" : (r.band || "low");
     const card = h("div", { class: `rcard band-${band} ${r.override === 0 ? "dim" : ""} ${selected.has(r.id) ? "sel" : ""}`, role: "listitem", dataset: { i, id: r.id },

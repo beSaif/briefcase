@@ -744,7 +744,7 @@ body.is-start .view { padding: 0; max-width: none; }
 .imp-pill { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 19px; font-size: 16px; font-weight: 600; background: var(--line-2); color: var(--ink); }
 .imp-pill.band-high { background: var(--cognac); color: #fff; }
 .imp-pill.band-medium { background: var(--tag); }
-.hero-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 24px; padding: 20px 24px; border-radius: 20px; background: var(--panel); }
+.hero-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 20px 24px; border-radius: 20px; background: var(--panel); }
 .rel-why .lbl, .rel-verdict .lbl { font-size: 13px; color: var(--muted); letter-spacing: .06em; }
 .expl { font-size: 17px; line-height: 1.55; }
 .chip { border-radius: 14px; padding: 2px 12px; font-size: 14px; background: #fff; border-color: var(--line); }
@@ -853,6 +853,7 @@ button.chip:hover { border-color: var(--cognac); color: var(--cognac); }
 .pane-sum .pane-bar .btn.ok { display: none; }
 .verdict-seg .seg-btn { white-space: nowrap; padding: 0 12px; }
 .rel-verdict { min-width: 0; }
+.rel-hist { margin-top: 6px; }
 .top { flex-wrap: wrap; height: auto; min-height: var(--hdr); row-gap: 0; }
 .top > .brand, .top > .nav, .top > .top-right { height: var(--hdr); display: flex; align-items: center; }
 .banner { flex: 0 0 calc(100% + 64px); margin: 0 -32px; order: 9; }

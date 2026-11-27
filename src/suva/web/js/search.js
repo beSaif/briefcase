@@ -73,7 +73,7 @@ export function mount(root, params) {
   function results(r) {
     const total = r.total || r.judgements.length;
     const tabs = [
-      [t("res_judgements"), total, r.judgements.map(judgementHit), r.judgements.length < total ? t("n_shown", { n: num(total), k: r.judgements.length }) : null],
+      [t("res_judgements"), total, r.judgements.map(judgementHit), r.judgements.length < total ? t("hits_shown", { n: num(total), k: r.judgements.length }) : null],
       [t("res_summaries"), r.summaries.length, r.summaries.map(summaryHit), null],
       [t("res_examples"), r.examples.length, r.examples.map(exampleHit), null],
     ];
