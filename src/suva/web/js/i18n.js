@@ -1,7 +1,7 @@
 // Interface strings: English (default), German and French. Judgement texts and summaries are never translated.
 const DICT = {
   en: {
-    start_stat: "<b>{n}</b> new rulings in. <b>{k}</b> matter to Suva.", start_btn: "Start",
+    start_btn: "Start",
     head_matter: "{k} rulings matter to Suva.", head_from: "Picked from {n} new rulings.", head_done: "{a} of {k} done",
     read: "Read", more_filters: "More filters", fewer_filters: "Fewer filters",
     approve_both: "Looks good. Approve", not_important: "Not important", edit_text: "Edit text",
@@ -157,7 +157,7 @@ const DICT = {
     how_local: "from local data", how_pasted: "pasted text",
   },
   de: {
-    start_stat: "<b>{n}</b> neue Urteile. <b>{k}</b> sind wichtig für Suva.", start_btn: "Starten",
+    start_btn: "Starten",
     head_matter: "{k} Urteile sind wichtig für Suva.", head_from: "Ausgewählt aus {n} neuen Urteilen.", head_done: "{a} von {k} erledigt",
     read: "Lesen", more_filters: "Mehr Filter", fewer_filters: "Weniger Filter",
     approve_both: "Passt. Freigeben", not_important: "Nicht wichtig", edit_text: "Text ändern",
@@ -322,7 +322,7 @@ const DICT = {
     how_local: "aus lokalen Daten", how_pasted: "Text eingefügt",
   },
   fr: {
-    start_stat: "<b>{n}</b> nouveaux arrêts. <b>{k}</b> comptent pour la Suva.", start_btn: "Commencer",
+    start_btn: "Commencer",
     head_matter: "{k} arrêts comptent pour la Suva.", head_from: "Choisis parmi {n} nouveaux arrêts.", head_done: "{a} sur {k} traités",
     read: "Lire", more_filters: "Plus de filtres", fewer_filters: "Moins de filtres",
     approve_both: "C'est bon. Valider", not_important: "Pas important", edit_text: "Modifier le texte",

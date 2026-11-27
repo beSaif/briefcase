@@ -11,7 +11,7 @@ export function mount(root, params) {
   const count = h("span", { class: "muted" });
   const bar = h("i", { style: "width:0%" });
   add(root, h("div", { class: "done" },
-    h("video", { class: "done-case", src: "/static/assets/open.webm", poster: "/static/assets/case-open.webp",
+    h("video", { class: "done-case", src: "/static/assets/open.mp4", poster: "/static/assets/case-open.webp",
       autoplay: true, muted: true, playsinline: true, "aria-label": "The briefcase opens and a page with a yellow highlight comes out" }),
     h("h1", { text: t("done_title") }),
     h("p", { class: "lead-l", text: t("done_sub") }),

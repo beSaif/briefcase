@@ -600,12 +600,17 @@ h3 { font-size: 20px; }
 
 /* start screen */
 body.is-start .view { padding: 0; max-width: none; }
-.start { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 40px 24px; text-align: center; }
-.start-case { width: min(620px, 92vw); height: auto; }
+/* the start screen is exactly one window tall: the briefcase shrinks to make room, the page never scrolls */
+/* pinned to the window itself, so it fits whatever the browser does with the 80 % zoom */
+.start { position: fixed; inset: 0; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; }
+.start > * { flex-shrink: 0; }
+/* the videos have the white page baked in. Video decoders land white at 251-254 depending on the machine,
+   which shows as a faint box; a 2 % lift clamps it to the page's pure white without visibly changing the case */
+.start-case, .done-case { filter: brightness(1.02); }
+.start-case { flex: 0 1 384px; min-height: 140px; width: min(620px, 92vw); object-fit: contain; }
 .start-logo { width: min(340px, 80vw); height: auto; margin-top: -10px; }
-.start-tag { margin: 0; font-size: 20px; color: var(--muted); }
-.start-stat { margin: 6px 0 28px; font-size: 18px; min-height: 27px; }
-.start-stat b { font-weight: 700; }
+.start-tag { margin: 0 0 28px; font-size: 20px; color: var(--muted); }
+.start .btn-pill.big { min-width: 240px; padding: 0 56px; letter-spacing: .08em; }
 
 /* done screen */
 .done { min-height: calc(100vh - var(--hdr) - 120px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
@@ -794,6 +799,7 @@ textarea { height: auto; }
 /* default scale: the layout was designed large; 80 % is the comfortable reading size on a laptop */
 html { zoom: 0.8; }
 /* viewport units shrink with zoom: scale them back up (1 / 0.8 = 1.25) */
-.start { min-height: 125vh; }
+/* the start screen never scrolls: no scrollbar from sub-pixel rounding, no trackpad bounce */
+html:has(body.is-start), body.is-start { overflow: hidden; overscroll-behavior: none; }
 .done { min-height: calc(125vh - var(--hdr) - 120px); }
 .src-panel { max-height: calc(125vh - var(--hdr) - 32px); }
