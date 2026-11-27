@@ -70,12 +70,28 @@ wc -l data/*/index.jsonl                # 2011 q2-2026 · 2096 q2-2026-decided �
 | Folder | Contents |
 | --- | --- |
 | `data/train/` | 5,684 decisions **decided** 1 Jul 2025 – 31 Mar 2026 (training; contains all of Suva's example cases) |
-| `data/q2-2026/` | 2,011 decisions **published** on bger.ch 1 Apr – 30 Jun 2026 (test pool) |
-| `data/q2-2026-decided/` | 2,096 decisions **decided** 1 Apr – 30 Jun 2026 (test pool, alternative reading of "Q2") |
+| `data/q2-2026-decided/` | 2,096 decisions **decided** 1 Apr – 30 Jun 2026 (**test pool**) |
+| `data/q2-2026/` | 2,011 decisions **published** on bger.ch 1 Apr – 30 Jun 2026 (not used for predictions; its saved list pages supply publication metadata) |
 
 Each folder has `index.jsonl` (one line per decision: case number, decision and
 publication date, subject area, title, BGE star) and `decisions/<id>.json`
 (language, header, facts, considerations, operative part, full text).
+
+**"Q2 2026" means decision date.** The pitch slide says decisions "published"
+1 Apr – 30 Jun 2026, but Suva's own list (`judgements/BG_Urteile_2025_Q4_2026_Q1.xlsx`)
+files every case by decision date: all 58 of its Federal Court cases fall in the
+quarter of their decision date, only 38 in the quarter of their publication date
+(e.g. 8C_802/2023, decided 27 Mar, published 23 Apr 2026, is listed under Q1).
+Training (`data/train/`), evaluation (`src/evaluate.py`) and the Q2 predictions
+therefore all select decisions by decision date, and the June summaries cover
+decisions dated June 2026.
+
+**Known gap:** 600 of the 2,096 Q2 decisions (92 in chambers 8C/9C, 521 decided in
+June) were published between 1 Jul and 27 Aug 2026, a period with no saved bger.ch
+list pages. They have no publication date, list subject area, title or BGE star in
+`index.jsonl`. The subject area is also in the decision header (`subject` in
+`decisions/<id>.json`), so triage reads it from there. Only the BGE star is lost; in
+the training data it marks just 4 of Suva's 58 relevant cases.
 
 ### Rebuilding the data from source
 
@@ -86,7 +102,7 @@ open-data mirror [entscheidsuche.ch](https://entscheidsuche.ch), so a rebuild ne
 contacts bger.ch (about one hour):
 
 ```bash
-uv run bger-crawl --since 2026-04-01 --until 2026-06-30 --out data/q2-2026
+uv run bger-crawl --since 2026-04-01 --until 2026-06-30 --out data/q2-2026   # by publication date; feeds bger-enrich
 for i in 1 2 3; do uv run bger-crawl --by-decision-date --since 2025-07-01 --until 2026-03-31 --out data/train --shard $i/3 & done; wait
 uv run bger-crawl --by-decision-date --since 2026-04-01 --until 2026-06-30 --out data/q2-2026-decided
 for d in data/train data/q2-2026-decided; do uv run bger-enrich $d --lists data/train/raw/news data/q2-2026/raw/news; done
