@@ -39,6 +39,7 @@ def args():
     p.add_argument("--pose", default="closed", choices=["closed", "open", "empty", "reading", "logo", "icon"])
     p.add_argument("--out", required=True)
     p.add_argument("--anim", action="store_true")
+    p.add_argument("--intro", action="store_true", help="pages rain into the open case, then it shuts")
     p.add_argument("--res", type=int, default=1600)
     p.add_argument("--samples", type=int, default=128)
     p.add_argument("--frames", type=int, default=60)
@@ -330,12 +331,68 @@ def stage(res, samples):
     sc.camera = cam
 
 
+def intro_pages(n=26):
+    """Sheets of paper that drop into the open case one after another, like letters into a slot."""
+    m_paper = bpy.data.materials["paper"]
+    m_line = bpy.data.materials["line"]
+    m_marker = bpy.data.materials["marker"]
+    sheets = []
+    for i in range(n):
+        g = bpy.data.objects.new(f"sheet{i}", None)
+        bpy.context.collection.objects.link(g)
+        parts = [rounded_box(f"sheet{i}_p", (1.5, 0.012, 1.05), (0, 0, 0), 0.02, m_paper, 2)]
+        for j, (w, z) in enumerate([(1.1, 0.32), (1.18, 0.2), (0.95, 0.08)]):
+            parts.append(rounded_box(f"sheet{i}_l{j}", (w, 0.004, 0.03), (-(1.18 - w) / 2, -0.008, z), 0.01, m_line, 2))
+        if i % 3 == 0:
+            parts.append(rounded_box(f"sheet{i}_m", (0.7, 0.003, 0.075), (-0.2, -0.009, 0.2), 0.02, m_marker, 2))
+        adopt(g, parts)
+        sheets.append(g)
+    return sheets
+
+
+def run_intro(rig, out, frames=110):
+    """Frames 1-80: sheets fall in. 82-100: the front half shuts with a small bounce. Rest: hold."""
+    import random
+    rnd = random.Random(7)
+    sc = bpy.context.scene
+    rig["page"].location.z = -5  # the single rising page is not used here
+    sheets = intro_pages()
+    starts = sorted(rnd.uniform(4, 70) for _ in sheets)
+    jit = [(rnd.uniform(-0.25, 0.25), rnd.uniform(-9, 9), rnd.uniform(-0.04, 0.04)) for _ in sheets]
+    fall = 16
+    out.mkdir(parents=True, exist_ok=True)
+    for f in range(1, frames + 1):
+        # front half: open wide while sheets arrive, then shut with overshoot
+        if f < 82:
+            ang = 24
+        elif f < 100:
+            t = (f - 82) / 18
+            ang = 24 * (1 - t) ** 2 - 3 * math.sin(math.pi * t) * t
+        else:
+            ang = 0
+        rig["front"].rotation_euler = (math.radians(ang), 0, 0)
+        for g, st, (dx, rot, dy) in zip(sheets, starts, jit):
+            t = (f - st) / fall
+            if t <= 0:
+                g.location = (dx, -0.17 + dy, 9.0)       # waiting above, out of frame
+            else:
+                t = min(t, 1.0)
+                z = 4.6 - (4.6 - 0.55) * (t * t)          # accelerate like a drop
+                g.location = (dx * (1 - 0.6 * t), -0.17 + dy, z)
+            g.rotation_euler = (0, math.radians(rot * (1 - min(max(t, 0), 1) * 0.8)), 0)
+        sc.render.filepath = str(out / f"f{f:03d}.png")
+        bpy.ops.render.render(write_still=True)
+
+
 def main():
     a = args()
     reset()
     stage(a.res, a.samples)
     rig = build(a.pose)
     sc = bpy.context.scene
+    if a.intro:
+        run_intro(rig, Path(a.out))
+        return
     if a.anim:
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,175 @@
+# Briefcase: live pitch
+
+**Format:** one speaks, one drives. No slides. The demo is the pitch.
+**Length:** 3:00, about 430 words at 145 words per minute.
+**What we demo:** the Claude Design prototype, *Briefcase screens* (https://claude.ai/artifact/C5bVo6Hbz1aW4YQ28E2CEi), in play mode.
+**The name, in one line:** *brief* is the summary, *case* is the ruling, and a briefcase is what a lawyer carries. Find the case, write the brief.
+**Story:** 2,011 rulings in → 51 that matter → every sentence checkable → it learns your style → nothing missed → you can't tell it from your lawyer.
+
+Rules for the speaker: face the jury, never touch the laptop, never say "can you click". The driver is already there.
+Rules for the driver: click on the **bold** words in the script, not before. If anything breaks, paste the rescue link from the [cue sheet](cue-sheet.md) and say nothing.
+
+---
+
+## The script
+
+**0:00 · Cold open** · *Start screen, video paused on the open briefcase*
+
+> Every week the Federal Supreme Court publishes about 150 rulings.
+> Suva's lawyers read them all, to find the few that matter.
+> Then they write a brief for each one. In German. And in French.
+> That's days of work, every month.
+>
+> So we built the colleague who does the first pass.
+> It finds the case. It writes the brief.
+> We called it **Briefcase**.
+
+*Driver plays the intro: pages drop in, the case snaps shut. Let it finish. One second of silence.*
+
+> Every case, briefed.
+
+**0:20 · The list** · *Driver clicks **Start***
+
+> April to June: 2,011 new rulings.
+> Briefcase says **51** matter to Suva.
+> Each one tells you why, in one line. Suva is a party. Set for publication. Appeal upheld.
+> Those are Suva's own triage rules, not ours.
+
+*Driver opens the 5th card: "Accident or not? Fall mentioned only later".*
+
+**0:35 · Read a ruling**
+
+> A gardener hurt her back lifting a tree.
+> Only after Suva refused to pay did she say she fell.
+> Here's the brief.
+
+*Driver clicks **a sentence** in the summary. Its passage lights up on the right.*
+
+> Click any sentence. Its passage in the ruling lights up.
+> Every line of the brief points back to the case.
+
+**0:50 · Try to fool it** (the wow moment)
+
+> Lawyers don't trust a summary they can't check.
+> So let's lie to it.
+
+*Driver: **Edit text** → tap the chip "Ein Zeuge sah den Sturz." → **Check**. Red banner. Driver clicks **Show**.*
+
+> We added one sentence: a witness saw the fall.
+> Briefcase flags it. And it shows you the line from the ruling: the witness saw nothing.
+
+*Driver: **Delete flagged sentences**.*
+
+> Gone.
+
+**1:15 · It learns your house style**
+
+> The French brief is not a translation. It's written for French readers.
+
+*Driver opens the **French** tab.*
+
+> But it says "CNA". Suva's lawyers write "Suva".
+
+*Driver: **Edit text** → replace both "CNA" with "Suva" → **Check**. Yellow note: "Saved as house style".*
+
+> One edit. Now it's a rule.
+
+**1:35 · Case closed**
+
+*Driver: **Looks good. Approve**. The briefcase opens and a highlighted page comes out.*
+
+> Case closed. Brief filed. German and French go out together.
+
+*Driver: **Next ruling**.*
+
+> Next case. A French ruling that says "CNA" twelve times.
+> The brief says Suva. It learned from two minutes ago.
+
+**1:55 · Nothing missed?**
+
+*Driver: **All rulings** → **Nothing missed?***
+
+> Missing a ruling is worse than flagging an extra one.
+> So we tested Briefcase on Suva's own list, October to March.
+> It found **54 of 58**. The 4 it missed are all disability insurance. We know where to look.
+
+*Driver: header → **Settings**, untick "Hide procedure-only rulings". Counter: "10 more than before".*
+
+> And if Suva's idea of "important" changes, a lawyer changes it. With one tick.
+
+**2:20 · The blind test** (the jury moment)
+
+*Driver opens **Blind test** (no button leads there yet: paste the link from the cue sheet, or add a link on the Done screen).*
+
+> Last one. Same ruling, two briefs.
+> One was written by Suva's lawyer. We never saw it.
+> The other one is Briefcase.
+> Hands up if you think the lawyer wrote A.
+> … And B?
+
+*Driver waits for hands, then clicks **Reveal**.*
+
+> B is the lawyer. Both cover the same five key points.
+> Ours is 180 words. Theirs is 315.
+
+If most hands went to B, add: *"You guessed it from the length. Not from the law."*
+
+**2:45 · Close**
+
+> Apertus reads every ruling and writes every brief.
+> Open weights, running on Swiss servers. No closed API anywhere.
+> 2,011 rulings in. 51 briefs out.
+>
+> **Briefcase. Every case, briefed.**
+
+*Driver goes back to the Start screen and takes their hands off the laptop.*
+
+---
+
+## Where the name comes back
+
+Say these words as written. They're what makes the name stick, so don't swap in synonyms.
+
+| Moment | Line | On screen |
+|---|---|---|
+| Cold open | "It finds the case. It writes the brief. We called it Briefcase." | case snaps shut |
+| Tagline | "Every case, briefed." | under the logo |
+| Read a ruling | "Every line of the brief points back to the case." | passage lights up |
+| Approve | "Case closed. Brief filed." | the case opens, a page comes out |
+| Next ruling | "Next case." | 2 of 51 |
+| Close | "Briefcase. Every case, briefed." | logo |
+
+## The 3 numbers we say out loud
+
+Re-check these after the last pipeline run. The prototype numbers are a rule-only preview until Apertus scores the list.
+
+| Number | Meaning | Source | Status |
+|---|---|---|---|
+| 2,011 | rulings **published** Apr to Jun 2026 | `data/q2-2026` | ✅ matches the crawl. Note: by **decision** date it's 2,096 (`data/q2-2026-decided`) |
+| 51 | rulings marked Important | design mock (rules only) | ⚠️ replace with the real Apertus output |
+| 54 of 58 | Suva's Oct 2025 to Mar 2026 cases found, under Important + Maybe | canvas note | ⚠️ the xlsx has 59 BGer cases. Rerun `evaluate` and fix the number |
+
+"About 150 a week" is 2,011 over 13 weeks.
+
+## Say the caveat before they ask
+
+- **The ranking:** if Apertus isn't scoring yet on pitch day, drop "Apertus reads every ruling" and say "Apertus writes every brief. The ranking runs on Suva's rules today; Apertus takes over next."
+- **The check:** in the prototype the "found / contradicts" check runs on a fixed sentence list for this one ruling. The real version matches each sentence to a passage with embeddings (bge-m3), and Apertus judges the match.
+- **SharePoint:** the Done screen says "on SharePoint". Unless that export is real, the speaker skips it, as the script already does.
+
+## Likely jury questions
+
+1. **"How do we know the brief is right?"** Every sentence links to its passage. Anything with no passage gets flagged. You saw it catch a lie.
+2. **"What does Apertus actually do?"** It writes both briefs and judges whether each sentence matches the ruling. bge-m3 only finds candidate passages. (Keep this true to the build.)
+3. **"Why did you miss 4?"** All 4 are disability insurance (IV) cases with Suva in the background. We can add a rule for it; the bigger "Maybe" list is how we keep recall high.
+4. **"Is French really not a translation?"** Both are written from the ruling, each in its own legal register. Show the French tab: "consid." and "TF", not "E." and "BGer".
+5. **"Does it learn from corrections?"** Yes. A house-style edit becomes a rule, shown in Settings, and it can be undone.
+6. **"Can it run at Suva?"** Open weights, no outside API, one container. Azure Switzerland North or on-prem.
+7. **"What's next?"** Real Apertus scoring on the full list, sentence checks on every brief, and learning from the "Not important" clicks.
+
+## Rehearsal checklist
+
+- [ ] Run it twice with a stopwatch. If you're over 3:00, cut "Nothing missed → Settings" first, then the "Next ruling" line.
+- [ ] Driver: practise the CNA → Suva edit. Both "CNA" must go or the rule won't save.
+- [ ] Speaker: learn the six name lines by heart. Everything else can be loose.
+- [ ] Decide who answers questions: the speaker takes the product ones and the driver takes the model ones.
