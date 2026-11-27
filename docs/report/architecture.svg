@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 414" width="900" height="414" font-family="Lato, 'Liberation Sans', 'DejaVu Sans', Arial, sans-serif" role="img" aria-labelledby="t">
+  <title id="t">Architecture: build-time data acquisition, one runtime container, Apertus v1.5 endpoint</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#33475f"/>
+    </marker>
+    <style>
+      .t  { font-size: 13px; font-weight: 700; fill: #17202b; }
+      .l  { font-size: 12px; fill: #26313d; }
+      .s  { font-size: 11px; fill: #26313d; }
+      .h  { font-size: 11.5px; font-weight: 700; fill: #4a5563; letter-spacing: .04em; }
+      .n  { font-size: 10.5px; font-style: italic; fill: #4a5563; }
+      .bx { fill: #ffffff; stroke: #6b86a8; stroke-width: 1.2; }
+      .ln { stroke: #33475f; stroke-width: 1.4; fill: none; }
+      .dl { stroke: #33475f; stroke-width: 1.4; fill: none; stroke-dasharray: 5 3; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="900" height="414" fill="#ffffff"/>
+
+  <!-- ===== Build time ===== -->
+  <text class="h" x="6" y="20">BUILD TIME · once</text>
+  <rect x="6" y="30" width="170" height="378" rx="6" fill="#f5f5f2" stroke="#8a8f98" stroke-dasharray="6 4"/>
+  <rect class="bx" x="16" y="44" width="150" height="48" rx="4"/>
+  <text class="t" x="24" y="63" style="font-size:12px">bger.ch daily lists</text>
+  <text class="s" x="24" y="81">saved in a browser</text>
+  <rect class="bx" x="16" y="104" width="150" height="48" rx="4"/>
+  <text class="t" x="24" y="123" style="font-size:12px">entscheidsuche.ch</text>
+  <text class="s" x="24" y="141">open-data full texts</text>
+  <rect class="bx" x="16" y="182" width="150" height="48" rx="4"/>
+  <text class="t" x="24" y="201" style="font-size:12px">src/bger crawler</text>
+  <text class="s" x="24" y="219">har · crawl · enrich</text>
+  <rect class="bx" x="16" y="260" width="150" height="48" rx="4"/>
+  <text class="t" x="24" y="279" style="font-size:12px">Release zip</text>
+  <text class="s" x="24" y="297">7,780 decisions (JSON)</text>
+  <rect class="bx" x="16" y="326" width="150" height="72" rx="4" style="stroke-dasharray:3 2"/>
+  <text class="s" x="24" y="344">PyPI wheels (uv.lock)</text>
+  <text class="s" x="24" y="359">python:3.13-slim image</text>
+  <text class="s" x="24" y="374">Apertus weights (HF),</text>
+  <text class="s" x="24" y="389">self-hosting only</text>
+  <path class="ln" d="M166,68 H171 V206 H168" marker-end="url(#a)"/>
+  <path class="ln" d="M91,152 V180" marker-end="url(#a)"/>
+  <path class="ln" d="M91,230 V258" marker-end="url(#a)"/>
+  <path class="ln" d="M166,284 H183 V83 H200" marker-end="url(#a)"/>
+
+  <!-- ===== Runtime container ===== -->
+  <text class="h" x="190" y="20">RUNTIME · one container, no outbound traffic except the model endpoint</text>
+  <rect x="190" y="30" width="532" height="378" rx="6" fill="#eef3f9" stroke="#33557f" stroke-width="1.4"/>
+
+  <rect class="bx" x="202" y="44" width="250" height="78" rx="4"/>
+  <text class="t" x="212" y="62">Local inputs</text>
+  <text class="l" x="212" y="80">data/ · 7,780 decisions</text>
+  <text class="l" x="212" y="96">judgements/ · 55 Suva summaries</text>
+  <text class="l" x="212" y="112">results/ · committed snapshot</text>
+
+  <rect class="bx" x="462" y="44" width="250" height="78" rx="4"/>
+  <text class="t" x="472" y="62">Review UI · suva serve</text>
+  <text class="l" x="472" y="80">FastAPI + plain HTML/JS, no CDN</text>
+  <text class="l" x="472" y="96">edit · approve · relevance verdict</text>
+  <text class="l" x="472" y="112">jobs · CSV/XLSX · SharePoint HTML</text>
+
+  <rect class="bx" x="202" y="152" width="510" height="46" rx="4" style="stroke:#33557f;stroke-width:1.6"/>
+  <text class="t" x="212" y="170">SQLite store · var/suva.db · FTS5 full-text search</text>
+  <text class="l" x="212" y="188">decisions · triage · summaries · overrides · feedback · labels</text>
+
+  <rect class="bx" x="202" y="228" width="250" height="92" rx="4"/>
+  <text class="t" x="212" y="246">Triage · suva triage</text>
+  <text class="l" x="212" y="264">evidence features, all decisions</text>
+  <text class="l" x="212" y="280">Apertus reads 489 candidates</text>
+  <text class="l" x="212" y="296">logistic model, 12 features</text>
+  <text class="l" x="212" y="312">score 0–100, DE/FR explanation</text>
+
+  <rect class="bx" x="462" y="228" width="250" height="92" rx="4"/>
+  <text class="t" x="472" y="246">Summaries · suva summarize</text>
+  <text class="l" x="472" y="264">case note, references checked</text>
+  <text class="l" x="472" y="280">DE ‖ FR writers: few-shots, terms</text>
+  <text class="l" x="472" y="296">fix-ups → verification → repair</text>
+  <text class="l" x="472" y="312">stored with verification report</text>
+
+  <rect class="bx" x="202" y="350" width="510" height="46" rx="4"/>
+  <text class="t" x="212" y="368">suva.llm · OpenAI-compatible client</text>
+  <text class="l" x="212" y="386">disk cache · temperature 0 · LLM_NAME, LLM_BASE_URL, LLM_API_KEY</text>
+
+  <!-- arrows inside the container -->
+  <path class="ln" d="M262,122 V150" marker-end="url(#a)"/>
+  <text class="n" x="268" y="141">db init</text>
+  <path class="ln" d="M382,150 V124" marker-end="url(#a)"/>
+  <text class="n" x="388" y="141">db export</text>
+  <path class="ln" d="M587,124 V150" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="ln" d="M327,200 V226" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="ln" d="M587,200 V226" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="dl" d="M327,320 V348" marker-end="url(#a)"/>
+  <text class="n" x="333" y="339">candidates only</text>
+  <path class="ln" d="M587,320 V348" marker-end="url(#a)"/>
+  <text class="n" x="593" y="339">3 calls per decision</text>
+
+  <!-- ===== Outside ===== -->
+  <rect class="bx" x="736" y="44" width="158" height="78" rx="4" style="stroke:#555"/>
+  <text class="t" x="746" y="70">Suva lawyers</text>
+  <text class="l" x="746" y="88">web browser</text>
+  <path class="ln" d="M714,83 H734" marker-start="url(#a)" marker-end="url(#a)"/>
+
+  <rect x="736" y="286" width="158" height="110" rx="4" fill="#fbefed" stroke="#a8413c" stroke-width="1.4"/>
+  <text class="t" x="746" y="306">Apertus v1.5 70B</text>
+  <text class="s" x="746" y="324">/chat/completions</text>
+  <text class="s" x="746" y="342">CSCS/Keera gateway</text>
+  <text class="s" x="746" y="358">or vLLM on own GPUs</text>
+  <text class="s" x="746" y="374">(on-premise,</text>
+  <text class="s" x="746" y="389">air-gapped)</text>
+  <path class="ln" d="M712,373 H734" marker-end="url(#a)"/>
+</svg>
