@@ -1,0 +1,393 @@
+case_number,json_file,chamber,subject_area,area,outcome,judges,H1,H1_subject,H2
+8C_10/2026,01-05-2026-8C_10-2026.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_103/2026,10-04-2026-8C_103-2026.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_107/2026,27-04-2026-8C_107-2026.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_130/2026,30-04-2026-8C_130-2026.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_189/2026,28-05-2026-8C_189-2026.json,8C,Invalidenversicherung,IV,dismissed,2,True,True,True
+8C_201/2026,19-05-2026-8C_201-2026.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_208/2026,29-04-2026-8C_208-2026.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_255/2025,19-05-2026-8C_255-2025.json,8C,Invalidenversicherung,IV,upheld,3,True,True,True
+8C_261/2025,28-04-2026-8C_261-2025.json,8C,Invalidenversicherung,IV,partly_upheld,3,True,True,True
+8C_281/2025,07-04-2026-8C_281-2025.json,8C,Invalidenversicherung,IV,dismissed,2,True,True,True
+8C_3/2026,07-05-2026-8C_3-2026.json,8C,Invalidenversicherung,IV,partly_upheld,3,True,True,True
+8C_347/2025,07-04-2026-8C_347-2025.json,8C,Assurance-invalidité,IV,partly_upheld,3,True,True,True
+8C_395/2025,02-04-2026-8C_395-2025.json,8C,Invalidenversicherung,IV,partly_upheld,3,True,True,True
+8C_431/2025,20-04-2026-8C_431-2025.json,8C,Assurance-invalidité,IV,partly_upheld,3,True,True,True
+8C_444/2025,27-04-2026-8C_444-2025.json,8C,Invalidenversicherung,IV,upheld,4,True,True,True
+8C_453/2025,27-04-2026-8C_453-2025.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_454/2025,16-04-2026-8C_454-2025.json,8C,Assurance-invalidité,IV,upheld,3,True,True,True
+8C_460/2025,07-05-2026-8C_460-2025.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_480/2025,01-04-2026-8C_480-2025.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_482/2025,01-04-2026-8C_482-2025.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_484/2025,11-05-2026-8C_484-2025.json,8C,Invalidenversicherung,IV,upheld,5,True,True,True
+8C_503/2024,30-04-2026-8C_503-2024.json,8C,Invalidenversicherung,IV,partly_upheld,5,True,True,True
+8C_526/2025,26-05-2026-8C_526-2025.json,8C,Invalidenversicherung,IV,partly_upheld,3,True,True,True
+8C_554/2025,08-05-2026-8C_554-2025.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_559/2025,12-06-2026-8C_559-2025.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_563/2025,20-05-2026-8C_563-2025.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_590/2025,04-05-2026-8C_590-2025.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_602/2025,15-05-2026-8C_602-2025.json,8C,Assurance-invalidité,IV,upheld,3,True,True,True
+8C_672/2025,28-05-2026-8C_672-2025.json,8C,Assurance-invalidité,IV,upheld,5,True,True,True
+8C_688/2025,16-04-2026-8C_688-2025.json,8C,Invalidenversicherung,IV,partly_upheld,3,True,True,True
+8C_700/2025,02-06-2026-8C_700-2025.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_705/2025,20-05-2026-8C_705-2025.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_72/2026,29-04-2026-8C_72-2026.json,8C,Invalidenversicherung,IV,upheld,3,True,True,True
+8C_724/2025,16-04-2026-8C_724-2025.json,8C,Invalidenversicherung,IV,partly_upheld,3,True,True,True
+8C_727/2024,19-05-2026-8C_727-2024.json,8C,Invalidenversicherung,IV,partly_upheld,3,True,True,True
+8C_729/2025,07-04-2026-8C_729-2025.json,8C,Invalidenversicherung,IV,dismissed,3,True,True,True
+8C_732/2025,27-05-2026-8C_732-2025.json,8C,Assurance-invalidité,IV,dismissed,3,True,True,True
+8C_753/2025,14-04-2026-8C_753-2025.json,8C,Invalidenversicherung,IV,dismissed,2,True,True,True
+9C_104/2026,13-05-2026-9C_104-2026.json,9C,Assurance-invalidité,IV,dismissed,3,True,True,True
+9C_110/2026,08-04-2026-9C_110-2026.json,9C,Invalidenversicherung,IV,dismissed,3,True,True,True
+9C_111/2026,12-06-2026-9C_111-2026.json,9C,Assurance-invalidité,IV,dismissed,3,True,True,True
+9C_137/2025,07-05-2026-9C_137-2025.json,9C,Invalidenversicherung,IV,partly_upheld,3,True,True,True
+9C_16/2026,22-04-2026-9C_16-2026.json,9C,Assurance-invalidité,IV,dismissed,3,True,True,True
+9C_166/2025,05-05-2026-9C_166-2025.json,9C,Assurance-invalidité,IV,upheld,3,True,True,True
+9C_173/2025,04-05-2026-9C_173-2025.json,9C,Assurance-invalidité,IV,partly_upheld,3,True,True,True
+9C_192/2025,07-04-2026-9C_192-2025.json,9C,Assurance-invalidité,IV,dismissed,3,True,True,True
+9C_213/2025,12-05-2026-9C_213-2025.json,9C,Invalidenversicherung,IV,upheld,3,True,True,True
+9C_219/2025,24-04-2026-9C_219-2025.json,9C,Invalidenversicherung,IV,dismissed,3,True,True,True
+9C_230/2025,15-04-2026-9C_230-2025.json,9C,Assurance-invalidité,IV,dismissed,3,True,True,True
+9C_241/2025,11-05-2026-9C_241-2025.json,9C,Invalidenversicherung,IV,dismissed,3,True,True,True
+9C_246/2026,28-05-2026-9C_246-2026.json,9C,Assurance-invalidité,IV,dismissed,3,True,True,True
+9C_247/2025,01-05-2026-9C_247-2025.json,9C,Assurance-invalidité,IV,upheld,3,True,True,True
+9C_29/2026,28-05-2026-9C_29-2026.json,9C,Assurance-invalidité,IV,upheld,3,True,True,True
+9C_305/2025,01-05-2026-9C_305-2025.json,9C,Invalidenversicherung,IV,dismissed,3,True,True,True
+9C_309/2025,07-05-2026-9C_309-2025.json,9C,Invalidenversicherung,IV,dismissed,3,True,True,True
+9C_336/2025,12-05-2026-9C_336-2025.json,9C,Assurance-invalidité,IV,upheld,3,True,True,True
+9C_355/2025,01-04-2026-9C_355-2025.json,9C,Assurance-invalidité,IV,upheld,3,True,True,True
+9C_366/2025,15-05-2026-9C_366-2025.json,9C,Assurance-invalidité,IV,upheld,3,True,True,True
+9C_368/2025,07-05-2026-9C_368-2025.json,9C,Assurance-invalidité,IV,dismissed,3,True,True,True
+9C_375/2025,27-05-2026-9C_375-2025.json,9C,Invalidenversicherung,IV,dismissed,3,True,True,True
+9C_597/2025,09-04-2026-9C_597-2025.json,9C,Invalidenversicherung,IV,partly_upheld,3,True,True,True
+9C_619/2025,10-04-2026-9C_619-2025.json,9C,Invalidenversicherung,IV,dismissed,3,True,True,True
+9C_683/2024,08-06-2026-9C_683-2024.json,9C,Assurance-invalidité,IV,upheld,3,True,True,True
+9C_78/2026,02-06-2026-9C_78-2026.json,9C,Assurance-invalidité,IV,dismissed,3,True,True,True
+9C_8/2026,15-05-2026-9C_8-2026.json,9C,Assurance-invalidité,IV,dismissed,3,True,True,True
+9C_85/2025,02-04-2026-9C_85-2025.json,9C,Invalidenversicherung,IV,upheld,3,True,True,True
+9C_91/2026,11-05-2026-9C_91-2026.json,9C,Assurance-invalidité,IV,dismissed,3,True,True,True
+9C_98/2026,12-05-2026-9C_98-2026.json,9C,Assurance-invalidité,IV,dismissed,3,True,True,True
+8C_119/2025,02-04-2026-8C_119-2025.json,8C,Unfallversicherung,UV/MV,dismissed,3,True,True,True
+8C_137/2025,08-04-2026-8C_137-2025.json,8C,Assurance-accidents,UV/MV,partly_upheld,5,True,True,True
+8C_184/2026,05-06-2026-8C_184-2026.json,8C,Unfallversicherung,UV/MV,partly_upheld,3,True,True,True
+8C_213/2025,06-05-2026-8C_213-2025.json,8C,Unfallversicherung,UV/MV,dismissed,2,True,True,True
+8C_256/2025,04-05-2026-8C_256-2025.json,8C,Assurance-accidents,UV/MV,partly_upheld,5,True,True,True
+8C_27/2026,20-05-2026-8C_27-2026.json,8C,Assurance-accidents,UV/MV,upheld,3,True,True,True
+8C_307/2025,08-04-2026-8C_307-2025.json,8C,Assurance-accidents,UV/MV,dismissed,3,True,True,True
+8C_340/2025,16-04-2026-8C_340-2025.json,8C,Assurance-accidents,UV/MV,partly_upheld,3,True,True,True
+8C_344/2025,21-05-2026-8C_344-2025.json,8C,Assurance militaire,UV/MV,dismissed,3,True,True,True
+8C_349/2025,28-04-2026-8C_349-2025.json,8C,Assurance-accidents,UV/MV,upheld,2,True,True,True
+8C_419/2025,08-04-2026-8C_419-2025.json,8C,Assurance-accidents,UV/MV,upheld,3,True,True,True
+8C_441/2025,22-04-2026-8C_441-2025.json,8C,Unfallversicherung,UV/MV,upheld,2,True,True,True
+8C_442/2025,22-04-2026-8C_442-2025.json,8C,Unfallversicherung,UV/MV,dismissed,2,True,True,True
+8C_448/2025,16-04-2026-8C_448-2025.json,8C,Unfallversicherung,UV/MV,dismissed,3,True,True,True
+8C_459/2025,15-04-2026-8C_459-2025.json,8C,Unfallversicherung,UV/MV,dismissed,2,True,True,True
+8C_470/2025,30-04-2026-8C_470-2025.json,8C,Unfallversicherung,UV/MV,dismissed,3,True,True,True
+8C_493/2025,02-04-2026-8C_493-2025.json,8C,Unfallversicherung,UV/MV,dismissed,3,True,True,True
+8C_516/2025,27-04-2026-8C_516-2025.json,8C,Unfallversicherung,UV/MV,dismissed,3,True,True,True
+8C_552/2025,08-04-2026-8C_552-2025.json,8C,Assurance-accidents,UV/MV,dismissed,3,True,True,True
+8C_571/2025,19-05-2026-8C_571-2025.json,8C,Unfallversicherung,UV/MV,dismissed,3,True,True,True
+8C_580/2025,01-05-2026-8C_580-2025.json,8C,Assurance-accidents,UV/MV,dismissed,3,True,True,True
+8C_654/2024,11-05-2026-8C_654-2024.json,8C,Assurance-accidents,UV/MV,dismissed,3,True,True,True
+8C_657/2025,14-04-2026-8C_657-2025.json,8C,Assurance-accidents,UV/MV,dismissed,5,True,True,True
+8C_66/2026,21-05-2026-8C_66-2026.json,8C,Unfallversicherung,UV/MV,dismissed,3,True,True,True
+8C_681/2025,15-05-2026-8C_681-2025.json,8C,Assurance-accidents,UV/MV,upheld,3,True,True,True
+8C_686/2025,20-05-2026-8C_686-2025.json,8C,Unfallversicherung,UV/MV,upheld,2,True,True,True
+8C_689/2025,30-04-2026-8C_689-2025.json,8C,Assurance-accidents,UV/MV,dismissed,3,True,True,True
+8C_703/2025,05-05-2026-8C_703-2025.json,8C,Unfallversicherung,UV/MV,upheld,3,True,True,True
+8C_718/2025,04-05-2026-8C_718-2025.json,8C,Assurance-accidents,UV/MV,partly_upheld,3,True,True,True
+8C_739/2024,09-04-2026-8C_739-2024.json,8C,Unfallversicherung,UV/MV,dismissed,2,True,True,True
+8C_197/2026,10-04-2026-8C_197-2026.json,8C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+8C_214/2026,09-04-2026-8C_214-2026.json,8C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+8C_216/2026,09-04-2026-8C_216-2026.json,8C,Invalidenversicherung,IV,dismissed,1,True,True,False
+8C_220/2026,07-05-2026-8C_220-2026.json,8C,Invalidenversicherung,IV,dismissed,1,True,True,False
+8C_231/2026,08-04-2026-8C_231-2026.json,8C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+8C_233/2026,30-04-2026-8C_233-2026.json,8C,Invalidenversicherung,IV,dismissed,1,True,True,False
+8C_245/2026,22-04-2026-8C_245-2026.json,8C,Invalidenversicherung,IV,dismissed,1,True,True,False
+8C_256/2026,11-05-2026-8C_256-2026.json,8C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+8C_272/2026,05-06-2026-8C_272-2026.json,8C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+8C_307/2026,02-06-2026-8C_307-2026.json,8C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+8C_35/2026,08-06-2026-8C_35-2026.json,8C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+8C_359/2026,15-06-2026-8C_359-2026.json,8C,Invalidenversicherung,IV,written_off,1,True,True,False
+8C_716/2025,01-05-2026-8C_716-2025.json,8C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+8C_722/2025,01-05-2026-8C_722-2025.json,8C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+8C_98/2026,07-05-2026-8C_98-2026.json,8C,Invalidenversicherung,IV,written_off,1,True,True,False
+9C_137/2026,13-05-2026-9C_137-2026.json,9C,Invalidenversicherung,IV,dismissed,1,True,True,False
+9C_143/2026,14-04-2026-9C_143-2026.json,9C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+9C_168/2026,16-04-2026-9C_168-2026.json,9C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+9C_195/2026,16-06-2026-9C_195-2026.json,9C,Assurance-invalidité,IV,written_off,1,True,True,False
+9C_196/2026,27-04-2026-9C_196-2026.json,9C,Assurance-invalidité,IV,inadmissible,1,True,True,False
+9C_221/2026,02-06-2026-9C_221-2026.json,9C,Assurance-invalidité,IV,inadmissible,1,True,True,False
+9C_270/2026,26-05-2026-9C_270-2026.json,9C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+9C_331/2026,08-06-2026-9C_331-2026.json,9C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+9C_343/2026,12-06-2026-9C_343-2026.json,9C,Assurance-invalidité,IV,inadmissible,1,True,True,False
+9C_44/2026,15-05-2026-9C_44-2026.json,9C,Invalidenversicherung,IV,inadmissible,1,True,True,False
+9C_617/2025,07-05-2026-9C_617-2025.json,9C,Assurance-invalidité,IV,inadmissible,1,True,True,False
+9C_697/2025,07-05-2026-9C_697-2025.json,9C,Assurance-invalidité,IV,inadmissible,1,True,True,False
+9C_701/2025,09-04-2026-9C_701-2025.json,9C,Assurance-invalidité,IV,written_off,1,True,True,False
+8C_199/2026,27-04-2026-8C_199-2026.json,8C,Assicurazione contro gli infortuni,UV/MV,inadmissible,0,True,True,False
+8C_207/2026,14-04-2026-8C_207-2026.json,8C,Unfallversicherung,UV/MV,inadmissible,1,True,True,False
+8C_209/2026,29-05-2026-8C_209-2026.json,8C,Assurance-accidents,UV/MV,dismissed,1,True,True,False
+8C_211/2026,08-04-2026-8C_211-2026.json,8C,Unfallversicherung,UV/MV,inadmissible,1,True,True,False
+8C_221/2026,04-05-2026-8C_221-2026.json,8C,Militärversicherung,UV/MV,inadmissible,1,True,True,False
+8C_222/2026,01-04-2026-8C_222-2026.json,8C,Assurance-accidents,UV/MV,inadmissible,1,True,True,False
+8C_239/2026,04-05-2026-8C_239-2026.json,8C,Unfallversicherung,UV/MV,inadmissible,1,True,True,False
+8C_258/2026,07-05-2026-8C_258-2026.json,8C,Assurance-accidents,UV/MV,dismissed,1,True,True,False
+8C_279/2026,11-05-2026-8C_279-2026.json,8C,Unfallversicherung,UV/MV,dismissed,1,True,True,False
+8C_30/2026,09-06-2026-8C_30-2026.json,8C,Assurance-accidents,UV/MV,inadmissible,1,True,True,False
+8C_309/2026,27-05-2026-8C_309-2026.json,8C,Unfallversicherung,UV/MV,written_off,1,True,True,False
+8C_31/2026,09-06-2026-8C_31-2026.json,8C,Assurance-accidents,UV/MV,inadmissible,1,True,True,False
+8C_314/2026,05-06-2026-8C_314-2026.json,8C,Unfallversicherung,UV/MV,inadmissible,1,True,True,False
+8C_341/2023,19-05-2026-8C_341-2023.json,8C,Assurance-accidents,UV/MV,written_off,1,True,True,False
+8C_354/2026,12-06-2026-8C_354-2026.json,8C,Unfallversicherung,UV/MV,dismissed,1,True,True,False
+8C_40/2026,15-04-2026-8C_40-2026.json,8C,Assurance-accidents,UV/MV,written_off,1,True,True,False
+8C_42/2026,19-05-2026-8C_42-2026.json,8C,Assurance-accidents,UV/MV,written_off,1,True,True,False
+8C_62/2026,09-06-2026-8C_62-2026.json,8C,Unfallversicherung,UV/MV,inadmissible,1,True,True,False
+8C_702/2025,11-05-2026-8C_702-2025.json,8C,Assicurazione contro gli infortuni,UV/MV,inadmissible,0,True,True,False
+8C_742/2025,09-06-2026-8C_742-2025.json,8C,Assurance-accidents,UV/MV,inadmissible,1,True,True,False
+8C_110/2026,26-05-2026-8C_110-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,dismissed,3,True,False,False
+8C_111/2026,11-06-2026-8C_111-2026.json,8C,Assurance-chômage,other,upheld,3,True,False,False
+8C_113/2026,11-06-2026-8C_113-2026.json,8C,,other,dismissed,3,True,False,False
+8C_118/2026,24-06-2026-8C_118-2026.json,8C,,other,dismissed,5,True,False,False
+8C_12/2026,01-05-2026-8C_12-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,inadmissible,1,True,False,False
+8C_129/2026,01-04-2026-8C_129-2026.json,8C,Prestations complémentaires à l'AVS/AI,other,inadmissible,1,True,False,False
+8C_134/2026,10-04-2026-8C_134-2026.json,8C,Arbeitslosenversicherung,other,inadmissible,1,True,False,False
+8C_137/2026,01-04-2026-8C_137-2026.json,8C,Santé & sécurité sociale,other,inadmissible,1,True,False,False
+8C_140/2026,05-06-2026-8C_140-2026.json,8C,,other,upheld,3,True,False,False
+8C_152/2026,15-04-2026-8C_152-2026.json,8C,Santé & sécurité sociale,other,inadmissible,1,True,False,False
+8C_155/2026,09-04-2026-8C_155-2026.json,8C,Arbeitslosenversicherung,other,dismissed,1,True,False,False
+8C_158/2025,29-06-2026-8C_158-2025.json,8C,,other,dismissed,2,True,False,False
+8C_159/2026,27-05-2026-8C_159-2026.json,8C,Ergänzungsleistung,other,upheld,3,True,False,False
+8C_17/2026,29-06-2026-8C_17-2026.json,8C,,other,upheld,3,True,False,False
+8C_170/2026,16-06-2026-8C_170-2026.json,8C,,other,partly_upheld,3,True,False,False
+8C_172/2026,29-06-2026-8C_172-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_174/2026,25-06-2026-8C_174-2026.json,8C,,other,upheld,5,True,False,False
+8C_180/2026,04-05-2026-8C_180-2026.json,8C,Ergänzungsleistung,other,inadmissible,1,True,False,False
+8C_181/2026,04-05-2026-8C_181-2026.json,8C,Ergänzungsleistung,other,inadmissible,1,True,False,False
+8C_182/2026,04-05-2026-8C_182-2026.json,8C,Ergänzungsleistung,other,inadmissible,1,True,False,False
+8C_2/2026,27-04-2026-8C_2-2026.json,8C,Assicurazione contro la disoccupazione,other,dismissed,2,True,False,False
+8C_206/2026,30-04-2026-8C_206-2026.json,8C,Arbeitslosenversicherung,other,inadmissible,1,True,False,False
+8C_212/2026,08-04-2026-8C_212-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,dismissed,1,True,False,False
+8C_213/2026,09-04-2026-8C_213-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,dismissed,1,True,False,False
+8C_219/2026,26-05-2026-8C_219-2026.json,8C,Prestations complémentaires à l'AVS/AI,other,inadmissible,1,True,False,False
+8C_224/2026,20-05-2026-8C_224-2026.json,8C,Ergänzungsleistung,other,dismissed,3,True,False,False
+8C_226/2026,02-04-2026-8C_226-2026.json,8C,Ergänzungsleistung,other,dismissed,1,True,False,False
+8C_228/2026,23-04-2026-8C_228-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,written_off,1,True,False,False
+8C_234/2026,16-06-2026-8C_234-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_235/2026,16-06-2026-8C_235-2026.json,8C,,other,upheld,3,True,False,False
+8C_236/2026,15-05-2026-8C_236-2026.json,8C,Ergänzungsleistung,other,inadmissible,1,True,False,False
+8C_240/2026,18-05-2026-8C_240-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,inadmissible,1,True,False,False
+8C_243/2026,16-04-2026-8C_243-2026.json,8C,Assicurazione contro la disoccupazione,other,inadmissible,0,True,False,False
+8C_247/2026,18-05-2026-8C_247-2026.json,8C,Assicurazione contro la disoccupazione,other,inadmissible,0,True,False,False
+8C_248/2024,29-06-2026-8C_248-2024.json,8C,,other,partly_upheld,3,True,False,False
+8C_248/2026,20-04-2026-8C_248-2026.json,8C,Ergänzungsleistung,other,inadmissible,1,True,False,False
+8C_254/2025,23-06-2026-8C_254-2025.json,8C,,other,upheld,4,True,False,False
+8C_255/2026,30-04-2026-8C_255-2026.json,8C,Ergänzungsleistung,other,inadmissible,1,True,False,False
+8C_257/2026,22-04-2026-8C_257-2026.json,8C,Ergänzungsleistung,other,inadmissible,1,True,False,False
+8C_262/2025,04-05-2026-8C_262-2025.json,8C,Arbeitslosenversicherung,other,dismissed,3,True,False,False
+8C_266/2026,27-05-2026-8C_266-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,inadmissible,1,True,False,False
+8C_273/2026,27-05-2026-8C_273-2026.json,8C,Arbeitslosenversicherung,other,inadmissible,1,True,False,False
+8C_277/2025,09-04-2026-8C_277-2025.json,8C,Assurance-chômage,other,upheld,5,True,False,False
+8C_278/2026,02-06-2026-8C_278-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,dismissed,1,True,False,False
+8C_283/2025,05-06-2026-8C_283-2025.json,8C,,other,dismissed,4,True,False,False
+8C_289/2026,11-05-2026-8C_289-2026.json,8C,Ergänzungsleistung,other,inadmissible,1,True,False,False
+8C_293/2026,29-06-2026-8C_293-2026.json,8C,,other,dismissed,1,True,False,False
+8C_294/2026,18-05-2026-8C_294-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,dismissed,1,True,False,False
+8C_295/2026,18-05-2026-8C_295-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,dismissed,1,True,False,False
+8C_303/2025,15-04-2026-8C_303-2025.json,8C,Arbeitslosenversicherung,other,dismissed,2,True,False,False
+8C_304/2026,27-05-2026-8C_304-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,inadmissible,1,True,False,False
+8C_324/2025,08-04-2026-8C_324-2025.json,8C,Assurance-chômage,other,dismissed,3,True,False,False
+8C_324/2026,08-06-2026-8C_324-2026.json,8C,Ergänzungsleistung,other,dismissed,1,True,False,False
+8C_325/2026,08-06-2026-8C_325-2026.json,8C,Ergänzungsleistung,other,dismissed,1,True,False,False
+8C_332/2026,27-05-2026-8C_332-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,dismissed,1,True,False,False
+8C_334/2026,11-06-2026-8C_334-2026.json,8C,Ergänzungsleistung,other,written_off,1,True,False,False
+8C_338/2026,22-06-2026-8C_338-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_343/2025,17-06-2026-8C_343-2025.json,8C,,other,partly_upheld,3,True,False,False
+8C_343/2026,25-06-2026-8C_343-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_344/2026,02-06-2026-8C_344-2026.json,8C,Arbeitslosenversicherung,other,inadmissible,1,True,False,False
+8C_349/2026,27-05-2026-8C_349-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,inadmissible,1,True,False,False
+8C_352/2026,27-05-2026-8C_352-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,inadmissible,1,True,False,False
+8C_358/2026,05-06-2026-8C_358-2026.json,8C,Arbeitslosenversicherung,other,inadmissible,1,True,False,False
+8C_360/2025,14-04-2026-8C_360-2025.json,8C,Arbeitslosenversicherung,other,upheld,4,True,False,False
+8C_360/2026,19-06-2026-8C_360-2026.json,8C,,other,dismissed,1,True,False,False
+8C_361/2026,19-06-2026-8C_361-2026.json,8C,,other,dismissed,1,True,False,False
+8C_363/2026,19-06-2026-8C_363-2026.json,8C,,other,dismissed,1,True,False,False
+8C_365/2025,16-06-2026-8C_365-2025.json,8C,,other,upheld,3,True,False,False
+8C_367/2026,30-06-2026-8C_367-2026.json,8C,,other,dismissed,2,True,False,False
+8C_368/2026,05-06-2026-8C_368-2026.json,8C,Arbeitslosenversicherung,other,dismissed,1,True,False,False
+8C_370/2026,24-06-2026-8C_370-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_378/2026,24-06-2026-8C_378-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_382/2026,24-06-2026-8C_382-2026.json,8C,,other,dismissed,1,True,False,False
+8C_383/2026,24-06-2026-8C_383-2026.json,8C,,other,dismissed,1,True,False,False
+8C_386/2026,30-06-2026-8C_386-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_391/2026,12-06-2026-8C_391-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_397/2026,22-06-2026-8C_397-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_407/2026,25-06-2026-8C_407-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_417/2026,23-06-2026-8C_417-2026.json,8C,,other,written_off,1,True,False,False
+8C_44/2026,16-04-2026-8C_44-2026.json,8C,Familienzulagen und kantonale Sozialversicherung,other,dismissed,3,True,False,False
+8C_45/2026,18-05-2026-8C_45-2026.json,8C,Ergänzungsleistung,other,inadmissible,1,True,False,False
+8C_490/2024,29-05-2026-8C_490-2024.json,8C,,other,dismissed,2,True,False,False
+8C_522/2025,02-04-2026-8C_522-2025.json,8C,Assurance-chômage,other,dismissed,3,True,False,False
+8C_527/2025,09-06-2026-8C_527-2025.json,8C,,other,dismissed,3,True,False,False
+8C_529/2025,05-06-2026-8C_529-2025.json,8C,,other,partly_upheld,3,True,False,False
+8C_535/2025,26-05-2026-8C_535-2025.json,8C,,other,partly_upheld,3,True,False,False
+8C_541/2025,11-05-2026-8C_541-2025.json,8C,Allocation familiale et assurance sociale cantonale,other,dismissed,3,True,False,False
+8C_575/2025,20-04-2026-8C_575-2025.json,8C,Sanità & sicurezza sociale,other,dismissed,2,True,False,False
+8C_585/2025,09-04-2026-8C_585-2025.json,8C,Prestazione complementari,other,dismissed,2,True,False,False
+8C_588/2025,26-05-2026-8C_588-2025.json,8C,Prestations complémentaires à l'AVS/AI,other,inadmissible,5,True,False,False
+8C_607/2025,30-06-2026-8C_607-2025.json,8C,,other,upheld,3,True,False,False
+8C_609/2025,17-06-2026-8C_609-2025.json,8C,,other,dismissed,3,True,False,False
+8C_63/2026,29-06-2026-8C_63-2026.json,8C,,other,dismissed,3,True,False,False
+8C_642/2025,04-05-2026-8C_642-2025.json,8C,Prestations complémentaires à l'AVS/AI,other,inadmissible,1,True,False,False
+8C_659/2025,04-05-2026-8C_659-2025.json,8C,Arbeitslosenversicherung,other,inadmissible,1,True,False,False
+8C_663/2025,01-04-2026-8C_663-2025.json,8C,Santé & sécurité sociale,other,dismissed,3,True,False,False
+8C_664/2025,30-04-2026-8C_664-2025.json,8C,Arbeitslosenversicherung,other,dismissed,3,True,False,False
+8C_667/2025,07-05-2026-8C_667-2025.json,8C,Assegni familiari e assicurazione sociale cantonale,other,dismissed,4,True,False,False
+8C_67/2026,16-06-2026-8C_67-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_675/2025,02-06-2026-8C_675-2025.json,8C,,other,dismissed,2,True,False,False
+8C_676/2025,16-06-2026-8C_676-2025.json,8C,,other,dismissed,3,True,False,False
+8C_68/2026,16-06-2026-8C_68-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_680/2025,28-05-2026-8C_680-2025.json,8C,Sanità & sicurezza sociale,other,dismissed,2,True,False,False
+8C_687/2025,02-06-2026-8C_687-2025.json,8C,Prestations complémentaires à l'AVS/AI,other,dismissed,3,True,False,False
+8C_69/2026,16-06-2026-8C_69-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_690/2025,16-06-2026-8C_690-2025.json,8C,Prestations complémentaires à l'AVS/AI,other,dismissed,3,True,False,False
+8C_691/2025,27-04-2026-8C_691-2025.json,8C,Arbeitslosenversicherung,other,dismissed,3,True,False,False
+8C_692/2025,07-05-2026-8C_692-2025.json,8C,Assurance-chômage,other,dismissed,3,True,False,False
+8C_694/2025,28-05-2026-8C_694-2025.json,8C,Assurance-chômage,other,dismissed,3,True,False,False
+8C_70/2026,16-06-2026-8C_70-2026.json,8C,,other,inadmissible,1,True,False,False
+8C_701/2025,28-05-2026-8C_701-2025.json,8C,,other,dismissed,3,True,False,False
+8C_704/2025,30-04-2026-8C_704-2025.json,8C,Ergänzungsleistung,other,inadmissible,1,True,False,False
+8C_714/2025,18-06-2026-8C_714-2025.json,8C,,other,dismissed,3,True,False,False
+8C_736/2025,30-04-2026-8C_736-2025.json,8C,Arbeitslosenversicherung,other,dismissed,3,True,False,False
+8C_738/2025,09-06-2026-8C_738-2025.json,8C,,other,dismissed,3,True,False,False
+8C_739/2025,29-06-2026-8C_739-2025.json,8C,,other,dismissed,3,True,False,False
+8C_74/2026,05-05-2026-8C_74-2026.json,8C,Gesundheitswesen & soziale Sicherheit,other,inadmissible,1,True,False,False
+8C_744/2025,19-05-2026-8C_744-2025.json,8C,Arbeitslosenversicherung,other,dismissed,3,True,False,False
+8C_75/2026,09-06-2026-8C_75-2026.json,8C,Prestations complémentaires à l'AVS/AI,other,inadmissible,1,True,False,False
+8C_78/2026,23-06-2026-8C_78-2026.json,8C,,other,dismissed,2,True,False,False
+8C_8/2026,08-06-2026-8C_8-2026.json,8C,,other,dismissed,4,True,False,False
+8C_81/2026,14-04-2026-8C_81-2026.json,8C,Santé & sécurité sociale,other,dismissed,1,True,False,False
+8C_85/2026,20-05-2026-8C_85-2026.json,8C,Assurance-chômage,other,dismissed,3,True,False,False
+8C_94/2026,01-06-2026-8C_94-2026.json,8C,Assurance-chômage,other,dismissed,3,True,False,False
+8C_96/2026,07-04-2026-8C_96-2026.json,8C,Arbeitslosenversicherung,other,inadmissible,1,True,False,False
+8C_97/2026,13-04-2026-8C_97-2026.json,8C,Ergänzungsleistung,other,dismissed,3,True,False,False
+9C_106/2025,19-05-2026-9C_106-2025.json,9C,Öffentliche Finanzen & Abgaberecht,other,upheld,3,True,False,False
+9C_116/2025,21-04-2026-9C_116-2025.json,9C,Alters- und Hinterlassenenversicherung,other,dismissed,3,True,False,False
+9C_117/2025,09-04-2026-9C_117-2025.json,9C,Finances publiques & droit fiscal,other,upheld,3,True,False,False
+9C_118/2025,22-04-2026-9C_118-2025.json,9C,Finances publiques & droit fiscal,other,upheld,3,True,False,False
+9C_120/2026,02-04-2026-9C_120-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_129/2026,16-04-2026-9C_129-2026.json,9C,Alters- und Hinterlassenenversicherung,other,dismissed,3,True,False,False
+9C_134/2025,25-06-2026-9C_134-2025.json,9C,,other,partly_upheld,3,True,False,False
+9C_135/2026,26-05-2026-9C_135-2026.json,9C,Finances publiques & droit fiscal,other,inadmissible,1,True,False,False
+9C_154/2024,29-06-2026-9C_154-2024.json,9C,,other,dismissed,3,True,False,False
+9C_156/2026,28-05-2026-9C_156-2026.json,9C,Krankenversicherung,other,inadmissible,1,True,False,False
+9C_157/2026,26-05-2026-9C_157-2026.json,9C,Krankenversicherung,other,dismissed,1,True,False,False
+9C_164/2025,01-05-2026-9C_164-2025.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_169/2026,29-04-2026-9C_169-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_171/2026,26-05-2026-9C_171-2026.json,9C,Krankenversicherung,other,written_off,1,True,False,False
+9C_178/2026,22-05-2026-9C_178-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_184/2026,08-04-2026-9C_184-2026.json,9C,Krankenversicherung,other,inadmissible,1,True,False,False
+9C_185/2026,20-05-2026-9C_185-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_193/2026,09-04-2026-9C_193-2026.json,9C,Berufliche Vorsorge,other,inadmissible,1,True,False,False
+9C_194/2026,09-04-2026-9C_194-2026.json,9C,Berufliche Vorsorge,other,inadmissible,1,True,False,False
+9C_197/2026,16-06-2026-9C_197-2026.json,9C,,other,dismissed,3,True,False,False
+9C_203/2026,18-05-2026-9C_203-2026.json,9C,Krankenversicherung,other,dismissed,1,True,False,False
+9C_208/2025,02-06-2026-9C_208-2025.json,9C,,other,dismissed,3,True,False,False
+9C_210/2026,30-04-2026-9C_210-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,inadmissible,1,True,False,False
+9C_211/2026,30-04-2026-9C_211-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,inadmissible,1,True,False,False
+9C_212/2026,29-05-2026-9C_212-2026.json,9C,Krankenversicherung,other,dismissed,3,True,False,False
+9C_213/2026,03-06-2026-9C_213-2026.json,9C,,other,dismissed,2,True,False,False
+9C_215/2026,10-04-2026-9C_215-2026.json,9C,Finances publiques & droit fiscal,other,inadmissible,1,True,False,False
+9C_216/2025,10-04-2026-9C_216-2025.json,9C,Öffentliche Finanzen & Abgaberecht,other,partly_upheld,3,True,False,False
+9C_224/2026,15-05-2026-9C_224-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_228/2026,28-04-2026-9C_228-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,inadmissible,1,True,False,False
+9C_229/2026,26-05-2026-9C_229-2026.json,9C,Krankenversicherung,other,dismissed,1,True,False,False
+9C_231/2026,22-05-2026-9C_231-2026.json,9C,Finances publiques & droit fiscal,other,inadmissible,1,True,False,False
+9C_235/2026,02-06-2026-9C_235-2026.json,9C,,other,inadmissible,1,True,False,False
+9C_249/2026,02-06-2026-9C_249-2026.json,9C,Alters- und Hinterlassenenversicherung,other,dismissed,3,True,False,False
+9C_25/2026,20-04-2026-9C_25-2026.json,9C,Assurance-vieillesse et survivants,other,dismissed,3,True,False,False
+9C_253/2025,17-04-2026-9C_253-2025.json,9C,Assurance-vieillesse et survivants,other,dismissed,3,True,False,False
+9C_255/2026,08-06-2026-9C_255-2026.json,9C,Finances publiques & droit fiscal,other,dismissed,3,True,False,False
+9C_256/2026,11-05-2026-9C_256-2026.json,9C,Krankenversicherung,other,inadmissible,1,True,False,False
+9C_258/2026,29-04-2026-9C_258-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,inadmissible,1,True,False,False
+9C_259/2026,12-06-2026-9C_259-2026.json,9C,Alters- und Hinterlassenenversicherung,other,inadmissible,1,True,False,False
+9C_262/2026,21-05-2026-9C_262-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,1,True,False,False
+9C_263/2026,16-06-2026-9C_263-2026.json,9C,,other,upheld,3,True,False,False
+9C_265/2026,30-06-2026-9C_265-2026.json,9C,,other,dismissed,1,True,False,False
+9C_272/2026,07-05-2026-9C_272-2026.json,9C,Alters- und Hinterlassenenversicherung,other,inadmissible,1,True,False,False
+9C_276/2026,12-05-2026-9C_276-2026.json,9C,Alters- und Hinterlassenenversicherung,other,inadmissible,1,True,False,False
+9C_280/2025,02-06-2026-9C_280-2025.json,9C,Assurance-maladie,other,upheld,3,True,False,False
+9C_280/2026,19-06-2026-9C_280-2026.json,9C,,other,dismissed,3,True,False,False
+9C_291/2026,19-06-2026-9C_291-2026.json,9C,,other,dismissed,3,True,False,False
+9C_293/2026,30-06-2026-9C_293-2026.json,9C,,other,inadmissible,3,True,False,False
+9C_295/2025,21-05-2026-9C_295-2025.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_296/2025,30-06-2026-9C_296-2025.json,9C,,other,partly_upheld,5,True,False,False
+9C_30/2026,09-04-2026-9C_30-2026.json,9C,Finances publiques & droit fiscal,other,dismissed,3,True,False,False
+9C_300/2026,15-06-2026-9C_300-2026.json,9C,,other,inadmissible,1,True,False,False
+9C_302/2026,22-05-2026-9C_302-2026.json,9C,Finanze pubbliche & diritto tributario,other,inadmissible,0,True,False,False
+9C_303/2025,02-04-2026-9C_303-2025.json,9C,Finances publiques & droit fiscal,other,upheld,3,True,False,False
+9C_303/2026,22-05-2026-9C_303-2026.json,9C,Finanze pubbliche & diritto tributario,other,inadmissible,0,True,False,False
+9C_310/2025,08-06-2026-9C_310-2025.json,9C,,other,dismissed,3,True,False,False
+9C_315/2025,09-04-2026-9C_315-2025.json,9C,Finances publiques & droit fiscal,other,dismissed,3,True,False,False
+9C_315/2026,11-06-2026-9C_315-2026.json,9C,,other,inadmissible,3,True,False,False
+9C_316/2025,23-04-2026-9C_316-2025.json,9C,Finances publiques & droit fiscal,other,upheld,5,True,False,False
+9C_320/2026,29-06-2026-9C_320-2026.json,9C,,other,dismissed,3,True,False,False
+9C_322/2025,11-06-2026-9C_322-2025.json,9C,,other,partly_upheld,3,True,False,False
+9C_325/2025,19-05-2026-9C_325-2025.json,9C,Finances publiques & droit fiscal,other,dismissed,3,True,False,False
+9C_325/2026,26-05-2026-9C_325-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,inadmissible,1,True,False,False
+9C_326/2025,28-05-2026-9C_326-2025.json,9C,Finances publiques & droit fiscal,other,dismissed,3,True,False,False
+9C_333/2026,09-06-2026-9C_333-2026.json,9C,,other,inadmissible,1,True,False,False
+9C_337/2026,28-05-2026-9C_337-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,inadmissible,1,True,False,False
+9C_36/2026,04-05-2026-9C_36-2026.json,9C,Assurance-vieillesse et survivants,other,inadmissible,1,True,False,False
+9C_361/2026,30-06-2026-9C_361-2026.json,9C,,other,inadmissible,1,True,False,False
+9C_362/2025,12-06-2026-9C_362-2025.json,9C,,other,dismissed,3,True,False,False
+9C_364/2026,10-06-2026-9C_364-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,1,True,False,False
+9C_366/2026,10-06-2026-9C_366-2026.json,9C,,other,inadmissible,0,True,False,False
+9C_374/2025,17-06-2026-9C_374-2025.json,9C,,other,dismissed,3,True,False,False
+9C_374/2026,15-06-2026-9C_374-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,inadmissible,1,True,False,False
+9C_38/2026,18-05-2026-9C_38-2026.json,9C,Finances publiques & droit fiscal,other,partly_upheld,3,True,False,False
+9C_385/2026,24-06-2026-9C_385-2026.json,9C,,other,inadmissible,1,True,False,False
+9C_386/2026,24-06-2026-9C_386-2026.json,9C,,other,inadmissible,1,True,False,False
+9C_39/2026,18-05-2026-9C_39-2026.json,9C,Finances publiques & droit fiscal,other,partly_upheld,3,True,False,False
+9C_397/2025,16-04-2026-9C_397-2025.json,9C,Previdenza professionnale,other,dismissed,2,True,False,False
+9C_421/2025,08-04-2026-9C_421-2025.json,9C,Öffentliche Finanzen & Abgaberecht,other,upheld,3,True,False,False
+9C_436/2025,29-05-2026-9C_436-2025.json,9C,,other,upheld,3,True,False,False
+9C_438/2024,24-06-2026-9C_438-2024.json,9C,,other,dismissed,5,True,False,False
+9C_452/2025,23-06-2026-9C_452-2025.json,9C,,other,upheld,3,True,False,False
+9C_456/2025,20-04-2026-9C_456-2025.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_463/2025,17-06-2026-9C_463-2025.json,9C,,other,dismissed,3,True,False,False
+9C_498/2025,15-06-2026-9C_498-2025.json,9C,,other,dismissed,3,True,False,False
+9C_503/2024,23-04-2026-9C_503-2024.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,5,True,False,False
+9C_532/2025,25-06-2026-9C_532-2025.json,9C,,other,dismissed,3,True,False,False
+9C_533/2024,10-06-2026-9C_533-2024.json,9C,,other,upheld,3,True,False,False
+9C_538/2024,11-06-2026-9C_538-2024.json,9C,,other,partly_upheld,3,True,False,False
+9C_54/2026,09-06-2026-9C_54-2026.json,9C,,other,dismissed,3,True,False,False
+9C_541/2025,22-04-2026-9C_541-2025.json,9C,Finances publiques & droit fiscal,other,dismissed,5,True,False,False
+9C_547/2025,08-06-2026-9C_547-2025.json,9C,,other,partly_upheld,3,True,False,False
+9C_555/2025,25-06-2026-9C_555-2025.json,9C,,other,dismissed,3,True,False,False
+9C_556/2025,02-04-2026-9C_556-2025.json,9C,Alters- und Hinterlassenenversicherung,other,dismissed,3,True,False,False
+9C_581/2025,14-04-2026-9C_581-2025.json,9C,Krankenversicherung,other,inadmissible,3,True,False,False
+9C_594/2025,21-05-2026-9C_594-2025.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_600/2025,10-06-2026-9C_600-2025.json,9C,,other,partly_upheld,3,True,False,False
+9C_615/2025,24-06-2026-9C_615-2025.json,9C,,other,dismissed,3,True,False,False
+9C_623/2025,27-05-2026-9C_623-2025.json,9C,Krankenversicherung,other,dismissed,3,True,False,False
+9C_629/2025,02-04-2026-9C_629-2025.json,9C,Finances publiques & droit fiscal,other,dismissed,3,True,False,False
+9C_630/2025,19-06-2026-9C_630-2025.json,9C,,other,inadmissible,2,True,False,False
+9C_639/2025,29-05-2026-9C_639-2025.json,9C,Alters- und Hinterlassenenversicherung,other,dismissed,3,True,False,False
+9C_641/2025,28-04-2026-9C_641-2025.json,9C,Finances publiques & droit fiscal,other,partly_upheld,3,True,False,False
+9C_652/2025,09-06-2026-9C_652-2025.json,9C,,other,dismissed,5,True,False,False
+9C_663/2025,21-05-2026-9C_663-2025.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_668/2025,09-04-2026-9C_668-2025.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_694/2025,08-06-2026-9C_694-2025.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_697/2024,02-06-2026-9C_697-2024.json,9C,,other,upheld,5,True,False,False
+9C_704/2025,01-04-2026-9C_704-2025.json,9C,Finances publiques & droit fiscal,other,dismissed,5,True,False,False
+9C_710/2025,29-06-2026-9C_710-2025.json,9C,,other,dismissed,5,True,False,False
+9C_73/2025,02-04-2026-9C_73-2025.json,9C,Öffentliche Finanzen & Abgaberecht,other,partly_upheld,3,True,False,False
+9C_73/2026,29-06-2026-9C_73-2026.json,9C,,other,partly_upheld,3,True,False,False
+9C_75/2026,10-04-2026-9C_75-2026.json,9C,Assurance-vieillesse et survivants,other,inadmissible,1,True,False,False
+9C_77/2025,20-04-2026-9C_77-2025.json,9C,Finanze pubbliche & diritto tributario,other,inadmissible,2,True,False,False
+9C_81/2025,07-05-2026-9C_81-2025.json,9C,Erwerbersatzordnung,other,dismissed,3,True,False,False
+9C_83/2026,28-05-2026-9C_83-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_89/2026,21-05-2026-9C_89-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
+9C_90/2026,28-05-2026-9C_90-2026.json,9C,Finances publiques & droit fiscal,other,dismissed,3,True,False,False
+9C_95/2026,22-04-2026-9C_95-2026.json,9C,Öffentliche Finanzen & Abgaberecht,other,dismissed,3,True,False,False
