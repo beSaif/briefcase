@@ -343,6 +343,21 @@ def create_app(job_workers: int = 2) -> FastAPI:
                                     (d["case_number"], did)),
         }
 
+    @app.get("/api/decisions/{did}/score-breakdown")
+    def score_breakdown(did: str) -> dict:
+        """How the score was computed (factor by factor, recomputed from the model) and the held-out track
+        record of similar scores on Suva's labelled quarters."""
+        c = db()
+        decision_or_404(c, did)
+        try:
+            from ..triage import core as triage
+        except ImportError:
+            return {"available": False, "reason": "no_model", "track_record": None}
+        ver = data_version(c)
+        if state.get("track_ver") != ver:
+            state["track"], state["track_ver"] = triage.track_record(c), ver
+        return {**triage.breakdown(c, did), "track_record": state["track"]}
+
     # ------------------------------------------------------------ lawyer's edits (all logged to feedback)
     @app.put("/api/decisions/{did}/summaries/{lang}")
     def save_summary(did: str, lang: Literal["de", "fr"], body: SummaryIn) -> dict:

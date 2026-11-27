@@ -556,6 +556,95 @@ def run(c, pools: list[str], limit: int | None = None, force: bool = False, do_e
     return out
 
 
+# ====================================================================== transparency (decision view)
+TRACK_BINS = (0.0, 5.0, 20.0, 35.0, 50.0, 90.0, 100.01)
+
+
+def track_record(c) -> dict:
+    """How often Suva actually wrote up decisions that got a similar score, without hindsight.
+
+    Basis: every train-pool decision decided in 2025 Q4 / 2026 Q1, with the score in its triage row. Those rows
+    were written by the out-of-fold models (oof_q4 / oof_q1), i.e. by a model that never saw that quarter's
+    list, so the counts are a held-out track record. Decisions with an expert verdict are left out (their score
+    is pinned). Slightly optimistic: the score-50 cut was itself chosen on these out-of-fold scores."""
+    rows = store.rows(c, """SELECT t.score, t.model, EXISTS(SELECT 1 FROM labels l WHERE l.decision_id = t.id) AS pos
+        FROM triage t JOIN decision_pools p ON p.id = t.id AND p.pool = 'train' JOIN decisions d ON d.id = t.id
+        WHERE d.decision_date BETWEEN ? AND ?
+          AND t.id NOT IN (SELECT id FROM overrides WHERE relevant IS NOT NULL)""",
+                      (QUARTERS["2025 Q4"][0], QUARTERS["2026 Q1"][1]))
+    rows = [r for r in rows if " oof_q4" in (r["model"] or "") or " oof_q1" in (r["model"] or "")]
+    bins = []
+    for lo, hi in zip(TRACK_BINS, TRACK_BINS[1:]):
+        sel = [r for r in rows if lo <= r["score"] < hi]
+        bins.append({"lo": lo, "hi": min(hi, 100.0), "n": len(sel), "listed": sum(r["pos"] for r in sel)})
+    listed = sum(r["pos"] for r in rows)
+    high = [r for r in rows if r["score"] >= BAND_HIGH]
+    return {"quarters": list(QUARTERS), "n": len(rows), "listed": listed, "bins": bins,
+            "high": {"n": len(high), "listed": sum(r["pos"] for r in high)},
+            "below_medium_listed": sum(r["pos"] for r in rows if r["score"] < BAND_MEDIUM)}
+
+
+def breakdown(c, decision_id: str) -> dict:
+    """Recompute one decision's score from the fitted model, factor by factor, and check it against the stored row.
+
+    logit = intercept + sum(contribution_i), contribution_i = coef_i * (x_i - mean_i) / scale_i, so each
+    contribution is how far this feature moves the decision away from the average judgement of the training set;
+    score = 100 * sigmoid(logit - t)."""
+    row = store.row(c, "SELECT score, band, model FROM triage WHERE id=?", (decision_id,))
+    if not row:
+        return {"available": False, "reason": "not_scored"}
+    loaded = load_bundle()
+    if loaded is None:
+        return {"available": False, "reason": "no_model"}
+    b, cal, sig = loaded
+    if not (row["model"] or "").endswith(sig):
+        return {"available": False, "reason": "stale"}
+    d = store.row(c, "SELECT * FROM decisions WHERE id=?", (decision_id,))
+    p = prepare(d)
+    p["train"] = bool(store.row(c, "SELECT 1 FROM decision_pools WHERE id=? AND pool='train'", (decision_id,)))
+    key = model_key(p)
+    m = b[key]
+    contrib = m.contributions(p["x"])
+    logit = m.logit(p["x"])
+    model_score = round(to_score(logit, cal), 2)
+    ovr = overrides(c).get(decision_id)
+    factors = []
+    for i, n in enumerate(m.names):
+        typical = float(m.mean[i])
+        f = {"key": n, "value": p["x"][n], "typical": round(typical, 4), "weight": round(contrib[n], 3),
+             "coef": round(float(m.coef[i]), 3)}
+        if n == "log_chars":  # shown as a length in characters, not as a log ratio
+            f.update(chars=p["f"]["chars"], typical_chars=int(round(15000.0 * math.exp(typical))))
+        factors.append(f)
+    factors.sort(key=lambda f: -abs(f["weight"]))
+    created = json.loads(MODEL_PATH.read_text(encoding="utf-8")).get("created")
+    return {
+        "available": True,
+        "model": {"key": key, "tag": m.meta.get("tag"), "quarters": m.meta.get("quarters"), "n": m.meta.get("n"),
+                  "n_pos": m.meta.get("n_pos"), "q3_examples": m.meta.get("q3_examples"),
+                  "overrides": m.meta.get("overrides"), "C": m.meta.get("C"), "created": created, "signature": sig,
+                  "version": MODEL_VERSION},
+        "intercept": round(m.intercept, 3), "cut": cal["t"], "start_score": round(to_score(m.intercept, cal), 2),
+        "logit": round(logit, 3), "model_score": model_score, "score": row["score"], "band": row["band"],
+        "bands": {"high": BAND_HIGH, "medium": BAND_MEDIUM},
+        "override": None if not ovr else {"relevant": bool(ovr["relevant"]), "score": ovr.get("score")},
+        # the stored score is exactly what the factors add up to (unless an expert verdict pinned it)
+        "matches": bool(ovr) or abs(model_score - row["score"]) < 0.01,
+        "factors": factors,
+    }
+
+
+def fit_only(c) -> str:
+    """Fit and save the model bundle (var/triage_model.json) without touching any triage row; no LLM calls."""
+    prep, lab, q3ex, ovr, _ = build(c, [], None, use_llm=False)
+    b = fit_bundle(prep, lab, q3ex, ovr)
+    cal = calibrate(prep, lab, b)
+    sig = signature_of(b, cal)
+    save_bundle(b, cal, sig)
+    print(f"[triage] saved {MODEL_PATH} ({sig})", flush=True)
+    return sig
+
+
 # ====================================================================== public API
 def _row_out(c, decision_id: str) -> dict | None:
     r = store.row(c, "SELECT * FROM triage WHERE id=?", (decision_id,))
@@ -600,8 +689,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--eval", action="store_true", help="cross-quarter evaluation -> results/triage_eval.json")
     ap.add_argument("--id", action="append", help="score single decision id(s) via score_decision")
     ap.add_argument("--no-llm", action="store_true", help="no Apertus calls (rule-based explanations only)")
+    ap.add_argument("--fit-only", action="store_true",
+                    help="only fit and save var/triage_model.json (no LLM, no triage rows written)")
     a = ap.parse_args(argv)
     c = store.connect()
+    if a.fit_only:
+        fit_only(c)
+        return 0
     if a.id:
         for i in a.id:
             r = score_decision(c, i, force=a.force)

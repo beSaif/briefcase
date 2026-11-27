@@ -44,6 +44,16 @@ def test_decisions_list_and_detail(client, small_db):
     assert client.get("/api/decisions/does-not-exist").status_code == 404
 
 
+def test_score_breakdown(client):
+    r = client.get(f"/api/decisions/{TOP}/score-breakdown")
+    assert r.status_code == 200
+    b = r.json()
+    assert "available" in b and "track_record" in b
+    if b["available"]:
+        assert b["matches"] and len(b["factors"]) == 12
+    assert client.get("/api/decisions/does-not-exist/score-breakdown").status_code == 404
+
+
 def test_search(client):
     r = client.get("/api/search", params={"q": "8C_137/2025"}).json()
     assert r["judgements"] and r["judgements"][0]["id"] == TOP and r["judgements"][0]["exact"]

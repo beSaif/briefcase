@@ -56,6 +56,13 @@ At runtime the container talks only to the Apertus endpoint (dashed: candidate d
    social insurance 0.76, accident insurance 0.73, invalidity insurance 0.59, log length 0.33.
 4. **Explanation.** DE and FR text (Apertus's legal question for candidates, rule-based text
    otherwise) and evidence chips for the features that moved the score.
+5. **Showing the calculation.** In the decision view, "How we got this score" recomputes the score
+   from the fitted model (`GET /api/decisions/{id}/score-breakdown`). It shows the typical ruling's
+   score, each factor's weight (coefficient × standardised deviation from the training mean), the
+   formula with its numbers, and a check that the result equals the stored score. Next to it is the
+   held-out track record: for each score range, how many 2025 Q4 / 2026 Q1 rulings (each scored by
+   the model that had not seen its quarter) were on Suva's list. Example: 26 of 46 at 90–100,
+   18 of 28 at 50–90, and none of the 59 picks scored under 20.
 
 **Which "Q2".** 59 of the 60 entries on Suva's list match a Federal Supreme Court decision. All 59
 fall in their quarter by *decision* date, but only 39 by *publication* date. So the submitted list

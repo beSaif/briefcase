@@ -1,6 +1,6 @@
 // Decision view: original judgement | German summary | French summary, with relevance and the lawyer's verdict.
 import { h, add, clear, icon, api, saveBlob, fmtDate, fmtDateTime, store, wordDiff, diffCounts } from "./util.js";
-import { t, getLang, sumLang } from "./i18n.js";
+import { t, getLang, sumLang, num } from "./i18n.js";
 import { S, on, activeJobs, startJob, toast, errText, invalidateLists, loadMeta, loadList, defaultPool } from "./state.js";
 import { scoreBadge, menu } from "./inbox.js";
 
@@ -215,7 +215,10 @@ export function mount(root, params) {
       h("p", { class: "hero-meta" }, h("span", { class: "case", text: d.case_number }), h("span", { text: " · " + facts.join(" · ") })),
       h("h1", { class: "hero-title", text: d.title || d.subject_area || d.case_number }),
       h("div", { class: "hero-pills" },
-        h("span", { class: `imp-pill band-${band}` }, tr ? `${t("band_long_" + band)} · ${Math.round(tr.score)}` : t("not_scored"))));
+        tr ? h("button", { type: "button", class: `imp-pill band-${band} how-pill`, "aria-haspopup": "dialog",
+          title: t("how_link"), onclick: openHow }, `${t("band_long_" + band)} · ${scoreTxt(tr.score)}`)
+          : h("span", { class: `imp-pill band-${band}` }, t("not_scored")),
+        tr ? h("button", { type: "button", class: "link-btn how-btn", "aria-haspopup": "dialog", onclick: openHow }, t("how_link")) : null));
 
     const expl = tr ? (tr["explanation_" + lang] || tr.explanation_de || tr.explanation_fr || "") : "";
     const sigs = (tr && Array.isArray(tr.signals)) ? tr.signals.filter((s) => s.key !== "override") : [];
@@ -271,6 +274,113 @@ export function mount(root, params) {
         h("div", { class: "grow" }), historyBox()));
     els.setVerdict = setVerdict;
     add(box, heroHead, h("div", { class: "hero-body" }, why, verdict));
+  }
+
+  // ---------------------------------------------------------------- how the score was computed (popup)
+  // The server recomputes the score from the fitted model, factor by factor, checks it against the stored row
+  // and adds the held-out track record of similar scores. The popup shows the gist; "Show the math" has the rest.
+  let how = null, howKey = null;
+  const scoreTxt = (s) => (s < 1 ? "<1" : String(Math.round(s)));
+  const sgn = (x, d = 2) => (x < 0 ? "−" : "+") + Math.abs(x).toFixed(d);
+  const par = (x, d = 2) => (x < 0 ? `(−${Math.abs(x).toFixed(d)})` : x.toFixed(d));
+
+  async function loadHow() {
+    const tr = data.triage;
+    const key = `${tr.model}|${tr.score}|${data.override ? data.override.relevant : ""}`;
+    if (howKey === key && how) return how;
+    howKey = key;
+    try { how = await api(`/api/decisions/${encodeURIComponent(id)}/score-breakdown`); }
+    catch (e) { how = { available: false, reason: "error", err: errText(e) }; }
+    return how;
+  }
+
+  function openHow() {
+    const tr = data.triage;
+    if (!tr) return;
+    const body = h("div", { class: "how-body" }, h("p", { class: "muted", text: t("loading") }));
+    const dlg = h("dialog", { class: "how-dlg", "aria-labelledby": "how-title" },
+      h("div", { class: "how-top" },
+        h("h2", { id: "how-title", text: t("how_title", { s: scoreTxt(tr.score) }) }),
+        h("button", { type: "button", class: "how-x", "aria-label": t("how_close"), onclick: () => dlg.close() }, icon("x", "ic"))),
+      body);
+    const onHash = () => dlg.close();
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });   // click on the backdrop
+    dlg.addEventListener("close", () => { window.removeEventListener("hashchange", onHash); dlg.remove(); });
+    window.addEventListener("hashchange", onHash);
+    document.body.append(dlg);
+    dlg.showModal();
+    loadHow().then((b) => { if (dlg.isConnected) body.replaceChildren(...howContent(b, tr.score)); });
+  }
+
+  // a factor as a reason: "Long reasoning (35,737 characters)", "Accident insurance (UVG)", "Invalidity insurance: no"
+  function reason(f) {
+    if (f.key === "log_chars") return t(f.weight >= 0 ? "how_long" : "how_short", { n: num(f.chars) });
+    return f.value ? t("f_" + f.key) : t("how_absent", { x: t("f_" + f.key) });
+  }
+
+  function howContent(b, score) {
+    const out = [];
+    const tk = b.track_record;
+    const cur = tk && tk.n ? tk.bins.find((x) => score >= x.lo && (score < x.hi || x.hi >= 100)) : null;
+    out.push(h("p", { class: "how-lead", text: t("how_means_txt") }));
+    if (cur && cur.n) out.push(h("p", { class: "how-track" }, h("b", { text: `${num(cur.listed)} / ${num(cur.n)}` }),
+      h("span", { text: t("how_track", { r: `${cur.lo}–${cur.hi}`, p: Math.round((100 * cur.listed) / cur.n) }) })));
+    if (!b.available) {
+      out.push(h("p", { class: "muted", text: t("how_na_" + b.reason) + (b.err ? ` (${b.err})` : "") }));
+      return out;
+    }
+    if (b.override) out.push(h("p", { class: "how-note", text: t("how_pinned", { s: scoreTxt(b.score), m: scoreTxt(b.model_score) }) }));
+    // the gist: the factors that really moved it, as plain reasons
+    const strong = b.factors.filter((f) => Math.abs(f.weight) >= 0.3);
+    const max = Math.max(...strong.map((f) => Math.abs(f.weight)), 0.5);
+    const list = (title, fs) => fs.length ? h("div", { class: "how-group" }, h("div", { class: "lbl", text: title }),
+      h("ul", { class: "how-reasons" }, fs.map((f) => h("li", {},
+        h("span", { text: reason(f) }),
+        h("span", { class: `how-bar ${f.weight >= 0 ? "up" : "down"}`, title: sgn(f.weight) },
+          h("i", { style: `width:${Math.max(4, (100 * Math.abs(f.weight)) / max)}%` })))))) : null;
+    const up = list(t("how_up"), strong.filter((f) => f.weight > 0));
+    const down = list(t("how_down"), strong.filter((f) => f.weight < 0));
+    if (up || down) out.push(up, down);
+    else out.push(h("p", { class: "muted", text: t("how_nothing") }));
+    out.push(howMath(b, tk, cur));
+    return out.filter(Boolean);
+  }
+
+  function howMath(b, tk, cur) {
+    const sum = b.logit - b.intercept;
+    const row = (label, thisV, typV, w, cls = "") => h("tr", { class: cls },
+      h("th", { scope: "row", text: label }), h("td", { text: thisV }), h("td", { class: "muted", text: typV }),
+      h("td", { class: "how-w", text: w == null ? "" : sgn(w) }));
+    const valueOf = (f) => f.key === "log_chars" ? t("how_chars", { n: num(f.chars) }) : f.value ? t("how_yes") : t("how_no");
+    const typOf = (f) => f.key === "log_chars" ? t("how_chars", { n: num(f.typical_chars) }) : t("how_typ_pct", { p: Math.round(f.typical * 100) });
+    const m = b.model;
+    const q = (m.quarters || []).join(" + ");
+    const det = h("details", { class: "how-math" }, h("summary", {}, t("how_math")),
+      h("p", { class: "how-small", text: t("how_sum_txt") }),
+      h("table", { class: "how-table" },
+        h("thead", {}, h("tr", {}, [t("how_c_factor"), t("how_c_this"), t("how_c_typ"), t("how_c_w")].map((x, i) => h("th", { class: i === 3 ? "how-w" : null, text: x })))),
+        h("tbody", {},
+          row(t("how_start"), t("how_score", { s: scoreTxt(b.start_score) }), "", null, "how-edge"),
+          b.factors.map((f) => row(t("f_" + f.key), valueOf(f), typOf(f), f.weight)),
+          row(t("how_end"), t("how_score", { s: scoreTxt(b.model_score) }), "", sum, "how-edge"))),
+      h("p", { class: "how-formula", title: t("how_formula_tip") },
+        `score = 100 / (1 + e^−(${b.intercept.toFixed(2)} ${sgn(sum).replace(/^([+−])/, "$1 ")} − ${par(b.cut)})) = ${b.model_score.toFixed(2)}`),
+      h("p", { class: `how-check ${b.matches ? "ok" : "warn"}` }, icon(b.matches ? "check" : "x", "ic tiny"),
+        h("span", { text: b.override || b.matches ? t("how_check", { s: b.model_score.toFixed(2) }) : t("how_mismatch") })),
+      tk && tk.n ? h("div", { class: "how-sub" }, h("div", { class: "lbl", text: t("how_record") }),
+        h("table", { class: "how-table" },
+          h("thead", {}, h("tr", {}, [t("how_c_score"), t("how_c_rulings"), t("how_c_listed")].map((x) => h("th", { text: x })))),
+          h("tbody", {}, tk.bins.slice().reverse().map((x) => h("tr", { class: x === cur ? "cur" : "" },
+            h("th", { scope: "row", text: `${x.lo}–${x.hi}` }), h("td", { text: num(x.n) }),
+            h("td", { text: x.n ? `${num(x.listed)} (${Math.round((100 * x.listed) / x.n)}%)` : "–" }))))),
+        h("p", { class: "how-small", text: t("how_track_note", { q: tk.quarters.join(" + "), k: num(tk.high.listed), n: num(tk.listed) })
+          + " " + (tk.below_medium_listed ? t("how_track_low", { m: num(tk.below_medium_listed) }) : t("how_track_low0")) })) : null,
+      h("div", { class: "how-sub" }, h("div", { class: "lbl", text: t("how_model") }),
+        h("p", { class: "how-small", text: [t("how_model_txt", { n: num(m.n), k: num(m.n_pos), q, d: fmtDate(m.created) }),
+          m.q3_examples ? t("how_model_q3", { e: num(m.q3_examples) }) : "", t("how_model_" + m.key, { q }), t("how_llm")].filter(Boolean).join(" ") }),
+        h("p", { class: "how-small mono muted", text: `${m.version} · ${m.signature}` }),
+        h("a", { class: "link-btn", href: "#/validation" }, t("how_validation"), icon("next", "ic tiny"))));
+    return det;
   }
 
   function signalChip(s) {

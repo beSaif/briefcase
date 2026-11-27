@@ -87,6 +87,7 @@ snapshot to `results/`. It is resumable, so re-running continues where it stoppe
 uv run suva run                                  # --pool q2-2026 --top 30 for other choices
 uv run suva run --offline                        # no LLM: DB + committed snapshot only (default without a key)
 uv run suva triage --help; uv run suva summarize --help   # the stages on their own
+uv run suva triage --fit-only                    # refit var/triage_model.json only (no LLM, no rows written)
 ```
 
 **Docker** (port 8080 on the host; `data/` is mounted read-only, the DB is built at the first start):
