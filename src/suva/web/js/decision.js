@@ -1,6 +1,6 @@
 // Decision view: original judgement | German summary | French summary, with relevance and the lawyer's verdict.
 import { h, add, clear, icon, api, saveBlob, fmtDate, fmtDateTime, store, wordDiff, diffCounts } from "./util.js";
-import { t, getLang } from "./i18n.js";
+import { t, getLang, sumLang } from "./i18n.js";
 import { S, on, activeJobs, startJob, toast, errText, invalidateLists, loadMeta, loadList, defaultPool } from "./state.js";
 import { scoreBadge, menu } from "./inbox.js";
 
@@ -18,7 +18,7 @@ export function mount(root, params) {
   const editing = { de: null, fr: null };   // {title, text} while a summary is being edited
   const mode = { de: "ai", fr: "ai" };       // 'ai' | 'suva' | 'diff'
   const cols = { j: true, de: true, fr: true, ...(store("cols") || {}) };
-  let tab = params.tab || "j";               // narrow screens: one pane at a time
+  let tab = params.tab === "fr" || params.tab === "de" ? params.tab : sumLang();   // summary language shown
   let findTerm = "";
 
   root.append(h("div", { class: "muted pad", text: t("loading") }));
@@ -54,48 +54,96 @@ export function mount(root, params) {
   const els = {};
   function render() {
     const d = data.decision;
-    document.title = `${d.case_number} · Suva`;
+    document.title = `${d.case_number} · Briefcase`;
     clear(root);
     els.top = topBar(d);
-    els.rel = h("section", { class: "rel" });
-    els.panes = h("div", { class: "panes" });
-    els.tabs = h("div", { class: "pane-tabs", role: "tablist" });
-    add(root, els.top, els.rel, els.tabs, els.panes);
+    els.rel = h("section", { class: "dec-hero" });
+    els.tabs = h("div", { class: "lang-tabs", role: "tablist", "aria-label": t("language") });
+    els.de = h("div", { class: "pane-sum", id: "pane-de", lang: "de", role: "tabpanel" });
+    els.fr = h("div", { class: "pane-sum", id: "pane-fr", lang: "fr", role: "tabpanel" });
+    els.sumCard = h("section", { class: "sum-card" },
+      h("div", { class: "sum-card-head" }, h("h2", { text: t("summary_h") }), els.tabs), els.de, els.fr);
+    els.passage = h("div", { class: "passage" });
+    els.j = h("section", { class: "pane pane-j", id: "pane-j", hidden: true });
+    els.jToggle = h("button", { type: "button", class: "btn-pill soft small", "aria-expanded": "false", text: t("full_ruling"),
+      onclick: () => showRuling(els.j.hidden) });
+    els.aside = h("aside", { class: "src-panel", "aria-label": t("from_ruling") },
+      h("div", { class: "src-head" }, h("h2", { text: t("from_ruling") }), els.jToggle),
+      els.passage, els.j,
+      d.url ? h("a", { class: "link-under small", href: d.url, target: "_blank", rel: "noopener noreferrer", text: t("open_bger") }) : null);
+    els.actions = h("div", { class: "action-bar" });
+    add(root, els.top, els.rel, h("div", { class: "dec-grid" }, els.sumCard, els.aside), els.actions);
     renderRelevance();
-    els.j = h("section", { class: "pane pane-j", id: "pane-j" });
-    els.de = h("section", { class: "pane pane-sum", id: "pane-de", lang: "de" });
-    els.fr = h("section", { class: "pane pane-sum", id: "pane-fr", lang: "fr" });
-    els.panes.append(els.j, els.de, els.fr);
     renderJudgement();
     renderSummary("de"); renderSummary("fr");
     layout();
+    renderActions();
+    renderPassage(null);
+    // open on the first cited passage, so the panel is never empty when there is something to show
+    const first = els[tab].querySelector(".cite:not(.bad)");
+    if (first) first.click();
   }
 
-  const mq = window.matchMedia("(max-width: 1000px)");
+  function showRuling(open) {
+    els.j.hidden = !open;
+    els.jToggle.setAttribute("aria-expanded", String(open));
+    els.jToggle.classList.toggle("on", open);
+  }
+
   function layout() {
-    const narrow = mq.matches;
-    els.panes.classList.toggle("narrow", narrow);
-    const on = narrow ? { j: tab === "j", de: tab === "de", fr: tab === "fr" } : { ...cols };
-    if (!on.j && !on.de && !on.fr) on.j = true;
-    els.j.hidden = !on.j; els.de.hidden = !on.de; els.fr.hidden = !on.fr;
-    els.panes.dataset.n = [on.j, on.de, on.fr].filter(Boolean).length;
-    els.panes.classList.toggle("with-j", !!on.j);
+    els.de.hidden = tab !== "de"; els.fr.hidden = tab !== "fr";
     clear(els.tabs);
-    const labels = narrow ? { j: t("col_judgement"), de: "Deutsch", fr: "Français" } : { j: t("col_judgement"), de: t("tab_de"), fr: t("tab_fr") };
-    if (!narrow) els.tabs.append(h("span", { class: "muted small", text: t("columns") + ":" }));
-    for (const k of ["j", "de", "fr"]) {
-      const st = k !== "j" && data.summaries[k] ? data.summaries[k].status : null;
-      els.tabs.append(h("button", { type: "button", role: narrow ? "tab" : null,
-        class: `tab-btn ${on[k] ? "on" : ""}`, "aria-pressed": narrow ? null : String(!!on[k]), "aria-selected": narrow ? String(!!on[k]) : null,
-        title: st ? t("status_" + st) : null,
-        onclick: () => {
-          if (narrow) tab = k; else { cols[k] = !cols[k]; if (!cols.j && !cols.de && !cols.fr) cols[k] = true; store("cols", cols); }
-          layout();
-        } }, narrow ? null : icon(on[k] ? "check" : "plus", "ic tiny"), labels[k], st ? h("span", { class: `dot sum-${st}` }) : null));
+    for (const k of ["de", "fr"]) {
+      const st = data.summaries[k] ? data.summaries[k].status : null;
+      els.tabs.append(h("button", { type: "button", role: "tab", class: `tab-btn ${tab === k ? "on" : ""}`, "aria-selected": String(tab === k),
+        title: st ? t("status_" + st) : t("sum_missing"),
+        onclick: () => { if (tab === k) return; tab = k; layout(); renderActions(); const c = els[k].querySelector(".cite:not(.bad)"); if (c) c.click(); else renderPassage(null); } },
+        t(k === "de" ? "lang_de" : "lang_fr"), st ? h("span", { class: `dot sum-${st}` }) : null));
     }
   }
-  const onMq = () => data && alive() && layout();
-  mq.addEventListener("change", onMq);
+
+  function renderActions() {
+    const box = clear(els.actions);
+    const sd = data.summaries.de, sf = data.summaries.fr;
+    const both = !!(sd && sf);
+    const allOk = both && sd.status === "approved" && sf.status === "approved";
+    const cur = data.summaries[tab];
+    add(box,
+      allOk
+        ? h("a", { class: "btn-pill primary big", href: `#/done?id=${encodeURIComponent(id)}` }, icon("check"), t("approved_msg"))
+        : h("button", { type: "button", class: "btn-pill primary big", disabled: !both, onclick: approveBoth }, t("approve_both")),
+      cur && !editing[tab] ? h("button", { type: "button", class: "btn-pill outline big", text: t("edit_text"),
+        onclick: () => { editing[tab] = { title: cur.title || "", text: cur.text || "" }; renderSummary(tab); } }) : null,
+      h("button", { type: "button", class: `btn-pill ghost big ${data.override && data.override.relevant === 0 ? "on" : ""}`, text: t("not_important"),
+        onclick: () => els.setVerdict && els.setVerdict(data.override && data.override.relevant === 0 ? null : false) }),
+      h("span", { class: "grow" }),
+      h("span", { class: "muted", text: t("both_go") }));
+  }
+
+  async function approveBoth() {
+    if (dirty()) { toast(t("leave_confirm"), "err"); return; }
+    try {
+      for (const l of ["de", "fr"]) {
+        const s = data.summaries[l];
+        if (s && s.status !== "approved") {
+          data.summaries[l] = await api(`/api/decisions/${encodeURIComponent(id)}/summaries/${l}/status`, { method: "POST", body: { status: "approved" } });
+        }
+      }
+      invalidateLists(); loadMeta().catch(() => {});
+      if (!alive()) return;
+      S.leaveGuard = null;
+      location.hash = `#/done?id=${encodeURIComponent(id)}`;
+    } catch (e) { toast(errText(e), "err"); }
+  }
+
+  function renderPassage(num, nodes) {
+    const box = clear(els.passage);
+    if (!num) { box.append(h("p", { class: "muted passage-hint", text: t("click_hint") })); return; }
+    box.append(
+      h("div", { class: "passage-loc", text: t("cons_n", { n: num }) }),
+      h("div", { class: "passage-text", lang: data.decision.language || null },
+        nodes.map((n) => h("p", {}, h("span", { class: "q", text: n.textContent.trim() })))));
+  }
 
   // ---------------------------------------------------------------- top bar
   function topBar(d) {
@@ -104,26 +152,13 @@ export function mount(root, params) {
     const go = (j) => { if (j >= 0 && j < ids.length && confirmLeave()) { S.leaveGuard = null; location.hash = `#/d/${encodeURIComponent(ids[j])}`; } };
     els.go = go; els.pos = i;
     const nav = i >= 0 ? h("div", { class: "prevnext" },
-      h("button", { type: "button", class: "btn icon-btn", title: t("prev") + " (K)", "aria-label": t("prev"), disabled: i <= 0, onclick: () => go(i - 1) }, icon("prev")),
+      h("button", { type: "button", class: "icon-btn", title: t("prev") + " (K)", "aria-label": t("prev"), disabled: i <= 0, onclick: () => go(i - 1) }, icon("prev")),
       h("span", { class: "muted small nowrap", text: t("pos", { i: i + 1, n: ids.length }) }),
-      h("button", { type: "button", class: "btn icon-btn", title: t("next") + " (J)", "aria-label": t("next"), disabled: i >= ids.length - 1, onclick: () => go(i + 1) }, icon("next"))) : null;
-    const facts = [
-      d.decision_date ? t("decided", { d: fmtDate(d.decision_date) }) : null,
-      d.published_date ? t("published", { d: fmtDate(d.published_date) }) : null,
-      d.division || d.chamber, (d.language || "").toUpperCase(),
-    ].filter(Boolean);
-    const title = d.title || d.subject_area || "";
+      h("button", { type: "button", class: "icon-btn", title: t("next") + " (J)", "aria-label": t("next"), disabled: i >= ids.length - 1, onclick: () => go(i + 1) }, icon("next"))) : null;
     return h("header", { class: "dec-top" },
-      h("div", { class: "dec-top-row" },
-        h("a", { class: "btn ghost back", href: S.order.route || "#/", onclick: (e) => { if (!confirmLeave()) e.preventDefault(); else S.leaveGuard = null; } }, icon("back"), h("span", { text: t("back") })),
-        h("h1", { class: "case-h" }, h("span", { class: "case", text: d.case_number })),
-        h("div", { class: "dec-title" },
-          h("b", { text: title }),
-          d.subject_area && !title.startsWith(d.subject_area) ? h("span", { class: "muted", text: " · " + d.subject_area }) : null,
-          h("div", { class: "muted small", text: facts.join(" · ") })),
-        h("div", { class: "dec-actions" },
-          d.url ? h("a", { class: "btn", href: d.url, target: "_blank", rel: "noopener noreferrer" }, icon("ext"), h("span", { class: "btn-label", text: t("open_bger") })) : null,
-          exportMenu(d), nav)),
+      h("a", { class: "back-link", href: S.order.route || "#/", onclick: (e) => { if (!confirmLeave()) e.preventDefault(); else S.leaveGuard = null; } }, icon("back"), h("span", { text: t("back") })),
+      h("div", { class: "grow" }),
+      exportMenu(d), nav,
       data.same_case && data.same_case.length ? h("div", { class: "small muted same-case" }, data.same_case.map((o) =>
         h("a", { href: `#/d/${encodeURIComponent(o.id)}`, text: t("other_decision", { d: fmtDate(o.decision_date) }) }))) : null);
   }
@@ -171,9 +206,16 @@ export function mount(root, params) {
     const typedNote = prevNote && prevNote.dataset.saved !== prevNote.value ? prevNote.value : null;
     const box = clear(els.rel);
     const scoreJob = activeJobs(id).find((j) => j.kind === "score");
-    const scoreCol = h("div", { class: "rel-score" },
-      scoreBadge(tr ? tr.score : null, tr ? tr.band : null, true),
-      h("div", { class: "small muted", text: tr ? t("band_long_" + (tr.band || "low")) : t("not_scored") }));
+    const d = data.decision;
+    const langName = { de: "Deutsch", fr: "Français", it: "Italiano" }[d.language] || (d.language || "").toUpperCase();
+    const facts = [d.decision_date ? t("decided", { d: fmtDate(d.decision_date) }) : null,
+      d.published_date ? t("published", { d: fmtDate(d.published_date) }) : null, langName, d.division || d.chamber].filter(Boolean);
+    const band = tr ? (tr.band || "low") : "none";
+    const heroHead = h("div", { class: "hero-head" },
+      h("p", { class: "hero-meta" }, h("span", { class: "case", text: d.case_number }), h("span", { text: " · " + facts.join(" · ") })),
+      h("h1", { class: "hero-title", text: d.title || d.subject_area || d.case_number }),
+      h("div", { class: "hero-pills" },
+        h("span", { class: `imp-pill band-${band}` }, tr ? `${t("band_long_" + band)} · ${Math.round(tr.score)}` : t("not_scored"))));
 
     const expl = tr ? (tr["explanation_" + lang] || tr.explanation_de || tr.explanation_fr || "") : "";
     const sigs = (tr && Array.isArray(tr.signals)) ? tr.signals.filter((s) => s.key !== "override") : [];
@@ -190,7 +232,7 @@ export function mount(root, params) {
     const long = sigs.length > CHIPS || expl.length > 260;
     const shown = open ? sigs : sigs.slice(0, CHIPS);
     const why = h("div", { class: `rel-why ${open ? "open" : ""}` },
-      h("div", { class: "lbl" }, t("why"), tags.length ? h("span", { class: "rel-tags" }, tags) : null,
+      h("div", { class: "lbl" }, t("why_short"), tags.length ? h("span", { class: "rel-tags" }, tags) : null,
         h("span", { class: "grow" }),
         scoreJob ? h("span", { class: "pill st-running" }, h("i", { class: "spin" }), t("job_score") + " · " + t("job_" + scoreJob.status))
           : moduleOk("score") ? h("button", { type: "button", class: "link-btn small rescore", onclick: () => runJob("score", !!tr) },
@@ -210,7 +252,8 @@ export function mount(root, params) {
       try {
         const r = await api(`/api/decisions/${encodeURIComponent(id)}/override`, { method: "PUT", body: { relevant: rel, note: note.value } });
         data.override = r.override; note.dataset.saved = note.value;
-        invalidateLists(); toast(t("verdict_saved"), "ok"); await refreshHistory();
+        invalidateLists(); toast(rel === false ? t("marked_irr") : t("verdict_saved"), "ok"); await refreshHistory();
+        if (els.actions) renderActions();
       } catch (e) { toast(errText(e), "err"); }
     };
     const saveNote = h("button", { type: "button", class: "btn small", hidden: (typedNote ?? savedNote) === savedNote, text: t("save_note"),
@@ -226,7 +269,8 @@ export function mount(root, params) {
       h("div", { class: "row gap small muted" },
         ov ? h("span", { text: t("verdict_by_you", { d: fmtDateTime(ov.updated_at) }) }) : null,
         h("div", { class: "grow" }), historyBox()));
-    add(box, scoreCol, why, verdict);
+    els.setVerdict = setVerdict;
+    add(box, heroHead, h("div", { class: "hero-body" }, why, verdict));
   }
 
   function signalChip(s) {
@@ -311,31 +355,30 @@ export function mount(root, params) {
   }
 
   function scrollPane(el) {
-    if (els.panes.classList.contains("narrow") && tab !== "j") { tab = "j"; layout(); }
+    if (els.j.hidden) return;
     el.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
   function jumpTo(num) {
-    if (els.j.hidden && !els.panes.classList.contains("narrow")) { cols.j = true; store("cols", cols); layout(); }
     let n = num.replace(/[a-z]$/, ""), el = null;
     while (n && !(el = els.jbody.querySelector(`[id="c-${n}"]`))) n = n.includes(".") ? n.slice(0, n.lastIndexOf(".")) : "";
     if (!el) { toast(t("cite_missing", { n: num }), "err"); return; }
-    if (n !== num) toast(t("cite_parent", { n: num, p: n }));
-    scrollPane(el);
-    // flash the cited consideration and its continuation paragraphs
+    // the cited consideration and its continuation paragraphs
     const flash = [el];
     let sib = el.nextElementSibling;
     if (el.tagName === "H4" && sib) { flash.push(sib); sib = sib.nextElementSibling; }
     while (sib && sib.tagName === "P" && !sib.dataset.n && flash.length < 15) { flash.push(sib); sib = sib.nextElementSibling; }
+    renderPassage(n, flash.filter((x) => x.tagName === "P"));
     els.jbody.querySelectorAll(".flash").forEach((x) => x.classList.remove("flash"));
     flash.forEach((x) => x.classList.add("flash"));
-    setTimeout(() => flash.forEach((x) => x.classList.remove("flash")), 4000);
+    scrollPane(el);
   }
 
   // find-in-text: wraps matches in <mark class=hit> by walking text nodes (never via innerHTML)
   let hits = [], hitIdx = -1;
   function find(term) {
     findTerm = term || "";
+    if (findTerm && els.j.hidden) showRuling(true);
     if (els.findIn && els.findIn.value !== findTerm) els.findIn.value = findTerm;
     const body = els.jbody;
     body.querySelectorAll("mark.hit").forEach((m) => m.replaceWith(document.createTextNode(m.textContent)));
@@ -404,7 +447,7 @@ export function mount(root, params) {
         h("button", { type: "button", class: `seg-btn ${m === "suva" ? "on" : ""}`, "aria-pressed": String(m === "suva"), text: t("suva_view"), onclick: () => { mode[lang] = "suva"; renderSummary(lang); } })));
     }
     if (s && !ed && m !== "suva") {
-      actions.append(h("button", { type: "button", class: "btn small", onclick: () => { editing[lang] = { title: s.title || "", text: s.text || "" }; renderSummary(lang); } }, icon("edit", "ic tiny"), t("edit")));
+      actions.append(h("button", { type: "button", class: "btn small", onclick: () => { editing[lang] = { title: s.title || "", text: s.text || "" }; renderSummary(lang); renderActions(); } }, icon("edit", "ic tiny"), t("edit")));
       if (s.status === "approved") actions.append(h("button", { type: "button", class: "btn small ghost", text: t("reopen"), onclick: () => setStatus(lang, "edited") }));
       else actions.append(h("button", { type: "button", class: "btn small ok", onclick: () => setStatus(lang, "approved") }, icon("check", "ic tiny"), t("approve")));
     }
@@ -492,7 +535,12 @@ export function mount(root, params) {
   // an inline (not inline-block) control, so "(E. 5.4.3)." never breaks before the bracket
   function citeLink(n, bad) {
     return h("span", { class: `cite ${bad ? "bad" : ""}`, role: "button", tabindex: "0", title: bad ? t("cite_bad", { n }) : t("cite_tip", { n }), text: n,
-      onclick: () => jumpTo(n), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jumpTo(n); } } });
+      onclick: (e) => mark(e.currentTarget, n), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mark(e.currentTarget, n); } } });
+  }
+  function mark(link, n) {
+    root.querySelectorAll(".cite.on").forEach((x) => x.classList.remove("on"));
+    link.classList.add("on");
+    jumpTo(n);
   }
 
   function diffView(a, b) {
@@ -553,7 +601,7 @@ export function mount(root, params) {
         data.summaries[lang] = r; editing[lang] = null; invalidateLists();
         toast(approve ? t("approved_msg") : t("saved"), "ok");
         if (!alive()) return;
-        renderSummary(lang); layout(); refreshHistory(); loadMeta().catch(() => {});
+        renderSummary(lang); layout(); renderActions(); refreshHistory(); loadMeta().catch(() => {});
       } catch (e) { toast(errText(e), "err"); }
     };
     setTimeout(() => { grow(); counter(); text.focus(); }, 0);
@@ -562,7 +610,7 @@ export function mount(root, params) {
       h("div", { class: "row gap wrap ed-actions" },
         h("button", { type: "button", class: "btn primary", onclick: () => save(false) }, t("save")),
         h("button", { type: "button", class: "btn ok", onclick: () => save(true) }, icon("check", "ic tiny"), t("save_approve")),
-        h("button", { type: "button", class: "btn ghost", text: t("cancel"), onclick: () => { editing[lang] = null; renderSummary(lang); } }),
+        h("button", { type: "button", class: "btn ghost", text: t("cancel"), onclick: () => { editing[lang] = null; renderSummary(lang); renderActions(); } }),
         h("div", { class: "grow" }), cnt));
   }
 
@@ -571,7 +619,7 @@ export function mount(root, params) {
       data.summaries[lang] = await api(`/api/decisions/${encodeURIComponent(id)}/summaries/${lang}/status`, { method: "POST", body: { status } });
       invalidateLists(); toast(status === "approved" ? t("approved_msg") : t("reopened_msg"), "ok");
       if (!alive()) return;
-      renderSummary(lang); layout(); refreshHistory(); loadMeta().catch(() => {});
+      renderSummary(lang); layout(); renderActions(); refreshHistory(); loadMeta().catch(() => {});
     } catch (e) { toast(errText(e), "err"); }
   }
 
@@ -611,14 +659,14 @@ export function mount(root, params) {
       const keep = { ...data.summaries };
       data = fresh;
       for (const l of ["de", "fr"]) { if (editing[l] && keep[l]) data.summaries[l] = keep[l]; else renderSummary(l); }
-      renderRelevance(); layout();
+      renderRelevance(); layout(); renderActions();
       const top = topBar(data.decision); els.top.replaceWith(top); els.top = top;
       if (j.status === "error") for (const l of ["de", "fr"]) if (!editing[l]) els[l].querySelector(".pane-body").prepend(jobError(j));
     } catch (_) { /* ignore */ }
   }));
   offs.push(on("data-changed", async () => {
     if (!data || editing.de || editing.fr || !alive()) return;
-    try { const fresh = await fetchData(); if (!alive()) return; data = fresh; renderRelevance(); renderSummary("de"); renderSummary("fr"); layout(); } catch (_) { /* ignore */ }
+    try { const fresh = await fetchData(); if (!alive()) return; data = fresh; renderRelevance(); renderSummary("de"); renderSummary("fr"); layout(); renderActions(); } catch (_) { /* ignore */ }
   }));
 
   function jobError(j) {
@@ -637,7 +685,7 @@ export function mount(root, params) {
   load();
   return () => {
     offs.forEach((o) => o()); document.removeEventListener("keydown", onKey);
-    window.removeEventListener("beforeunload", beforeUnload); mq.removeEventListener("change", onMq);
-    document.title = "Suva · BGer";
+    window.removeEventListener("beforeunload", beforeUnload);
+    document.title = "Briefcase";
   };
 }

@@ -1,6 +1,6 @@
 // App shell: header, hash router, polling for new results and background jobs.
 import { h, clear, icon, fmtDateTime } from "./util.js";
-import { t, getLang, setLang } from "./i18n.js";
+import { t, getLang, setLang, langs } from "./i18n.js";
 import { S, on, loadMeta, refreshJobs, toast } from "./state.js";
 import * as inbox from "./inbox.js";
 import * as decision from "./decision.js";
@@ -8,6 +8,9 @@ import * as search from "./search.js";
 import * as add from "./add.js";
 import * as validation from "./validation.js";
 import * as log from "./log.js";
+import * as start from "./start.js";
+import * as done from "./done.js";
+import { logoTag } from "./brand.js";
 
 const header = document.getElementById("top");
 const view = document.getElementById("view");
@@ -16,10 +19,10 @@ let current = { name: "", params: {} };
 
 const NAV = [
   ["inbox", "#/", "nav_inbox", "list"],
-  ["search", "#/search", "nav_search", "search"],
   ["add", "#/add", "nav_add", "plus"],
   ["validation", "#/validation", "nav_validation", "chart"],
   ["log", "#/log", "nav_log", "log"],
+  ["search", "#/search", "nav_search", "search"],
 ];
 
 function parseHash() {
@@ -28,11 +31,11 @@ function parseHash() {
   const params = Object.fromEntries(new URLSearchParams(qs || ""));
   const parts = path.split("/").filter(Boolean);
   if (parts[0] === "d" && parts[1]) return { name: "decision", params: { ...params, id: decodeURIComponent(parts[1]) } };
-  const name = { search: "search", add: "add", validation: "validation", log: "log" }[parts[0]] || "inbox";
+  const name = { search: "search", add: "add", validation: "validation", log: "log", start: "start", done: "done" }[parts[0]] || "inbox";
   return { name, params };
 }
 
-const VIEWS = { inbox, decision, search, add, validation, log };
+const VIEWS = { inbox, decision, search, add, validation, log, start, done };
 
 let lastHash = location.hash;
 function route() {
@@ -53,6 +56,8 @@ function route() {
   current = r;
   S.gen++;
   renderHeader();
+  header.hidden = r.name === "start";
+  document.body.classList.toggle("is-start", r.name === "start");
   clear(view);
   view.className = "view view-" + r.name;
   try {
@@ -72,19 +77,18 @@ function renderHeader() {
   const nav = h("nav", { class: "nav", "aria-label": "Navigation" },
     NAV.map(([name, href, key, ic]) => h("a", { href, class: current.name === name ? "on" : "", title: t(key),
       "aria-current": current.name === name ? "page" : null }, icon(ic), h("span", { text: t(key) }))));
+  const langSeg = h("div", { class: "lang-seg", role: "group", "aria-label": t("lang_switch") },
+    langs().map((l) => h("button", { type: "button", class: getLang() === l ? "on" : "", "aria-pressed": String(getLang() === l), text: l.toUpperCase(),
+      onclick: () => {
+        if (getLang() === l) return;
+        if (S.leaveGuard && !S.leaveGuard()) return;
+        S.leaveGuard = null;
+        setLang(l); current.name = ""; route();
+      } })));
   header.append(
-    h("a", { class: "brand", href: "#/" }, h("span", { class: "brand-mark", text: "§" }),
-      h("span", { class: "brand-txt" }, h("b", { text: t("app_title") }), h("small", { text: t("app_sub") }))),
+    h("a", { class: "brand", href: "#/start", "aria-label": "Briefcase" }, logoTag("brand-logo")),
     nav,
-    h("div", { class: "top-right" },
-      jobsBtn,
-      h("button", { class: "lang-btn", type: "button", title: t("lang_switch"),
-        onclick: () => {
-          if (S.leaveGuard && !S.leaveGuard()) return;
-          S.leaveGuard = null;
-          setLang(getLang() === "de" ? "fr" : "de"); current.name = ""; route();
-        } },
-        getLang() === "de" ? "FR" : "DE")),
+    h("div", { class: "top-right" }, jobsBtn, langSeg),
     h("div", { class: "jobs-panel", id: "jobs-panel", hidden: true }),
     h("div", { class: "banner", id: "banner", hidden: true }),
   );
@@ -141,6 +145,7 @@ on("data-changed", () => { if (current.name === "inbox") toast(t("data_updated")
 window.addEventListener("hashchange", route);
 
 async function boot() {
+  if (!location.hash) history.replaceState(null, "", "#/start");
   try { await loadMeta(); } catch (e) { console.error(e); }
   route();
   refreshJobs();

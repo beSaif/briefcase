@@ -1,10 +1,10 @@
 // Triage inbox: every decision of a period, sortable and filterable client-side (2,000+ rows, instant).
 import { h, add, clear, icon, api, saveBlob, fmtDate, debounce, store, caseKey } from "./util.js";
-import { t, getLang, poolLabel, num } from "./i18n.js";
+import { t, getLang, sumLang, poolLabel, num } from "./i18n.js";
 import { S, on, loadList, startJobs, toast, errText, defaultPool } from "./state.js";
 
 const PAGE = 150;
-const DEFAULTS = { pool: "", q: "", band: "all", ch: "", lg: "", sum: "all", ov: "all", sort: "", dir: "" };
+const DEFAULTS = { pool: "", q: "", band: "high", ch: "", lg: "", sum: "all", ov: "all", sort: "", dir: "" };
 const SORTS = [["score", "desc"], ["date", "desc"], ["date", "asc"], ["case", "asc"], ["pub", "desc"]];
 
 export function mount(root, params) {
@@ -20,7 +20,8 @@ export function mount(root, params) {
   const offs = [];
 
   // ---------------------------------------------------------------- skeleton
-  const stats = h("div", { class: "stats" });
+  const stats = h("div", { class: "stats small muted" });
+  const headline = h("div", { class: "headline" });
   const progress = h("div", { class: "progress", hidden: true });
   const poolSel = h("select", { class: "pool-select", "aria-label": t("period"), onchange: () => { f.pool = poolSel.value; f.ch = ""; selected.clear(); load(true); } });
   const qIn = h("input", { type: "search", class: "filter-q", placeholder: t("filter_text"), value: f.q, "aria-label": t("filter_text"),
@@ -34,13 +35,12 @@ export function mount(root, params) {
     opt("generated", t("sum_generated")), opt("edited", t("sum_edited")), opt("open", t("sum_open")), opt("approved", t("sum_approved")));
   const ovSel = h("select", { "aria-label": t("verdict"), onchange: () => { f.ov = ovSel.value; apply(0); } },
     opt("all", t("verdict") + ": " + t("verdict_all")), opt("rel", t("verdict_rel")), opt("irr", t("verdict_irr")), opt("none", t("verdict_none")));
-  // sort control for narrow screens, where the table header is hidden
   const sortSel = h("select", { class: "sort-select", "aria-label": t("sort_by"), onchange: () => { [f.sort, f.dir] = sortSel.value.split(":"); apply(0); } },
     SORTS.map(([k, d]) => opt(`${k}:${d}`, t(`sort_${k}_${d}`))));
   lgSel.value = f.lg; sumSel.value = f.sum; ovSel.value = f.ov;
   const reset = h("button", { type: "button", class: "link-btn", text: t("reset_filters"),
     onclick: () => { Object.assign(f, { ...DEFAULTS, pool: f.pool, sort: f.sort, dir: f.dir }); qIn.value = ""; lgSel.value = ""; sumSel.value = "all"; ovSel.value = "all"; chSel.value = ""; apply(0); } });
-  const count = h("span", { class: "count" });
+  const count = h("span", { class: "count small muted" });
 
   const exportMenu = menu(t("export"), "download", [
     [t("export_view_xlsx"), () => exportView("xlsx")],
@@ -49,44 +49,48 @@ export function mount(root, params) {
     [t("export_approved_zip"), () => download(`/api/export/summaries.zip?pool=${encodeURIComponent(f.pool)}&author=${encodeURIComponent(store("author") || "")}`)],
   ]);
 
+  const moreBox = h("div", { class: "more-filters", hidden: !store("inbox.more") },
+    h("label", { class: "period" }, h("span", { class: "small muted", text: t("period") }), poolSel),
+    chSel, lgSel, sumSel, ovSel, sortSel, reset);
+  const moreBtn = h("button", { type: "button", class: "link-btn more-btn", "aria-expanded": String(!moreBox.hidden),
+    text: moreBox.hidden ? t("more_filters") : t("fewer_filters"),
+    onclick: () => { moreBox.hidden = !moreBox.hidden; store("inbox.more", !moreBox.hidden); moreBtn.textContent = moreBox.hidden ? t("more_filters") : t("fewer_filters"); moreBtn.setAttribute("aria-expanded", String(!moreBox.hidden)); } });
+
   const bulk = h("div", { class: "bulk", hidden: true });
   const empty = h("div", { class: "notice", hidden: true });
-  const thead = h("thead");
-  const tbody = h("tbody");
-  const table = h("table", { class: "grid inbox-grid" }, thead, tbody);
+  const tbody = h("div", { class: "cards", role: "list" });
   const sentinel = h("div", { class: "sentinel" });
   const noRows = h("div", { class: "empty", hidden: true, text: t("no_rows") });
 
   add(root,
     h("section", { class: "inbox-head" },
-      h("div", { class: "row wrap gap" },
-        h("label", { class: "period" }, h("span", { class: "muted", text: t("period") }), poolSel),
-        stats, h("div", { class: "grow" }), exportMenu),
+      h("div", { class: "inbox-head-row" }, headline, exportMenu),
       progress),
     h("section", { class: "filters" },
-      h("div", { class: "row wrap gap" }, h("div", { class: "search-wrap" }, icon("search"), qIn), bandSeg),
-      h("div", { class: "row wrap gap" }, chSel, lgSel, sumSel, ovSel, sortSel, reset, h("div", { class: "grow" }), count)),
+      h("div", { class: "row wrap gap filters-main" }, bandSeg, h("div", { class: "search-wrap" }, icon("search"), qIn), moreBtn),
+      moreBox,
+      h("div", { class: "row wrap gap filters-foot" }, stats, h("div", { class: "grow" }), count)),
     bulk, empty,
-    h("div", { class: "table-wrap" }, table, noRows, sentinel),
+    h("div", { class: "cards-wrap" }, tbody, noRows, sentinel),
     h("p", { class: "kbd muted small", text: t("kbd_hint") }),
   );
-
   const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) more(); }, { rootMargin: "600px" });
   io.observe(sentinel);
 
   // ---------------------------------------------------------------- data
   async function load(resetScroll) {
     renderPools();
-    tbody.replaceChildren(h("tr", {}, h("td", { colspan: 8, class: "muted pad", text: t("loading") })));
+    tbody.replaceChildren(h("div", { class: "muted pad", text: t("loading") }));
     let entry;
     try {
       entry = await loadList(f.pool);
     } catch (e) {
-      if (alive()) tbody.replaceChildren(h("tr", {}, h("td", { colspan: 8, class: "err pad", text: errText(e) })));
+      if (alive()) tbody.replaceChildren(h("div", { class: "err pad", text: errText(e) }));
       return;
     }
     if (!alive()) return;
     items = entry.items;
+    renderPools();
     renderChambers();
     apply(resetScroll ? 0 : null);
   }
@@ -100,6 +104,7 @@ export function mount(root, params) {
     poolSel.value = f.pool;
     const p = pools.find((x) => x.pool === f.pool);
     clear(stats);
+    renderHeadline(p);
     if (p) {
       add(stats, h("span", { text: t("n_decisions", { n: num(p.n) }) }), sep(),
         h("span", { text: t("n_scored", { n: num(p.scored) }) }), sep(),
@@ -112,6 +117,19 @@ export function mount(root, params) {
           h("span", { class: "small muted", text: t("scoring_progress", { done: num(p.scored), n: num(p.n) }) }));
       }
     }
+  }
+
+  function renderHeadline(p) {
+    const n = p ? p.n : items.length;
+    const high = items.filter((r) => r.band === "high");
+    const done = high.filter((r) => r.summary_de === "approved" && r.summary_fr === "approved").length;
+    add(clear(headline),
+      h("p", { class: "eyebrow", text: poolLabel(f.pool) }),
+      h("h1", { text: high.length ? t("head_matter", { k: num(high.length) }) : poolLabel(f.pool) }),
+      h("p", { class: "lead-l", text: t("head_from", { n: num(n) }) }),
+      high.length ? h("div", { class: "done-progress" },
+        h("span", { class: "bar" }, h("i", { style: `width:${(100 * done / high.length).toFixed(1)}%` })),
+        h("span", { class: "muted", text: t("head_done", { a: num(done), k: num(high.length) }) })) : null);
   }
 
   function renderChambers() {
@@ -193,7 +211,6 @@ export function mount(root, params) {
     empty.hidden = scored || !items.length;
     if (!empty.hidden) add(clear(empty), h("b", { text: t("no_triage_title") }), " ", h("span", { text: t("no_triage_body") }));
     noRows.hidden = rows.length > 0 || !items.length;
-    renderHead(key, dir);
     clear(tbody); shown = 0; cursor = -1;
     more();
     renderBulk();
@@ -202,29 +219,6 @@ export function mount(root, params) {
     if (location.hash !== hash) history.replaceState(null, "", hash);
     S.order = { ids: rows.map((r) => r.id), route: hash, label: poolLabel(f.pool) };
     if (scrollTo != null) window.scrollTo(0, scrollTo);
-  }
-
-  function renderHead(key, dir) {
-    const th = (k, label, cls) => {
-      if (!k) return h("th", { class: cls, text: label });
-      const on = key === k;
-      return h("th", { class: `sortable ${cls || ""} ${on ? "on" : ""}`, "aria-sort": on ? (dir === "asc" ? "ascending" : "descending") : "none" },
-        h("button", { type: "button", onclick: () => {
-          if (on) f.dir = dir === "asc" ? "desc" : "asc"; else { f.sort = k; f.dir = k === "case" ? "asc" : "desc"; }
-          f.sort = k; apply(null);
-        } }, label, icon(on && dir === "asc" ? "up" : "down", "ic sort-ic")));
-    };
-    const all = h("input", { type: "checkbox", "aria-label": t("select_all"), checked: rows.length > 0 && rows.every((r) => selected.has(r.id)),
-      onchange: (e) => { for (const r of rows) e.target.checked ? selected.add(r.id) : selected.delete(r.id); apply(window.scrollY); } });
-    thead.replaceChildren(h("tr", {},
-      h("th", { class: "c-sel" }, all),
-      th("score", t("col_score"), "c-score"),
-      th("case", t("col_case"), "c-case"),
-      th("date", t("col_date"), "c-date"),
-      th("pub", t("col_pub"), "c-date c-pub"),
-      th(null, t("col_subject"), "c-subj"),
-      th(null, t("col_summary"), "c-sum"),
-      th(null, t("col_verdict"), "c-ov")));
   }
 
   function more() {
@@ -236,31 +230,31 @@ export function mount(root, params) {
   }
 
   function rowEl(r, i) {
-    const reason = r["explanation_" + getLang()] || r.explanation_de || r.explanation_fr || "";
+    const reason = r["explanation_" + getLang()] || r["explanation_" + sumLang()] || r.explanation_de || r.explanation_fr || "";
     const href = `#/d/${encodeURIComponent(r.id)}`;
-    const tr = h("tr", { class: `${r.override === 0 ? "dim" : ""} ${selected.has(r.id) ? "sel" : ""}`, dataset: { i, id: r.id },
+    const band = r.score == null ? "none" : (r.band || "low");
+    const card = h("div", { class: `rcard band-${band} ${r.override === 0 ? "dim" : ""} ${selected.has(r.id) ? "sel" : ""}`, role: "listitem", dataset: { i, id: r.id },
       onclick: (e) => { if (e.target.closest("input,a,button,label")) return; openRow(r, e); } });
-    add(tr,
-      h("td", { class: "c-sel" }, h("input", { type: "checkbox", "aria-label": r.case_number, checked: selected.has(r.id),
-        onchange: (e) => { e.target.checked ? selected.add(r.id) : selected.delete(r.id); tr.classList.toggle("sel", e.target.checked); renderBulk(); } })),
-      h("td", { class: "c-score" }, scoreBadge(r.score, r.band)),
-      h("td", { class: "c-case" }, h("a", { href, class: "case", text: r.case_number }),
-        h("div", { class: "tags" },
-          h("span", { class: "muted small", text: [r.chamber, (r.language || "").toUpperCase()].filter(Boolean).join(" · ") }),
-          h("span", { class: "muted small m-date", text: "· " + fmtDate(r.decision_date) }),
+    const title = r.title || r.subject_area || "—";
+    const meta = [r.case_number, t("decided", { d: fmtDate(r.decision_date) }), r.published_date ? t("published", { d: fmtDate(r.published_date) }) : null,
+      { de: "Deutsch", fr: "Français", it: "Italiano" }[r.language] || (r.language || "").toUpperCase()].filter(Boolean);
+    add(card,
+      h("label", { class: "rc-sel", title: t("select_all") }, h("input", { type: "checkbox", "aria-label": r.case_number, checked: selected.has(r.id),
+        onchange: (e) => { e.target.checked ? selected.add(r.id) : selected.delete(r.id); card.classList.toggle("sel", e.target.checked); renderBulk(); } })),
+      scoreBadge(r.score, r.band, true),
+      h("div", { class: "rc-body" },
+        h("div", { class: "rc-top" }, h("a", { class: "rc-title", href, text: title }),
           r.starred ? h("span", { class: "tag tag-star", title: t("tag_star_tip"), text: t("tag_star") }) : null,
           r.labelled ? h("span", { class: "tag tag-lab", title: t("tag_labelled_tip"), text: t("tag_labelled") }) : null,
           r.example ? h("span", { class: "tag tag-ex", title: t("tag_example_tip"), text: t("tag_example") }) : null,
-          r.source === "manual" ? h("span", { class: "tag", text: t("tag_manual") }) : null)),
-      h("td", { class: "c-date", text: fmtDate(r.decision_date) }),
-      h("td", { class: "c-date c-pub", text: fmtDate(r.published_date) }),
-      h("td", { class: "c-subj" },
-        h("div", { class: "subj" }, h("b", { text: r.title || r.subject_area || "—" }),
-          r.subject_area && !(r.title || "").startsWith(r.subject_area) ? h("span", { class: "muted", text: " · " + r.subject_area }) : null),
-        reason ? h("div", { class: "reason", title: reason, text: reason }) : null),
-      h("td", { class: "c-sum" }, sumPills(r)),
-      h("td", { class: "c-ov" }, verdictBadge(r.override)));
-    return tr;
+          r.source === "manual" ? h("span", { class: "tag", text: t("tag_manual") }) : null),
+        reason ? h("p", { class: "rc-reason", title: reason, text: reason }) : null,
+        h("div", { class: "rc-meta" }, h("span", { class: `rc-level-txt lvl-${band}`, text: band === "none" ? t("not_scored") : t("band_long_" + band) }),
+          h("span", { text: " · " }), h("span", { class: "case", text: meta[0] }), h("span", { text: " · " + meta.slice(1).join(" · ") }))),
+      h("div", { class: "rc-side" },
+        h("div", { class: "rc-status" }, sumPills(r), verdictBadge(r.override)),
+        h("a", { class: "btn-pill soft", href, text: t("read") })));
+    return card;
   }
 
   function openRow(r, e) {
@@ -300,7 +294,7 @@ export function mount(root, params) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "/") { e.preventDefault(); qIn.focus(); return; }
     if (e.key === "Escape") { qIn.blur(); return; }
-    const trs = tbody.querySelectorAll("tr[data-i]");
+    const trs = tbody.querySelectorAll("[data-i]");
     if (!trs.length) return;
     if (e.key === "j") cursor = Math.min(trs.length - 1, cursor + 1);
     else if (e.key === "k") cursor = Math.max(0, cursor - 1);
