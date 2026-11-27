@@ -61,8 +61,10 @@ def chat(
     cache: bool = True,
     retries: int = 6,
     extra: dict | None = None,
+    cache_only: bool = False,
 ) -> str:
-    """Return the assistant message content. Raises LLMError after retries."""
+    """Return the assistant message content. Raises LLMError after retries.
+    cache_only: answer from var/llm_cache.db or raise LLMError, never call the endpoint (offline re-runs)."""
     model = model or config.LLM_NAME
     body: dict[str, Any] = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
     if json_mode:
@@ -77,6 +79,8 @@ def chat(
             with _usage_lock:
                 usage["cache_hits"] += 1
             return row[0]
+    if cache_only:
+        raise LLMError("not in the LLM cache (cache-only run)")
     if not config.LLM_API_KEY:
         raise LLMError("LLM_API_KEY is not set (see README: LLM_NAME, LLM_BASE_URL, LLM_API_KEY)")
     last = ""
@@ -152,6 +156,8 @@ def chat_json(messages: list[dict], *, attempts: int = 3, **kw) -> Any:
     kw.setdefault("json_mode", True)
     err: Exception | None = None
     for i in range(attempts):
+        if i > 0 and kw.get("cache_only"):
+            break  # a cached reply that does not parse cannot be retried without the endpoint
         text = chat(messages, **{**kw, "cache": kw.get("cache", True) and i == 0})
         try:
             obj = parse_json(text)

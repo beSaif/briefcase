@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-27T15:31:35+00:00",
+ "generated": "2026-11-27T21:08:08+00:00",
  "pool_question": {
   "question": "Does a label's quarter refer to the decision date or the publication date?",
   "matched_labels": 59,
@@ -30,72 +30,76 @@
   "conclusion": "Labels are grouped by decision date: all 59 matched labels were decided inside their quarter, while the publication date falls in the following quarter for many of them. We therefore rank the q2-2026-decided pool (decided 1 Apr - 30 Jun 2026) -> predictions_q2_2026.csv. The 533 q2-2026 decisions published in Q2 but decided in Q1 belong to the Q1 list by this convention; the publication-date pool is ranked separately (predictions_q2_2026_published.csv) with the same model."
  },
  "shipped_configuration": {
-  "description": "L2 logistic regression (C=0.1) over 12 structural features (area_uv, area_iv, area_other_si, area_priv_ins, substantive_si, uv_party, nee, single, moot, starred, five, log_chars); Q3 2025 example summaries as extra positives; Apertus 70B reading of candidates used for the explanation only. Score = 100*sigmoid(logit - t), t = F2-optimal cut on the out-of-fold scores, so score 50 = that cut; bands high >= 50, medium >= 20.",
+  "description": "Apertus 70B decides (decide.py, decide-v1): for every candidate (social-/accident-insurance ruling on the merits or concrete UVG link) it reads the judgement, the structural facts, Suva's base rate for that kind of ruling and the statistical estimate (L2 logistic regression, C=0.1, over 12 structural features: area_uv, area_iv, area_other_si, area_priv_ins, substantive_si, uv_party, nee, single, moot, starred, five, log_chars) as a hint, and returns its probability that Suva writes the ruling up. Score = that probability; ties ordered by the estimate; non-candidates keep the estimate, capped below the cut. List = score >= 10 (the F2-optimal cut on Apertus' probability, chosen on one quarter and applied to the other, in both directions); bands high >= 50, medium >= 10.",
   "held_out": {
    "2025 Q4": {
     "n": 1930,
     "positives": 28,
-    "recall@10": 0.321,
+    "recall@10": 0.286,
     "recall@30": 0.714,
     "recall@50": 0.857,
     "recall@100": 1.0,
-    "precision@10": 0.9,
+    "precision@10": 0.8,
     "precision@30": 0.667,
     "f2@30": 0.704,
-    "threshold": 50.0,
-    "selected": 28,
-    "precision@thr": 0.714,
+    "threshold": 10.0,
+    "selected": 29,
+    "precision@thr": 0.69,
     "recall@thr": 0.714,
-    "f2@thr": 0.714
+    "f2@thr": 0.709,
+    "apertus_decided": 105,
+    "estimate_fallback": 0
    },
    "2026 Q1": {
     "n": 2005,
     "positives": 31,
     "recall@10": 0.258,
-    "recall@30": 0.613,
+    "recall@30": 0.548,
     "recall@50": 0.774,
     "recall@100": 0.935,
     "precision@10": 0.8,
-    "precision@30": 0.633,
-    "f2@30": 0.617,
-    "threshold": 50.0,
-    "selected": 46,
-    "precision@thr": 0.522,
-    "recall@thr": 0.774,
-    "f2@thr": 0.706
+    "precision@30": 0.567,
+    "f2@30": 0.552,
+    "threshold": 10.0,
+    "selected": 57,
+    "precision@thr": 0.439,
+    "recall@thr": 0.806,
+    "f2@thr": 0.691,
+    "apertus_decided": 133,
+    "estimate_fallback": 0
    },
    "pooled": {
-    "recall@10": 0.288,
-    "recall@30": 0.661,
+    "recall@10": 0.271,
+    "recall@30": 0.627,
     "recall@50": 0.813,
     "recall@100": 0.966,
-    "precision@10": 0.85,
-    "precision@30": 0.65,
-    "f2@30": 0.66,
-    "f2@thr": 0.71
+    "precision@10": 0.8,
+    "precision@30": 0.617,
+    "f2@30": 0.628,
+    "f2@thr": 0.7
    },
-   "note": "each labelled quarter scored by the model fitted on the other quarter (exactly the triage rows written for the train pool); F2@thr at score 50, a cut chosen on these same out-of-fold scores (slightly optimistic)"
+   "note": "each labelled quarter scored with the estimate and base rates of the model fitted on the other quarter (exactly the triage rows written for the train pool); F2@thr at score 10"
   },
   "q2_2026_decided": {
    "n": 2096,
-   "score_at_rank_10": 87.0,
-   "score_at_rank_30": 85.1,
-   "n_high": 43,
-   "n_medium": 90
+   "score_at_rank_10": 75.0,
+   "score_at_rank_30": 20.0,
+   "n_high": 29,
+   "n_medium": 12
   },
   "coefficients_standardised": {
-   "substantive_si": 0.761,
-   "area_uv": 0.731,
-   "area_iv": 0.589,
-   "log_chars": 0.326,
-   "area_priv_ins": 0.305,
-   "area_other_si": -0.239,
-   "five": 0.202,
-   "nee": -0.124,
-   "uv_party": 0.122,
-   "single": -0.122,
-   "starred": 0.085,
-   "moot": -0.071
+   "substantive_si": 0.792,
+   "area_uv": 0.56,
+   "area_iv": 0.552,
+   "five": 0.268,
+   "uv_party": 0.223,
+   "area_other_si": -0.22,
+   "log_chars": 0.203,
+   "nee": -0.18,
+   "single": -0.18,
+   "starred": 0.103,
+   "moot": -0.056,
+   "area_priv_ins": -0.012
   }
  },
  "cross_quarter_comparison": {
@@ -193,176 +197,176 @@
     "2026 Q1": {
      "n": 2005,
      "positives": 31,
-     "recall@10": 0.161,
-     "recall@30": 0.548,
-     "recall@50": 0.774,
-     "recall@100": 0.871,
-     "precision@10": 0.5,
-     "precision@30": 0.567,
-     "f2@30": 0.552,
-     "threshold": -1.416,
-     "selected": 79,
-     "precision@thr": 0.329,
-     "recall@thr": 0.839,
-     "f2@thr": 0.64
+     "recall@10": 0.226,
+     "recall@30": 0.516,
+     "recall@50": 0.839,
+     "recall@100": 0.903,
+     "precision@10": 0.7,
+     "precision@30": 0.533,
+     "f2@30": 0.519,
+     "threshold": -2.164,
+     "selected": 93,
+     "precision@thr": 0.301,
+     "recall@thr": 0.903,
+     "f2@thr": 0.645
     },
     "2025 Q4": {
      "n": 1930,
      "positives": 28,
-     "recall@10": 0.321,
-     "recall@30": 0.75,
-     "recall@50": 0.786,
+     "recall@10": 0.357,
+     "recall@30": 0.714,
+     "recall@50": 0.714,
      "recall@100": 1.0,
-     "precision@10": 0.9,
-     "precision@30": 0.7,
-     "f2@30": 0.739,
-     "threshold": -1.45,
-     "selected": 43,
-     "precision@thr": 0.488,
-     "recall@thr": 0.75,
-     "f2@thr": 0.677
+     "precision@10": 1.0,
+     "precision@30": 0.667,
+     "f2@30": 0.704,
+     "threshold": -1.324,
+     "selected": 35,
+     "precision@thr": 0.571,
+     "recall@thr": 0.714,
+     "f2@thr": 0.68
     },
     "pooled": {
-     "recall@10": 0.237,
-     "recall@30": 0.644,
+     "recall@10": 0.288,
+     "recall@30": 0.61,
      "recall@50": 0.78,
-     "recall@100": 0.932,
-     "precision@10": 0.7,
-     "precision@30": 0.633,
-     "f2@30": 0.645,
-     "f2@thr": 0.659
+     "recall@100": 0.949,
+     "precision@10": 0.85,
+     "precision@30": 0.6,
+     "f2@30": 0.611,
+     "f2@thr": 0.663
     }
    },
    "previous + Apertus 70B reading (relevance, principle, UV link) as features": {
     "2026 Q1": {
      "n": 2005,
      "positives": 31,
-     "recall@10": 0.161,
-     "recall@30": 0.548,
-     "recall@50": 0.742,
-     "recall@100": 0.839,
-     "precision@10": 0.5,
-     "precision@30": 0.567,
-     "f2@30": 0.552,
-     "threshold": -1.402,
-     "selected": 81,
-     "precision@thr": 0.321,
-     "recall@thr": 0.839,
-     "f2@thr": 0.634
+     "recall@10": 0.226,
+     "recall@30": 0.516,
+     "recall@50": 0.806,
+     "recall@100": 0.903,
+     "precision@10": 0.7,
+     "precision@30": 0.533,
+     "f2@30": 0.519,
+     "threshold": -1.826,
+     "selected": 67,
+     "precision@thr": 0.373,
+     "recall@thr": 0.806,
+     "f2@thr": 0.654
     },
     "2025 Q4": {
      "n": 1930,
      "positives": 28,
      "recall@10": 0.357,
-     "recall@30": 0.714,
-     "recall@50": 0.821,
+     "recall@30": 0.679,
+     "recall@50": 0.714,
      "recall@100": 1.0,
      "precision@10": 1.0,
-     "precision@30": 0.667,
-     "f2@30": 0.704,
-     "threshold": -1.204,
-     "selected": 34,
-     "precision@thr": 0.618,
-     "recall@thr": 0.75,
-     "f2@thr": 0.719
+     "precision@30": 0.633,
+     "f2@30": 0.669,
+     "threshold": -1.71,
+     "selected": 32,
+     "precision@thr": 0.625,
+     "recall@thr": 0.714,
+     "f2@thr": 0.694
     },
     "pooled": {
-     "recall@10": 0.254,
-     "recall@30": 0.627,
-     "recall@50": 0.779,
-     "recall@100": 0.915,
-     "precision@10": 0.75,
-     "precision@30": 0.617,
-     "f2@30": 0.628,
-     "f2@thr": 0.676
+     "recall@10": 0.288,
+     "recall@30": 0.593,
+     "recall@50": 0.762,
+     "recall@100": 0.949,
+     "precision@10": 0.85,
+     "precision@30": 0.583,
+     "f2@30": 0.594,
+     "f2@thr": 0.674
     }
    },
-   "SHIPPED: 12 structural features, C=0.1": {
+   "statistical estimate alone (12 structural features, C=0.1; Apertus' hint)": {
     "2026 Q1": {
      "n": 2005,
      "positives": 31,
-     "recall@10": 0.258,
+     "recall@10": 0.226,
      "recall@30": 0.613,
-     "recall@50": 0.774,
+     "recall@50": 0.839,
      "recall@100": 0.935,
-     "precision@10": 0.8,
+     "precision@10": 0.7,
      "precision@30": 0.633,
      "f2@30": 0.617,
-     "threshold": -1.515,
-     "selected": 78,
-     "precision@thr": 0.333,
-     "recall@thr": 0.839,
-     "f2@thr": 0.644
+     "threshold": -2.146,
+     "selected": 79,
+     "precision@thr": 0.342,
+     "recall@thr": 0.871,
+     "f2@thr": 0.665
     },
     "2025 Q4": {
      "n": 1930,
      "positives": 28,
      "recall@10": 0.321,
-     "recall@30": 0.714,
-     "recall@50": 0.857,
+     "recall@30": 0.679,
+     "recall@50": 0.821,
      "recall@100": 1.0,
      "precision@10": 0.9,
-     "precision@30": 0.667,
-     "f2@30": 0.704,
-     "threshold": -0.906,
-     "selected": 28,
-     "precision@thr": 0.714,
-     "recall@thr": 0.714,
-     "f2@thr": 0.714
+     "precision@30": 0.633,
+     "f2@30": 0.669,
+     "threshold": -1.211,
+     "selected": 27,
+     "precision@thr": 0.704,
+     "recall@thr": 0.679,
+     "f2@thr": 0.683
     },
     "pooled": {
-     "recall@10": 0.288,
-     "recall@30": 0.661,
-     "recall@50": 0.813,
+     "recall@10": 0.271,
+     "recall@30": 0.644,
+     "recall@50": 0.83,
      "recall@100": 0.966,
-     "precision@10": 0.85,
-     "precision@30": 0.65,
-     "f2@30": 0.66,
-     "f2@thr": 0.679
+     "precision@10": 0.8,
+     "precision@30": 0.633,
+     "f2@30": 0.643,
+     "f2@thr": 0.674
     }
    },
-   "shipped + Apertus 70B reading as features": {
+   "estimate + Apertus 70B reading as features": {
     "2026 Q1": {
      "n": 2005,
      "positives": 31,
      "recall@10": 0.226,
      "recall@30": 0.581,
-     "recall@50": 0.742,
-     "recall@100": 0.935,
+     "recall@50": 0.774,
+     "recall@100": 0.968,
      "precision@10": 0.7,
      "precision@30": 0.6,
      "f2@30": 0.584,
-     "threshold": -1.552,
-     "selected": 93,
-     "precision@thr": 0.312,
-     "recall@thr": 0.935,
-     "f2@thr": 0.668
+     "threshold": -1.816,
+     "selected": 64,
+     "precision@thr": 0.391,
+     "recall@thr": 0.806,
+     "f2@thr": 0.665
     },
     "2025 Q4": {
      "n": 1930,
      "positives": 28,
      "recall@10": 0.357,
-     "recall@30": 0.714,
+     "recall@30": 0.679,
      "recall@50": 0.786,
      "recall@100": 1.0,
      "precision@10": 1.0,
-     "precision@30": 0.667,
-     "f2@30": 0.704,
-     "threshold": -1.102,
-     "selected": 30,
-     "precision@thr": 0.667,
-     "recall@thr": 0.714,
-     "f2@thr": 0.704
+     "precision@30": 0.633,
+     "f2@30": 0.669,
+     "threshold": -1.82,
+     "selected": 31,
+     "precision@thr": 0.613,
+     "recall@thr": 0.679,
+     "f2@thr": 0.664
     },
     "pooled": {
      "recall@10": 0.288,
-     "recall@30": 0.644,
-     "recall@50": 0.763,
-     "recall@100": 0.966,
+     "recall@30": 0.628,
+     "recall@50": 0.78,
+     "recall@100": 0.983,
      "precision@10": 0.85,
-     "precision@30": 0.633,
-     "f2@30": 0.644,
-     "f2@thr": 0.686
+     "precision@30": 0.617,
+     "f2@30": 0.627,
+     "f2@thr": 0.665
     }
    }
   },
@@ -422,22 +426,45 @@
      0.45
     ],
     "verdict": "kept (log_chars feature)"
+   },
+   {
+    "idea": "Apertus decides WITHOUT the statistical estimate in the prompt (facts + base rates only), decide-v1",
+    "pooled": {
+     "recall@30": 0.61,
+     "recall@50": 0.847,
+     "recall@100": 0.966,
+     "precision@10": 0.85
+    },
+    "f2_at_transferred_cut": 0.647,
+    "verdict": "worse than with the estimate (F2 0.70): the estimate is kept as a hint"
+   },
+   {
+    "idea": "Apertus' own yes/no ('entscheid') as the list, decide-v1 with the estimate",
+    "selected": [
+     21,
+     32
+    ],
+    "f2": [
+     0.639,
+     0.545
+    ],
+    "verdict": "too strict: rejects 15 of the 16 invalidity-insurance picks; the list uses its probability >= 10 instead"
    }
   ]
  },
  "q3_sanity_check": {
-  "note": "Q3 2025: only Suva's 23 example summaries are known positives (list incomplete), so only their recall is meaningful; model fitted on Q4+Q1 without the Q3 examples.",
+  "note": "Q3 2025: only Suva's 23 example summaries are known positives (list incomplete), so only their recall is meaningful; Apertus decisions with the estimate fitted on Q4+Q1.",
   "n": 1749,
   "known_positives": 23,
-  "recall@30": 0.522,
+  "recall@30": 0.609,
   "recall@50": 0.652,
   "recall@100": 0.913
  },
  "llm_usage_this_run": {
-  "calls": 0,
-  "cache_hits": 489,
-  "prompt_tokens": 0,
-  "completion_tokens": 0
+  "calls": 740,
+  "cache_hits": 238,
+  "prompt_tokens": 3019810,
+  "completion_tokens": 157371
  },
- "runtime_s": 44
+ "runtime_s": 1181
 }

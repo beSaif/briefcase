@@ -163,8 +163,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     failed = []
-    # 2. triage (suva triage): the model is refitted from the labels; scores do not depend on the LLM,
-    #    the Apertus reading only enriches the explanation of candidate decisions
+    # 2. triage (suva triage): the estimate is refitted from the labels; Apertus decides each candidate (cached),
+    #    and its reading of the legal question goes into the explanation
     t = _step(2, f"triage {a.pool}")
     if offline or a.skip_triage:
         print("   skipped (stored scores are used)")

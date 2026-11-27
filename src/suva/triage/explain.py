@@ -4,9 +4,10 @@ Sentence 1 says what the case is about: the legal question as read by Apertus 70
 for candidates, otherwise chamber / legal area / subject from the bger.ch index.
 Sentence 2 gives the deterministic reasons for or against relevance, including how
 often Suva's legal service wrote up decisions of the same kind in the quarters the
-model was fitted on.  The last sentence is the verdict, generated from the final
-score and the strongest model contributions, so text and score always agree.
-The LLM's own one-line rationale is added only when it points the same way.
+model was fitted on.  For candidates, sentence 3 is Apertus' own reason for its decision
+(decide.py) and the verdict names Apertus as the one who decided, with the statistical
+estimate it read.  Otherwise the verdict comes from the score and the strongest
+contributions of the estimate, so text and score always agree.
 """
 from __future__ import annotations
 
@@ -41,6 +42,7 @@ CHIP = {
     "admitted": ("Beschwerde (teilweise) gutgeheissen", "Recours (partiellement) admis"),
     "authority_appellant": ("Beschwerde des Versicherers/der Behörde", "Recours de l'assureur/de l'autorité"),
     "llm_relevanz": ("Apertus-Lesart: Relevanz {n}/10", "Lecture Apertus: pertinence {n}/10"),
+    "apertus_decision": ("Apertus-Entscheid: {n} %", "Décision Apertus: {n} %"),
     "llm_uv": ("Apertus-Lesart: UV-Bezug {n}/3", "Lecture Apertus: lien LAA {n}/3"),
     "override": ("Expertenentscheid", "Décision de l'expert"),
 }
@@ -81,7 +83,8 @@ def _fmt_chars(n: int) -> str:
     return f"{n:,}".replace(",", "'")
 
 
-def chips(f: dict, vec: dict, contrib: dict, a: dict | None, arts: list, override: dict | None) -> list[dict]:
+def chips(f: dict, vec: dict, contrib: dict, a: dict | None, arts: list, override: dict | None,
+          dec: dict | None = None) -> list[dict]:
     out = []
 
     def add(key, value=None, weight=None, n=None):
@@ -135,7 +138,9 @@ def chips(f: dict, vec: dict, contrib: dict, a: dict | None, arts: list, overrid
     if not f["uv_link"] and f["area"] not in ("uv", "mv"):
         out.append({"key": "no_uv_link", "label_de": "Kein Bezug zur Unfallversicherung",
                     "label_fr": "Aucun lien avec l'assurance-accidents", "weight": None, "value": True})
-    if a:
+    if dec:  # Apertus' decision sets the score; the older reading's 0-10 rating would only confuse next to it
+        add("apertus_decision", dec["p"], n=dec["p"])
+    elif a:
         add("llm_relevanz", a["relevanz"], n=a["relevanz"])
         add("llm_uv", a["uv_bezug"], n=a["uv_bezug"])
     return out
@@ -290,14 +295,27 @@ def _verdict(score: float, band: str, top_pos: list[str], top_neg: list[str], la
     return f"{head}; déterminant: {', '.join(top_pos)}." if top_pos else head + "."
 
 
+def _apertus_verdict(score: float, band: str, est: float | None, lang: str) -> str:
+    s = _score_txt(score)
+    e = "" if est is None else (f"; statistische Schätzung {_score_txt(est)} %" if lang == "de"
+                                 else f"; estimation statistique {_score_txt(est)} %")
+    if lang == "de":
+        lvl = {"high": "hohe", "medium": "mittlere", "low": "geringe"}[band]
+        return f"Entscheid von Apertus: {lvl} Relevanz (Score {s}{e})."
+    lvl = {"high": "élevée", "medium": "moyenne", "low": "faible"}[band]
+    return f"Décision d'Apertus: pertinence {lvl} (score {s}{e})."
+
+
 def explanations(d: dict, f: dict, a: dict | None, chip_list: list[dict], score: float, band: str,
-                 override: dict | None, rates: dict | None = None) -> tuple[str, str]:
+                 override: dict | None, rates: dict | None = None, dec: dict | None = None,
+                 est: float | None = None) -> tuple[str, str]:
     weighted = [c for c in chip_list if c.get("weight") is not None]
     pos = sorted((c for c in weighted if c["weight"] > 0.2), key=lambda c: -c["weight"])[:3]
     neg = sorted((c for c in weighted if c["weight"] < -0.2), key=lambda c: c["weight"])[:2]
     # the LLM's rationale is shown only when it points the same way as the score
-    llm_agrees = a is not None and ((band == "high" and a["relevanz"] >= 6) or (band == "low" and a["relevanz"] <= 4)
-                                    or (band == "medium" and 4 <= a["relevanz"] <= 7))
+    llm_agrees = dec is None and a is not None and (
+        (band == "high" and a["relevanz"] >= 6) or (band == "low" and a["relevanz"] <= 4)
+        or (band == "medium" and 4 <= a["relevanz"] <= 7))
     out = []
     for lang in ("de", "fr"):
         parts = []
@@ -317,10 +335,16 @@ def explanations(d: dict, f: dict, a: dict | None, chip_list: list[dict], score:
         else:
             parts.append(_context(d, f, lang))
         parts.append(_reasons(f, lang, rates))
-        if llm_agrees and not override:
+        why = (dec or {}).get("begruendung_de" if lang == "de" else "justification_fr") or ""
+        if dec and why and not override:
+            parts.append(_first_sentence(clean_llm_text(why, lang)))
+        elif llm_agrees and not override:
             parts.append(_first_sentence(clean_llm_text(a["begruendung_de"] if lang == "de" else a["justification_fr"], lang)))
         labels = "label_de" if lang == "de" else "label_fr"
-        parts.append(_verdict(score, band, [c[labels] for c in pos], [c[labels] for c in neg], lang))
+        if dec and not override:
+            parts.append(_apertus_verdict(score, band, est, lang))
+        else:
+            parts.append(_verdict(score, band, [c[labels] for c in pos], [c[labels] for c in neg], lang))
         parts = [p for p in parts if p]
         if len(parts) > 4:  # keep 2-4 sentences: drop the LLM rationale first
             parts = parts[:2] + parts[-2:] if not override else parts[:3] + parts[-1:]

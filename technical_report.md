@@ -13,12 +13,12 @@ picks about 30 that matter for accident insurance and summarises each in German 
 a review tool for that work. It scores every decision from 0 to 100 and explains the score in German
 and French. It writes both summaries in Suva's house style with Apertus v1.5 70B and checks every
 cited consideration, article and outcome against the judgement. The lawyer then edits, approves,
-overrules and exports in Suva's formats. The score comes from a small logistic model over structural
-features, fitted on Suva's two complete quarterly lists. Letting Apertus rank decisions did not do
-better out of sample, so Apertus reads the candidates and writes the explanations and summaries but
-does not set the score. Out of sample, our top 30 contains 20 of Suva's 28 decisions for 2025 Q4 and
-19 of 31 for 2026 Q1. That is a recall@30 of 0.66, against 0.59 for ranking by subject area and 0.49
-for the keyword "Suva"; recall@100 is 0.97. We also summarised 43 judgements whose human summary the
+overrules and exports in Suva's formats. Apertus makes the relevance call: rules pick
+the 6 % of decisions worth reading, and Apertus reads each with its structural facts and the estimate
+of a small statistical model fitted on Suva's two complete quarterly lists; its probability that Suva
+writes the ruling up is the score. Out of sample, our top 30 contains 20 of Suva's 28 decisions for 2025 Q4 and
+17 of 31 for 2026 Q1. That is a recall@30 of 0.63, against 0.59 for ranking by subject area and 0.49
+for the keyword "Suva"; recall@100 is 0.97, and F2 on the submitted list is 0.70. We also summarised 43 judgements whose human summary the
 pipeline never saw. None of the 299 consideration numbers cited in those summaries is missing from
 its judgement, and all 86 texts state the outcome correctly (one confirmed by hand). Content is
 weaker: a development audit of the final top-10 summaries found an error or omission in each of
@@ -45,24 +45,23 @@ At runtime the container talks only to the Apertus endpoint (dashed: candidate d
 1. **Evidence (all 7,780 decisions, deterministic).** Subject area (accident, invalidity, other
    social, private insurance), merits or inadmissible, single judge, five-judge panel, leading case
    (BGE), Suva or another accident insurer as a party, UVG/ATSG citations, length.
-2. **Apertus reading (489 candidates, 6.3 %).** Apertus 70B reads rulings on the merits in accident,
-   military, invalidity or private insurance, and any decision with a concrete accident-insurance
-   link. All 59 labelled decisions are in this set. It returns the legal question in DE and FR, a
-   one-line rationale and a relevance estimate.
-3. **Score.** L2 logistic regression (C = 0.1) over 12 structural features, fitted on Suva's 2025 Q4
-   and 2026 Q1 lists, with the 23 Q3 2025 example summaries as extra positives. The score is
-   100 · sigmoid(logit − t). Here t is the F2-optimal cut on out-of-fold scores, so 50 is the
-   "relevant" cut. Bands: high ≥ 50, medium ≥ 20. Largest standardised weights: merits ruling in
-   social insurance 0.76, accident insurance 0.73, invalidity insurance 0.59, log length 0.33.
-4. **Explanation.** DE and FR text (Apertus's legal question for candidates, rule-based text
-   otherwise) and evidence chips for the features that moved the score.
-5. **Showing the calculation.** In the decision view, "How we got this score" recomputes the score
-   from the fitted model (`GET /api/decisions/{id}/score-breakdown`). It shows the typical ruling's
-   score, each factor's weight (coefficient × standardised deviation from the training mean), the
-   formula with its numbers, and a check that the result equals the stored score. Next to it is the
-   held-out track record: for each score range, how many 2025 Q4 / 2026 Q1 rulings (each scored by
-   the model that had not seen its quarter) were on Suva's list. Example: 26 of 46 at 90–100,
-   18 of 28 at 50–90, and none of the 59 picks scored under 20.
+2. **Candidates (rules, 489 decisions, 6.3 %).** Rulings on the merits in accident, military,
+   invalidity or private insurance, or with a concrete accident-insurance link; all 59 labelled
+   decisions are among them. Apertus reads only these; the rest are never relevant.
+3. **Statistical estimate (the hint).** L2 logistic regression (C = 0.1) over 12 structural
+   features, fitted on Suva's 2025 Q4 and 2026 Q1 lists; largest weights: merits ruling in social
+   insurance, accident insurance, invalidity insurance.
+4. **Apertus decides (`decide.py`).** Apertus 70B reads Suva's criteria, the judgement, the
+   structural facts, Suva's pick rate for that kind of ruling and the estimate, marked as a hint to
+   overrule when the content says otherwise, and returns its probability (0–100) that Suva writes
+   the ruling up, with a reason. **That probability is the score**; ties go by the estimate, which
+   non-candidates keep (capped at 9.99). List: score ≥ 10, the F2-optimal cut transferred between
+   the labelled quarters. Bands: high ≥ 50, medium ≥ 10.
+5. **Explanation.** DE and FR: the legal question (Apertus, `assess.py`), the structural reasons,
+   Apertus's reason and its verdict with the estimate it read; chips for what moved the estimate.
+6. **Showing the calculation.** "How we got this score" says who set it and recomputes the estimate
+   factor by factor. Held-out track record: 16 of 26 picked at 80–100, 18/27 at 50–80, 11/33 at
+   10–50, 14/3,849 under 10.
 
 **Which "Q2".** 59 of the 60 entries on Suva's list match a Federal Supreme Court decision. All 59
 fall in their quarter by *decision* date, but only 39 by *publication* date. So the submitted list
@@ -72,27 +71,23 @@ ranks the 2,096 decisions *decided* from 1 April to 30 June 2026. As a hedge,
 *Table 1. Held-out ranking: each labelled quarter is scored by a model fitted on the other quarter
 only (`results/triage_eval.json`). 2025 Q4: 1,930 decisions, 28 relevant; 2026 Q1: 2,005, 31 relevant.*
 
-| Ranking | R@30 Q4 | R@30 Q1 | R@30 pooled | R@50 | R@100 | P@10 |
+| Ranking | R@30 Q4 | R@30 Q1 | R@30 pooled | R@50 | R@100 | F2 list |
 | --- | --- | --- | --- | --- | --- | --- |
-| Keyword "Suva" (most mentions first) | 0.50 | 0.48 | 0.49 | 0.51 | 0.53 | 0.70 |
-| Subject area accident insurance | 0.71 | 0.48 | 0.59 | 0.73 | 0.73 | 0.70 |
-| 21-feature evidence vector (earlier version) | 0.75 | 0.55 | 0.64 | 0.78 | 0.93 | 0.70 |
-| … + Apertus reading as features | 0.71 | 0.55 | 0.63 | 0.78 | 0.92 | 0.75 |
-| **Shipped: 12 structural features** | **0.71** (20) | **0.61** (19) | **0.66** | **0.81** | **0.97** | **0.85** |
-| Shipped + Apertus reading as features | 0.71 | 0.58 | 0.64 | 0.76 | 0.97 | 0.85 |
+| Keyword "Suva" (most mentions first) | 0.50 | 0.48 | 0.49 | 0.51 | 0.53 | 0.45 |
+| Subject area accident insurance | 0.71 | 0.48 | 0.59 | 0.73 | 0.73 | 0.65 |
+| Statistical estimate alone (12 structural features) | 0.68 | 0.61 | 0.64 | 0.83 | 0.97 | 0.67 |
+| Apertus decides, without the estimate in the prompt | 0.71 | 0.52 | 0.61 | 0.85 | 0.97 | 0.65 |
+| **Shipped: Apertus decides, estimate as hint** | **0.71** (20) | **0.55** (17) | **0.63** | **0.81** | **0.97** | **0.70** |
 
-R@50, R@100 and P@10 are pooled over both quarters. At the score-50 cut the model selects 28
-decisions in Q4 (precision 0.71, recall 0.71) and 46 in Q1 (precision 0.52, recall 0.77). The pooled
-F2 at that cut is 0.71, which is slightly optimistic because the cut was chosen on these scores.
-With the cut taken from the other quarter, F2 is 0.68. On 2025 Q3, only Suva's 23 example summaries
-are known to be relevant: 12 of them are in the top 30 and 21 in the top 100. For Q2 2026, 43
-decisions score high and 90 medium; the score at rank 30 is 85.1.
+R@50, R@100 pooled; "F2 list" uses the other quarter's cut; one case = 0.017 recall (95 % interval on
+R@30 about ±0.12). At score ≥ 10: 29 selected in Q4 (precision 0.69, recall 0.71), 57 in Q1 (0.44,
+0.81). 2025 Q3: 14 of Suva's 23 examples in the top 30. Q2 2026: 29 high + 12 medium = 41 listed,
+against about 34 relevant expected by the estimate (F2 favours a somewhat longer list).
 
-**Why Apertus does not set the score.** Accident-insurance rulings on the merits fill the top ranks,
-and inside that block Suva's choice is hard to predict from the text. Suva selected 20 of the 26
-such rulings decided in Q4 and 23 of the 44 in Q1, and near-identical cases land on both sides.
-Table 2 shows how text-based signals order this block: none beats judgement length. In Table 1,
-adding the Apertus reading as features lowered recall@30.
+**What Apertus adds.** Inside the accident-insurance merits block Suva picked 20 of 26 rulings in
+Q4 and 23 of 44 in Q1. Apertus follows the estimate (rank correlation 0.8), overrules it where it
+reads the case differently, and gives the best F2. Its own yes/no is too strict for the list (F2
+0.59). Without the structural evidence it did no better than judgement length (Table 2).
 
 *Table 2. Ordering inside the accident-insurance merits block: ROC AUC with 2025 Q4 / 2026 Q1 as the
 held-out quarter (0.5 = chance).*
@@ -184,7 +179,7 @@ triage fit as labels (weight 3) and fix that decision's own score.
 
 ![Figure 2: decision view](docs/report/ui-decision.png)
 
-*Figure 2. Decision view for the top-ranked Q2 decision: score 97 with explanation, evidence chips and
+*Figure 2. Decision view for 8C_137/2025 (score from before Apertus decided): explanation, evidence chips and
 verdict buttons; below, the judgement next to the German and French drafts (references are links).
 More screenshots, including the inbox: `docs/screenshots/`.*
 
@@ -228,13 +223,14 @@ search and exports work; explanations of new decisions fall back to rule-based t
 | Call | When | Input | Output (max tokens) |
 | --- | --- | --- | --- |
 | Triage reading | each of 489 candidates | German prompt: Suva lawyer role, relevance criteria, key statements from Q3 2025 examples (nothing from the evaluation quarters); judgement | JSON: legal question DE/FR, rationale, relevance (700) |
+| **Triage decision (sets the score)** | each of 489 candidates | same criteria; structural facts in words, Suva's pick rate for that kind of ruling, the statistical estimate as a hint; judgement | JSON: decision, probability 0–100, reason DE/FR (400) |
 | Case note | per summary | instructions, judgement | JSON note: points with consideration number and verbatim quote (2,000) |
 | Writer DE, FR | per summary, parallel | style rules, 4 few-shots, terms, checked note, judgement | summary (1,600) |
 | Repair | only on verification problems | summary, list of problems | JSON span edits (900) |
 
 All calls use temperature 0; a degenerate writer output is retried once at 0.3. Every request is
 cached in `var/llm_cache.db` under its full content, so local re-runs reproduce the same outputs for
-free. Prompts: `src/suva/triage/assess.py`, `src/suva/summarize/prompts.py`.
+free. Prompts: `src/suva/triage/assess.py`, `src/suva/triage/decide.py`, `src/suva/summarize/prompts.py`.
 
 **Apertus as judge was not informative.** We ran a blind comparison in both orders. Apertus preferred
 our summaries over Suva's own (DE: 4 wins, 0 losses, 39 ties or order-dependent; FR: 19, 0, 23). It
@@ -277,18 +273,21 @@ they would be Suva's internal records. `.env`, `var/` and model weights are git-
 ## 5. Limitations
 
 **Triage.**
-- About one in three of Suva's choices is not in our top 30 (held-out recall@30 0.66; 0.61 for Q1
-  2026). The top 50 holds 0.81 of them and the top 100 0.97.
-- Of the 20 held-out misses, 16 are invalidity-insurance rulings on the merits (ranks 33–116). The
-  other 4 are accident-insurance rulings at ranks 33–41 (all in Q1 2026).
-- Q2 2026 has 38 accident-insurance rulings on the merits (by our features) for about 30 places.
-  Inside that block, length is the best tie-breaker we found.
-- The model rests on 59 positives from two quarters. If Suva's priorities changed in Q2, the
-  structural features will not see it.
+- More than one in three of Suva's choices is not in our top 30 (held-out recall@30 0.63; 0.55 for
+  Q1 2026). The top 50 holds 0.81 of them and the top 100 0.97. Letting Apertus decide costs about
+  one case at recall@30 against the estimate alone, which is within noise, and gains F2 on the list.
+- Of the 22 held-out misses, 16 are invalidity-insurance rulings on the merits (ranks 34–117), which
+  Apertus rates 5–12 %. The other 6 are accident-insurance rulings at ranks 36–42 (all in Q1 2026),
+  which Apertus put at 10 %: on the list, but below the top 30.
+- Apertus's probabilities are coarse (17 Q2 rulings share 75), so the statistical estimate orders
+  rulings inside a value. Q2 2026 has 38 accident-insurance rulings on the merits for about 30
+  places; 37 of them are on the list.
+- The estimate rests on 59 positives from two quarters. If Suva's priorities changed in Q2, the
+  structural features will not see it; Apertus reads the content but still sees the estimate.
 
 **Summaries.**
 - **Audit of the top 10.** An AI-assisted development audit (not a lawyer's review, not product
-  output) read the ten top-ranked Q2 judgements against their DE and FR summaries after the final
+  output) read the ten top-ranked Q2 judgements (ranking before Apertus decided; five are still in the top 10) against their DE and FR summaries after the final
   hardening and regeneration (`docs/audit/top10_audit.md`; labelled error set `review_notes.json`).
   It lists at least one error or omission in each of the 20 texts (17 have an entry in the labelled
   set): real figures or dates in the wrong context ("ab September 2016 eine halbe und ab September
@@ -325,7 +324,7 @@ they would be Suva's internal records. `.env`, `var/` and model weights are git-
 
 **Hardware and runtime.** Everything except the model ran on a laptop (Intel i5-1334U, 12 threads,
 14 GB RAM, no GPU), on Linux with Python 3.14 via `uv` (Python ≥ 3.11 is required; the image uses
-3.13). Apertus ran on the CSCS/Keera gateway. No random seeds are involved: the logistic regression
+3.13). Apertus ran on the CSCS/Keera gateway. No random seeds are involved: the statistical estimate
 is deterministic, and model calls use temperature 0 and are cached. The exact commit is the one that
 contains this PDF (`git log -1 -- TeamName_Report.pdf`); the PDF is built from this file with
 `uv run python docs/report/build_pdf.py`.
@@ -363,14 +362,15 @@ uv run suva run --top 30     # with a key: DB, triage, DE+FR summaries of the to
 
 | Result | Command | Key | Time |
 | --- | --- | --- | --- |
-| Table 1 shipped row, score-50 cut, Q3 check | `uv run suva triage --eval --no-llm` | no | ~30 s |
-| Table 1 Apertus rows | `uv run suva triage --eval` | yes | gateway-bound |
+| Table 1 estimate rows and baselines | `uv run suva triage --eval --no-llm` | no | ~30 s |
+| Table 1 shipped row, Q3 check | `uv run suva triage --eval` | yes (or `var/llm_cache.db`) | ~20 min, 489 decisions |
 | Q2 ranking with explanations | `uv run suva triage --pool q2-2026-decided --pool q2-2026` | yes | gateway-bound |
 | Table 3 | `uv run suva summarize --eval --set test --baseline` (see `--help`) | yes | ~1.1 M prompt tokens |
 
-We ran the first row on a separate copy without a key. It reproduced the committed held-out
-figures and Q2 scores exactly; `--no-llm` changes only explanation texts and leaves the committed CSV
-alone. Per-case summary scores are in `summary_eval.json` (`final_per_case`). The Table 2 AUCs come
+`--no-llm` never calls the endpoint: it reuses Apertus decisions from `var/llm_cache.db` and scores
+any other candidate by the estimate (marked "estimate only" in the model column); it leaves the
+committed CSV alone. With the cache, a re-run reproduces the shipped figures exactly (the 238
+held-out decisions of our validation run came back from the cache unchanged). Per-case summary scores are in `summary_eval.json` (`final_per_case`). The Table 2 AUCs come
 from exploratory scripts that are not in the CLI; `triage_eval.json` records only the results.
 
 ### Rebuilding the data from source

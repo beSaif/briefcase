@@ -187,7 +187,7 @@ td code, th code { font-size: 0.92em; }
 figure { margin: 4pt 0 2pt; break-inside: avoid; text-align: center; }
 figure img { max-width: 100%; }
 figure.fig-wide img { width: 100%; }
-figure.fig-shot img { width: 94%; border: 0.6pt solid #c3cbd6; }
+figure.fig-shot img { width: 84%; border: 0.6pt solid #c3cbd6; }
 div.raw { break-inside: avoid; margin: 4pt 0 2pt; }
 div.raw p[align="center"] { display: flex; justify-content: space-between; align-items: flex-start; margin: 0; }
 div.raw img { border: 0.6pt solid #c3cbd6; }

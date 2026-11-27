@@ -1,25 +1,27 @@
-"""Relevance triage: evidence -> logistic score -> explanation (+ Apertus reading of the candidates).
+"""Relevance triage: Apertus 70B decides; rules pick what it reads; a small statistical estimate is its hint.
 
 Pipeline per decision
   1. features.extract      deterministic evidence (legal area, parties, Suva, outcome, panel, BGE flag, length ...)
-  2. model.Model           small L2 logistic regression over features.MODEL_FEATURES, fitted on Suva's complete
-                           2025 Q4 / 2026 Q1 lists (+ the Q3 2025 example summaries as extra positives
-                           + expert overrides)
-  3. assess.assess         Apertus 70B reading of the ~6 % candidates (accident / invalidity / private insurance
-                           judgements on the merits, or anything with a concrete UVG link): states the legal question
-                           in DE and FR for the explanation.  It does NOT enter the score: none of the LLM readings we
-                           tried (two rubrics, 70B and 70B-thinking, listwise in-context rating) ranked better than the
-                           structural model on the held-out quarter (results/triage_eval.json).
-  4. explain               DE/FR explanation + evidence chips; triage row via store.upsert_triage
+                           and the candidate rule (features.is_candidate: a social-/accident-insurance ruling on the
+                           merits, or anything with a concrete UVG link; ~6 % of decisions, all 59 labelled ones)
+  2. model.Model           the statistical estimate: L2 logistic regression over features.MODEL_FEATURES, fitted on
+                           Suva's complete 2025 Q4 / 2026 Q1 lists (+ expert overrides); a calibrated probability
+  3. assess.assess         Apertus reading of each candidate: the legal question in DE and FR (explanation text)
+  4. decide.decide         Apertus decision for each candidate: it reads the judgement, the structural facts, Suva's
+                           base rate for that kind of ruling and the estimate (as a hint), and returns its probability
+                           that Suva writes the ruling up.  That probability IS the score.
+  5. explain               DE/FR explanation + evidence chips; triage row via store.upsert_triage
 
-Score scale: score = 100 * sigmoid(logit - t), where t is the F2-optimal cut on the out-of-fold scores of the
-labelled quarters.  50 is therefore the validated "relevant" cut; band high >= 50, medium >= 20, low < 20.
+Score: candidates = Apertus' probability (0-100; ties ordered by the estimate); decisions that are not candidates
+are never read and keep the estimate, capped below the list cut.  Bands: high >= 50, medium >= 10.  10 is the
+F2-optimal cut on Apertus' probability, chosen on one labelled quarter and applied to the other, in both directions.
+If Apertus is unreachable a candidate falls back to the estimate (marked in the model column).
 
 Leakage rules
   * a train-pool decision decided in 2025 Q4 is scored by a model fitted on the 2026 Q1 labels only (and vice
-    versa); Q3 2025 decisions by a model that never saw the Q3 example summaries;
+    versa), and Apertus sees that model's estimate and base rates; Q3 2025 decisions by the model fitted on both;
   * Q2 2026 decisions use the production model fitted on both labelled quarters;
-  * the LLM prompt contains no Q4/Q1 material (see assess.py), and the LLM does not change any score.
+  * the prompts contain no Q4/Q1 decision (see assess.py, decide.py).
 Expert overrides (overrides table) are added as labelled rows (weight OVERRIDE_WEIGHT) to every fit and pin the
 overridden decision's own score (relevant -> >= 90, not relevant -> <= 5, or the expert's own score).
 """
@@ -35,7 +37,7 @@ import time
 from pathlib import Path
 
 from .. import config, llm, store
-from . import assess, explain, features as F
+from . import assess, decide, explain, features as F
 from .model import C_DEFAULT, Model
 
 QUARTERS = {"2025 Q4": ("2025-10-01", "2025-12-31"), "2026 Q1": ("2026-01-01", "2026-03-31")}
@@ -46,12 +48,14 @@ EVAL_PATH = config.RESULTS_DIR / "triage_eval.json"
 CSV_PATH = config.RESULTS_DIR / "predictions_q2_2026.csv"
 CSV_PUBLISHED_PATH = config.RESULTS_DIR / "predictions_q2_2026_published.csv"
 OVERRIDE_WEIGHT = 3.0
-USE_Q3_EXAMPLES = True        # the Q3 2025 example summaries are extra positives (no Q3 negatives are known)
-BAND_MEDIUM = 20.0
+# The Q3 2025 example summaries are not used as extra positives: without Q3 negatives they inflate the estimate,
+# which Apertus reads as a probability.  (Held-out effect on the estimate alone: recall@30 0.66 -> 0.64, 1 case.)
+USE_Q3_EXAMPLES = False
+BAND_MEDIUM = 10.0            # the list cut: F2-optimal on Apertus' probability, transferred between the quarters
 BAND_HIGH = 50.0
 SLIM = ("id", "case_number", "decision_date", "published_date", "chamber", "subject_area", "title", "starred",
         "language", "chars")
-MODEL_VERSION = "triage-v3"
+MODEL_VERSION = "triage-v4"
 
 
 # ====================================================================== preparation
@@ -92,6 +96,37 @@ def run_llm(c, prep: dict[str, dict], progress: str | None = "llm") -> None:
                 print(f"  LLM failed for {prep[i]['d']['case_number']}: {str(a)[:160]}", file=sys.stderr)
     if progress:
         print(f"[llm] {len(todo)} readings in {time.time() - t:.0f}s  usage={llm.usage}", flush=True)
+
+
+def run_decide(c, prep: dict[str, dict], ids: list[str], b: dict, progress: str | None = "decide",
+               cache_only: bool = False) -> None:
+    """Apertus decision for every candidate among `ids` (cached), with the estimate and base rates of the model that
+    may score it (model_key).  Failures are kept as None (the row then falls back to the estimate).
+    cache_only (--no-llm): reuse decisions from var/llm_cache.db, never call the endpoint."""
+    todo = [i for i in ids if prep[i]["cand"] and "dec" not in prep[i]]
+    if not todo:
+        return
+    t = time.time()
+    for k in range(0, len(todo), 200):
+        chunk = todo[k:k + 200]
+        rows = {r["id"]: r for r in _fetch(c, chunk)}
+
+        def one(i):
+            m = b[model_key(prep[i])]
+            return decide.decide(rows[i], prep[i]["f"], m.meta.get("rates"), m.proba(prep[i]["x"]), cache_only)
+        res = llm.pmap(one, chunk, progress=progress)
+        for i, a in zip(chunk, res):
+            prep[i]["dec"] = None if isinstance(a, Exception) else a
+            if isinstance(a, Exception) and not cache_only:
+                print(f"  Apertus decision failed for {prep[i]['d']['case_number']}: {str(a)[:160]}", file=sys.stderr)
+    if cache_only:
+        miss = sum(1 for i in todo if prep[i]["dec"] is None)
+        if miss:
+            print(f"[decide] --no-llm: {miss} of {len(todo)} candidates have no cached Apertus decision and are scored "
+                  f"by the estimate (model column: 'estimate only')", flush=True)
+        return
+    if progress:
+        print(f"[decide] {len(todo)} decisions in {time.time() - t:.0f}s  usage={llm.usage}", flush=True)
 
 
 # ====================================================================== labels / training data
@@ -198,12 +233,28 @@ def to_score(logit: float, cal: dict) -> float:
     return 100.0 / (1.0 + math.exp(-z)) if z > -50 else 0.0
 
 
+def estimate_score(p: dict, m: Model, cal: dict) -> float:
+    """The statistical estimate on the score scale; for a decision Apertus does not read (not a candidate) it is
+    capped just below the list cut, so the rules, not the estimate, keep it off the list."""
+    est = round(to_score(m.logit(p["x"]), cal), 2)
+    return est if p["cand"] else min(est, NOT_READ_CAP)
+
+
+NOT_READ_CAP = round(BAND_MEDIUM - 0.01, 2)
+
+
 def score_prepared(p: dict, b: dict, cal: dict, ovr: dict | None) -> dict:
     key = model_key(p)
     m = b[key]
     logit = m.logit(p["x"])
-    score = round(to_score(logit, cal), 2)
-    used = f"{MODEL_VERSION} {key}"
+    est = estimate_score(p, m, cal)
+    dec = p.get("dec")
+    if dec:
+        score, used = float(dec["p"]), f"{MODEL_VERSION} {key} + {decide.MODEL} decision"
+    elif p["cand"]:
+        score, used = est, f"{MODEL_VERSION} {key} estimate only (Apertus decision unavailable)"
+    else:
+        score, used = est, f"{MODEL_VERSION} {key} not a candidate (estimate)"
     if ovr:  # expert verdict pins the decision's own score
         if ovr.get("score") is not None:
             score = float(ovr["score"])
@@ -212,11 +263,13 @@ def score_prepared(p: dict, b: dict, cal: dict, ovr: dict | None) -> dict:
         used += " + expert override"
     band = explain.band_of(score, {"high": BAND_HIGH, "medium": BAND_MEDIUM})
     a = p.get("llm")
-    chip_list = explain.chips(p["f"], p["vec"], m.contributions(p["x"]), a, p["arts"], ovr)
-    de, fr = explain.explanations(p["d"], p["f"], a, chip_list, score, band, ovr, m.meta.get("rates"))
+    chip_list = explain.chips(p["f"], p["vec"], m.contributions(p["x"]), a, p["arts"], ovr, dec)
+    de, fr = explain.explanations(p["d"], p["f"], a, chip_list, score, band, ovr, m.meta.get("rates"), dec,
+                                  round(100.0 * m.proba(p["x"]), 1))
     return {"id": p["d"]["id"], "score": score, "band": band, "logit": logit,
-            "rule_score": round(100.0 * m.proba(p["x"]), 2),  # raw model probability (before the score mapping)
-            "llm_score": (a["relevanz"] * 10.0 if a else None), "explanation_de": de, "explanation_fr": fr,
+            "rule_score": round(100.0 * m.proba(p["x"]), 2),  # the statistical estimate (probability, uncapped)
+            "llm_score": (float(dec["p"]) if dec else None),  # Apertus' decision probability
+            "explanation_de": de, "explanation_fr": fr,
             "signals": chip_list, "model": used + (f" + {assess.MODEL} reading" if a else "")}
 
 
@@ -298,6 +351,12 @@ TRIED_OFFLINE = [
      "auc_within_uv_merits": [0.73, 0.52], "auc_within_iv_merits": [0.55, 0.35], "verdict": "inconsistent sign: noise"},
     {"idea": "Judgement length alone (for comparison)", "auc_within_uv_merits": [0.65, 0.73],
      "auc_within_iv_merits": [0.56, 0.45], "verdict": "kept (log_chars feature)"},
+    {"idea": "Apertus decides WITHOUT the statistical estimate in the prompt (facts + base rates only), decide-v1",
+     "pooled": {"recall@30": 0.61, "recall@50": 0.847, "recall@100": 0.966, "precision@10": 0.85},
+     "f2_at_transferred_cut": 0.647, "verdict": "worse than with the estimate (F2 0.70): the estimate is kept as a hint"},
+    {"idea": "Apertus' own yes/no ('entscheid') as the list, decide-v1 with the estimate",
+     "selected": [21, 32], "f2": [0.639, 0.545], "verdict": "too strict: rejects 15 of the 16 invalidity-insurance "
+                                                           "picks; the list uses its probability >= 10 instead"},
 ]
 
 
@@ -341,8 +400,8 @@ def evaluate(prep, lab, q3ex, verbose=True) -> dict:
         "previous configuration: 21-feature evidence vector, C=0.3": (lambda p: p["vec"], 0.3),
         "previous + Apertus 70B reading (relevance, principle, UV link) as features": (
             lambda p: {**p["vec"], **{k: v for k, v in llm_x(p).items() if k.startswith("llm_")}}, 0.3),
-        "SHIPPED: 12 structural features, C=0.1": (lambda p: p["x"], C_DEFAULT),
-        "shipped + Apertus 70B reading as features": (llm_x, C_DEFAULT),
+        "statistical estimate alone (12 structural features, C=0.1; Apertus' hint)": (lambda p: p["x"], C_DEFAULT),
+        "estimate + Apertus 70B reading as features": (llm_x, C_DEFAULT),
     }
     for name, (vec, C) in fitted.items():
         v = {}
@@ -373,15 +432,14 @@ def evaluate(prep, lab, q3ex, verbose=True) -> dict:
             "variants": variants, "tried_offline_not_shipped": TRIED_OFFLINE}
 
 
-def q3_check(prep, q3ex, b, cal) -> dict:
+def q3_check(prep, q3ex, b, cal, ovr) -> dict:
     """Sanity check on Q3 2025 (incomplete list -> recall of the example summaries only)."""
     U = [p for p in prep.values() if p.get("train") and in_window(p, Q3)]
-    m = b["oof_q3"]
-    sc = {p["d"]["id"]: m.logit(p["x"]) for p in U}
-    U.sort(key=lambda p: (-sc[p["d"]["id"]], p["d"]["case_number"]))
+    rs = {p["d"]["id"]: score_prepared(p, b, cal, ovr.get(p["d"]["id"])) for p in U}
+    U.sort(key=lambda p: rank_key(rs[p["d"]["id"]], p))
     ry = [int(p["d"]["id"] in q3ex) for p in U]
     return {"note": "Q3 2025: only Suva's 23 example summaries are known positives (list incomplete), so only their "
-                    "recall is meaningful; model fitted on Q4+Q1 without the Q3 examples.",
+                    "recall is meaningful; Apertus decisions with the estimate fitted on Q4+Q1.",
             "n": len(U), "known_positives": sum(ry),
             **{f"recall@{k}": round(sum(ry[:k]) / max(1, sum(ry)), 3) for k in (30, 50, 100)}}
 
@@ -416,14 +474,15 @@ def pool_evidence(c) -> dict:
 def _code_hash() -> str:
     """Rows are re-written when the feature / explanation code changes, not only when the model does."""
     h = hashlib.sha1()
-    for mod in (F, explain, assess):
+    for mod in (F, explain, assess, decide):
         h.update(Path(mod.__file__).read_bytes())
     return h.hexdigest()[:10]
 
 
 def signature_of(b: dict, cal: dict) -> str:
     blob = json.dumps({k: m.to_json() for k, m in b.items()} | {"cal": cal, "v": MODEL_VERSION, "code": _code_hash(),
-                                                                 "p": assess.PROMPT_VERSION}, sort_keys=True)
+                                                                 "p": assess.PROMPT_VERSION,
+                                                                 "d": decide.PROMPT_VERSION}, sort_keys=True)
     return "triage-" + hashlib.sha1(blob.encode()).hexdigest()[:10]
 
 
@@ -474,10 +533,10 @@ def write_csv(prep, rows_by_id, ids: list[str], path: Path) -> None:
 
 
 def calibrate(prep, lab, b) -> dict:
-    """t = F2-optimal logit cut on the out-of-fold scores of the two labelled quarters (score 50 there)."""
-    oof = [(b[model_key(p)].logit(p["x"]), int(p["d"]["id"] in lab)) for p in prep.values()
-           if p.get("train") and any(in_window(p, w) for w in QUARTERS.values())]
-    return {"t": round(best_f2_threshold(oof), 4), "basis": "F2-optimal cut on out-of-fold logits, 2025 Q4 + 2026 Q1"}
+    """The estimate is shown as the model's own probability (t = 0): Apertus reads it as a percentage, so it is not
+    shifted.  (The list cut lives on Apertus' probability, BAND_MEDIUM.)"""
+    return {"t": 0.0, "basis": "estimate = 100 x model probability (no shift); list cut = Apertus probability >= "
+                                f"{BAND_MEDIUM:.0f}"}
 
 
 def run(c, pools: list[str], limit: int | None = None, force: bool = False, do_eval: bool = False,
@@ -489,9 +548,12 @@ def run(c, pools: list[str], limit: int | None = None, force: bool = False, do_e
     cal = calibrate(prep, lab, b)
     sig = signature_of(b, cal)
     save_bundle(b, cal, sig)
-    print(f"[triage] model {sig}: score 50 at logit {cal['t']}; production coefficients (standardised):", flush=True)
+    print(f"[triage] model {sig}; production estimate, coefficients (standardised):", flush=True)
     for n, w in b["prod"].describe():
         print(f"    {n:18s} {w:+.3f}")
+    # Apertus decides every candidate we score (+ the labelled window when evaluating); --no-llm reuses cached ones
+    run_decide(c, prep, list(dict.fromkeys(score_ids + ([i for i, p in prep.items() if p.get("train")]
+                                                        if do_eval else []))), b, cache_only=not use_llm)
     existing = {r["id"]: r["model"] for r in store.rows(c, "SELECT id, model FROM triage")}
     rows_by_id, written = {}, 0
     for k, i in enumerate(score_ids, 1):
@@ -515,7 +577,10 @@ def run(c, pools: list[str], limit: int | None = None, force: bool = False, do_e
             U = [p for p in prep.values() if p.get("train") and in_window(p, QUARTERS[q])]
             rs = {p["d"]["id"]: score_prepared(p, b, cal, None) for p in U}
             U.sort(key=lambda p: rank_key(rs[p["d"]["id"]], p))
-            final[q] = metrics([int(p["d"]["id"] in lab) for p in U], [rs[p["d"]["id"]]["score"] for p in U], 50.0)
+            final[q] = metrics([int(p["d"]["id"] in lab) for p in U], [rs[p["d"]["id"]]["score"] for p in U],
+                               BAND_MEDIUM)
+            final[q]["apertus_decided"] = sum(1 for p in U if p.get("dec"))
+            final[q]["estimate_fallback"] = sum(1 for p in U if p["cand"] and not p.get("dec"))
         final["pooled"] = pooled(final)
         q2ids = {r["id"] for r in store.rows(c, "SELECT id FROM decision_pools WHERE pool='q2-2026-decided'")}
         q2 = sorted((r["score"] for i, r in rows_by_id.items() if i in q2ids), reverse=True)
@@ -523,14 +588,19 @@ def run(c, pools: list[str], limit: int | None = None, force: bool = False, do_e
             "generated": store.now(),
             "pool_question": pool_evidence(c),
             "shipped_configuration": {
-                "description": "L2 logistic regression (C=0.1) over 12 structural features "
-                               f"({', '.join(F.MODEL_FEATURES)}); Q3 2025 example summaries as extra positives; "
-                               "Apertus 70B reading of candidates used for the explanation only. Score = 100*sigmoid("
-                               "logit - t), t = F2-optimal cut on the out-of-fold scores, so score 50 = that cut; "
-                               "bands high >= 50, medium >= 20.",
-                "held_out": {**final, "note": "each labelled quarter scored by the model fitted on the other quarter "
-                                              "(exactly the triage rows written for the train pool); F2@thr at score "
-                                              "50, a cut chosen on these same out-of-fold scores (slightly optimistic)"},
+                "description": "Apertus 70B decides (decide.py, " + decide.PROMPT_VERSION + "): for every candidate "
+                               "(social-/accident-insurance ruling on the merits or concrete UVG link) it reads the "
+                               "judgement, the structural facts, Suva's base rate for that kind of ruling and the "
+                               "statistical estimate (L2 logistic regression, C=0.1, over 12 structural features: "
+                               f"{', '.join(F.MODEL_FEATURES)}) as a hint, and returns its probability that Suva "
+                               "writes the ruling up. Score = that probability; ties ordered by the estimate; "
+                               "non-candidates keep the estimate, capped below the cut. List = score >= "
+                               f"{BAND_MEDIUM:.0f} (the F2-optimal cut on Apertus' probability, chosen on one quarter "
+                               "and applied to the other, in both directions); bands high >= 50, medium >= "
+                               f"{BAND_MEDIUM:.0f}.",
+                "held_out": {**final, "note": "each labelled quarter scored with the estimate and base rates of the "
+                                              "model fitted on the other quarter (exactly the triage rows written for "
+                                              f"the train pool); F2@thr at score {BAND_MEDIUM:.0f}"},
                 "q2_2026_decided": {"n": len(q2), "score_at_rank_10": round(q2[9], 1) if len(q2) >= 10 else None,
                                     "score_at_rank_30": round(q2[29], 1) if len(q2) >= 30 else None,
                                     "n_high": sum(s >= BAND_HIGH for s in q2),
@@ -538,7 +608,7 @@ def run(c, pools: list[str], limit: int | None = None, force: bool = False, do_e
                 "coefficients_standardised": dict(b["prod"].describe()),
             },
             "cross_quarter_comparison": res,
-            "q3_sanity_check": q3_check(prep, q3ex, b, cal),
+            "q3_sanity_check": q3_check(prep, q3ex, b, cal, ovr),
             "llm_usage_this_run": dict(llm.usage),
             "runtime_s": round(time.time() - t0),
         }
@@ -548,7 +618,7 @@ def run(c, pools: list[str], limit: int | None = None, force: bool = False, do_e
         for q in QUARTERS:
             m = final[q]
             print(f"    {q}: R@10 {m['recall@10']} R@30 {m['recall@30']} R@50 {m['recall@50']} P@30 "
-                  f"{m['precision@30']} | score>=50: sel {m['selected']} P {m['precision@thr']} R {m['recall@thr']} "
+                  f"{m['precision@30']} | score>={BAND_MEDIUM:.0f}: sel {m['selected']} P {m['precision@thr']} R {m['recall@thr']} "
                   f"F2 {m['f2@thr']}")
         print(f"[triage] Q3 sanity: {out['q3_sanity_check']}")
         print(f"[triage] wrote {EVAL_PATH}")
@@ -557,7 +627,7 @@ def run(c, pools: list[str], limit: int | None = None, force: bool = False, do_e
 
 
 # ====================================================================== transparency (decision view)
-TRACK_BINS = (0.0, 5.0, 20.0, 35.0, 50.0, 90.0, 100.01)
+TRACK_BINS = (0.0, BAND_MEDIUM, BAND_HIGH, 80.0, 100.01)
 
 
 def track_record(c) -> dict:
@@ -566,7 +636,7 @@ def track_record(c) -> dict:
     Basis: every train-pool decision decided in 2025 Q4 / 2026 Q1, with the score in its triage row. Those rows
     were written by the out-of-fold models (oof_q4 / oof_q1), i.e. by a model that never saw that quarter's
     list, so the counts are a held-out track record. Decisions with an expert verdict are left out (their score
-    is pinned). Slightly optimistic: the score-50 cut was itself chosen on these out-of-fold scores."""
+    is pinned). The list cut (10) was chosen on one quarter and applied to the other."""
     rows = store.rows(c, """SELECT t.score, t.model, EXISTS(SELECT 1 FROM labels l WHERE l.decision_id = t.id) AS pos
         FROM triage t JOIN decision_pools p ON p.id = t.id AND p.pool = 'train' JOIN decisions d ON d.id = t.id
         WHERE d.decision_date BETWEEN ? AND ?
@@ -599,6 +669,7 @@ def breakdown(c, decision_id: str) -> dict:
     b, cal, sig = loaded
     if not (row["model"] or "").endswith(sig):
         return {"available": False, "reason": "stale"}
+    full = store.row(c, "SELECT llm_score, explanation_de, explanation_fr FROM triage WHERE id=?", (decision_id,))
     d = store.row(c, "SELECT * FROM decisions WHERE id=?", (decision_id,))
     p = prepare(d)
     p["train"] = bool(store.row(c, "SELECT 1 FROM decision_pools WHERE id=? AND pool='train'", (decision_id,)))
@@ -606,7 +677,11 @@ def breakdown(c, decision_id: str) -> dict:
     m = b[key]
     contrib = m.contributions(p["x"])
     logit = m.logit(p["x"])
-    model_score = round(to_score(logit, cal), 2)
+    estimate = round(to_score(logit, cal), 2)
+    est_shown = estimate_score(p, m, cal)
+    apertus = full["llm_score"]
+    decided_by = "apertus" if apertus is not None else ("estimate" if p["cand"] else "rules")
+    model_score = float(apertus) if apertus is not None else est_shown
     ovr = overrides(c).get(decision_id)
     factors = []
     for i, n in enumerate(m.names):
@@ -625,10 +700,13 @@ def breakdown(c, decision_id: str) -> dict:
                   "overrides": m.meta.get("overrides"), "C": m.meta.get("C"), "created": created, "signature": sig,
                   "version": MODEL_VERSION},
         "intercept": round(m.intercept, 3), "cut": cal["t"], "start_score": round(to_score(m.intercept, cal), 2),
-        "logit": round(logit, 3), "model_score": model_score, "score": row["score"], "band": row["band"],
+        "logit": round(logit, 3), "estimate": estimate, "estimate_capped": est_shown != estimate,
+        "decided_by": decided_by, "apertus": apertus, "list_cut": BAND_MEDIUM,
+        "model_score": model_score, "score": row["score"], "band": row["band"],
         "bands": {"high": BAND_HIGH, "medium": BAND_MEDIUM},
         "override": None if not ovr else {"relevant": bool(ovr["relevant"]), "score": ovr.get("score")},
-        # the stored score is exactly what the factors add up to (unless an expert verdict pinned it)
+        # the stored score is Apertus' decision, or (not read) exactly what the factors add up to, unless an expert
+        # verdict pinned it
         "matches": bool(ovr) or abs(model_score - row["score"]) < 0.01,
         "factors": factors,
     }
@@ -675,6 +753,12 @@ def score_decision(c, decision_id: str, force: bool = False) -> dict:
         except Exception as e:  # noqa: BLE001 - the explanation degrades to the rule-based text
             print(f"LLM failed for {decision_id}: {e}", file=sys.stderr)
             p["llm"] = None
+        m = b[model_key(p)]
+        try:
+            p["dec"] = decide.decide(d, p["f"], m.meta.get("rates"), m.proba(p["x"]))
+        except Exception as e:  # noqa: BLE001 - the score falls back to the estimate (marked in the model column)
+            print(f"Apertus decision failed for {decision_id}: {e}", file=sys.stderr)
+            p["dec"] = None
     r = score_prepared(p, b, cal, overrides(c).get(decision_id))
     write_row(c, r, sig, commit=True)
     return _row_out(c, decision_id)
@@ -688,7 +772,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--force", action="store_true", help="rewrite triage rows even if up to date")
     ap.add_argument("--eval", action="store_true", help="cross-quarter evaluation -> results/triage_eval.json")
     ap.add_argument("--id", action="append", help="score single decision id(s) via score_decision")
-    ap.add_argument("--no-llm", action="store_true", help="no Apertus calls (rule-based explanations only)")
+    ap.add_argument("--no-llm", action="store_true", help="no Apertus calls: cached decisions are reused, other candidates get the estimate; "
+                         "rule-based explanations")
     ap.add_argument("--fit-only", action="store_true",
                     help="only fit and save var/triage_model.json (no LLM, no triage rows written)")
     a = ap.parse_args(argv)
