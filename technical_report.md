@@ -63,7 +63,7 @@ Requirements: `git`, [`uv`](https://docs.astral.sh/uv/) and the GitHub CLI `gh`
 git clone https://github.com/beSaif/suva.git && cd suva
 uv sync
 gh release download data-2026-11-27 --pattern '*.zip'
-unzip suva-data-2026-11-27.zip          # creates data/
+unzip -o suva-data-2026-11-27.zip       # fills data/ (-o: index files already in the repo are replaced by identical copies)
 wc -l data/*/index.jsonl                # 2011 q2-2026 · 2096 q2-2026-decided · 5684 train
 ```
 
