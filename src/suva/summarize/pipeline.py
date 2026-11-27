@@ -124,20 +124,27 @@ def write_one(c, src: S.Source, lang: str, *, exclude_case: str | None = None, a
     t0 = time.time()
     model = model or _model()
     calls = 0
-    shots = fewshot.select(c, src, k=k, exclude_case=exclude_case, lang=lang, use_feedback=use_feedback)
-    n_words = style.length_target(lang, [len(s[lang].split()) for s in shots], src)
+    shape = style.shape(src, notes)
+    shots = fewshot.select(c, src, k=k, exclude_case=exclude_case, lang=lang, use_feedback=use_feedback, shape=shape)
+    n_words = style.length_target(lang, [len(s[lang].split()) for s in shots], src, notes)
     src_lang = src.language if src.language in ("de", "fr") else "de"
     terms = style.relevant_terms(src.body, src_lang if src_lang != lang else lang, lang, exclude_case=exclude_case,
                                  suva_party=src.suva_party or src.insurer_name == "Suva")
-    messages = [{"role": "system", "content": prompts.system_prompt(lang, shots, src, terms, n_words)},
+    messages = [{"role": "system", "content": prompts.system_prompt(lang, shots, src, terms, n_words, shape)},
                 {"role": "user", "content": prompts.user_prompt(lang, src, anchor=anchor, anchor_lang=anchor_lang,
-                                                                 notes=notes, n_words=n_words)}]
+                                                                 notes=notes, n_words=n_words, shape=shape)}]
     if progress:
         progress(f"{lang.upper()}: Entwurf wird geschrieben" if lang == "de" else f"{lang.upper()}: rédaction du projet")
     raw = llm.chat(messages, model=model, max_tokens=WRITER_MAX_TOKENS); calls += 1
     if _degenerate(raw):
         raw = llm.chat(messages, model=model, max_tokens=WRITER_MAX_TOKENS, temperature=0.3); calls += 1
     text, fixes = style.fixup(_clean_reply(raw), lang, src.language)
+    text, dropped = style.drop_dates(text, lang, verify.calendar_dates(text, notes))
+    if dropped:
+        fixes.append("calendar dates removed: " + ", ".join(dropped))
+    text, trimmed = style.trim_procedure(text)
+    if trimmed:
+        fixes.append("procedure-only sentences removed: " + " | ".join(trimmed))
     shot_texts = [x[lang] for x in shots]
     formulaic = fewshot.formulaic_ngrams(c, lang)
     chk = lambda t: verify.check(t, src, lang, n_words, notes=notes, shots=shot_texts, formulaic=formulaic)
@@ -177,6 +184,15 @@ def write_one(c, src: S.Source, lang: str, *, exclude_case: str | None = None, a
                 review_rep["unconfirmed"] = review_rep["applied"] + review_rep["unconfirmed"]
                 review_rep["applied"] = []
                 review_rep["reverted"] = True
+    text, dropped = style.drop_dates(text, lang, verify.calendar_dates(text, notes))
+    if dropped:
+        fixes.append("calendar dates removed after repair: " + ", ".join(dropped))
+    text, trimmed = style.trim_procedure(text)
+    if trimmed:
+        fixes.append("procedure-only sentences removed after repair: " + " | ".join(trimmed))
+    text, n_closed = style.close_citations(text)
+    if n_closed:
+        fixes.append(f"full stop added after {n_closed} reference(s)")
     text, qualified = verify.qualify_outcome(text, src, lang)
     if qualified:
         fixes.append("outcome qualified: 'soweit darauf einzutreten ist' / 'dans la mesure où il est recevable'")
@@ -203,7 +219,7 @@ def write_one(c, src: S.Source, lang: str, *, exclude_case: str | None = None, a
         "fewshot": [{"case_number": s["case_number"], "kind": s["kind"], "author": s.get("author"),
                      "similarity": s["similarity"], "native": s.get("native")} for s in shots],
         "checks": verify.checklist(rep, lang, notes),
-        "length_target": dict(zip(("target", "min", "max"), n_words)),
+        "length_target": dict(zip(("target", "min", "max"), n_words)), "shape": shape,
         "terms_in_prompt": len(terms),
         "verification": rep, "fixups": fixes, "repaired": repaired, "outcome_appended": appended,
         "closing_line": closing,
@@ -250,7 +266,7 @@ def generate(c, decision_id: str, langs=("de", "fr"), *, mode: str = DEFAULT_MOD
         with ThreadPoolExecutor(max_workers=len(langs)) as ex:
             for l, r in ex.map(run_plan, langs):
                 r["meta"]["analysis"] = ({k: notes.get(k) for k in ("lang", "question", "key_point", "novelty", "facts",
-                                                                   "principles", "application", "outcome", "remarks",
+                                                                   "principles", "application", "outcome", "form", "reasoning", "remarks",
                                                                    "checks")} if notes else None)
                 r["meta"]["analysis_seconds"] = t_notes
                 r["meta"]["llm_calls"] += 1 if notes else 0

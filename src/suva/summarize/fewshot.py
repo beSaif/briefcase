@@ -23,6 +23,19 @@ MAX_EXPERT = 2          # ... but at most 2 of the k slots, so topical human exa
 QUALITY_WEIGHT = 0.15   # prior for examples showing the full house structure (facts, refs, outcome)
 NATIVE_BONUS = 0.25     # the summary in the judgement's own language is the original; the other one is
                         # usually a translation (visible translationese), so prefer native ones per language
+HEADNOTE_BONUS = 0.3    # for a 'leitsatz'-shaped summary: examples that open with the rule, not with the facts.
+                        # The quality prior above rewards references + outcome line, which FRT's headnotes lack,
+                        # so for that shape it is replaced by this bonus.
+
+# the first sentence tells the case ('Der Versicherte erlitt …', 'Die Suva sprach …') rather than a rule
+_FACT_OPEN = re.compile(r"\b(erlitt|verunfallte|bezog|beantragte|sprach|verneinte|stürzte|verletzt\w*|arbeitete|"
+                        r"Ein(?:e)? (?:\w+ )?Versicherte[rn]?|Der Versicherte|Die Versicherte|Die Suva|Der Unfallversicherer|"
+                        r"Die SWICA|Nach einem|Am \d|Im Jahr \d)")
+
+
+def _headnote(de: str) -> bool:
+    first = re.split(r"(?<=[.!?])\s+", (de or "").strip(), maxsplit=1)[0]
+    return bool(first) and not _FACT_OPEN.search(first)
 
 _lock = threading.Lock()
 _cache: dict = {}
@@ -47,7 +60,8 @@ def _pool(c) -> list[dict]:
         items.append({"key": "ex:" + r["case_number"], "case_number": r["case_number"], "decision_id": r["decision_id"],
                       "title": r["title"], "subject": r["subject"] or "", "lang": r["language"] or "",
                       "de": r["text_de"], "fr": r["text_fr"], "kind": "example", "author": r["author"],
-                      "body": r["body"][:60000], "quality": _quality(r["text_de"], r["text_fr"])})
+                      "body": r["body"][:60000], "quality": _quality(r["text_de"], r["text_fr"]),
+                      "headnote": _headnote(r["text_de"])})
     rows = c.execute("""SELECT s.id, s.lang, s.title, s.text, s.status, s.updated_at, d.case_number, d.title AS subject,
                                d.language, coalesce(d.considerations, d.full_text, '') AS body
                         FROM summaries s JOIN decisions d ON d.id = s.id
@@ -61,6 +75,8 @@ def _pool(c) -> list[dict]:
                                        "status": {}, "body": r["body"][:60000], "quality": 1.0})
         e[r["lang"]] = r["text"]
         e["status"][r["lang"]] = r["status"]
+        if r["lang"] == "de":
+            e["headnote"] = _headnote(r["text"])
     # an expert-validated summary supersedes the human example of the same case
     fb_cases = {e["case_number"] for e in by_id.values()}
     items = [i for i in items if i["case_number"] not in fb_cases] + list(by_id.values())
@@ -88,8 +104,9 @@ def _index(c):
 
 
 def select(c, src: "S.Source", k: int = 4, exclude_case: str | None = None, lang: str | None = None,
-           use_feedback: bool = True, native_bonus: float | None = None) -> list[dict]:
-    """k most useful examples for `src`. If `lang` is given, only items having that language's text."""
+           use_feedback: bool = True, native_bonus: float | None = None, shape: str | None = None) -> list[dict]:
+    """k most useful examples for `src`. If `lang` is given, only items having that language's text. With
+    shape='leitsatz' (style.shape), examples that open with the rule are preferred over narrative ones."""
     pool, vec, X = _index(c)
     q = vec.transform([src.considerations[:60000] + "\n" + src.facts[:10000] + "\n" + src.title])
     sims = (X @ q.T).toarray().ravel()
@@ -103,7 +120,8 @@ def select(c, src: "S.Source", k: int = 4, exclude_case: str | None = None, lang
         if p["kind"] == "expert" and not use_feedback:
             continue
         nb = NATIVE_BONUS if native_bonus is None else native_bonus
-        s = simn[i] + QUALITY_WEIGHT * p["quality"] + (EXPERT_BONUS if p["kind"] == "expert" else 0.0) \
+        prior = HEADNOTE_BONUS * p.get("headnote", False) if shape == "leitsatz" else QUALITY_WEIGHT * p["quality"]
+        s = simn[i] + prior + (EXPERT_BONUS if p["kind"] == "expert" else 0.0) \
             + (nb if lang and p["kind"] == "example" and p["lang"] == lang else 0.0)
         scores.append((s, i))
     scores.sort(reverse=True)

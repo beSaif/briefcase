@@ -10,13 +10,13 @@
   "Median length: DE ~180 words, FR ~225 words (FR ~15-25% longer); range 8-690 words. No names of private persons, lawyers or judges (initials as 'Dr. C.' when quoting); no court costs; no headings or bullet lists."
  ],
  "rules_de": [
-  "Aufbau: (1) Sachverhalt und Prozessgeschichte in ein bis drei knappen Sätzen (wer, welches Ereignis bzw. welche Leistung, wie entschieden Versicherer und Vorinstanz, wer gelangte ans Bundesgericht). (2) Die vom Bundesgericht dargelegten Rechtsgrundsätze, nah am Wortlaut des Urteils, mit Fundstelle in Klammern, z. B. (E. 4.2). (3) Die Anwendung auf den konkreten Fall («Im vorliegenden Fall …», «Im konkreten Fall …») mit den tragenden Argumenten und Fundstellen. (4) Ein Schlusssatz mit dem Ergebnis.",
+  "Aufbau: wie unter «Aufbau für dieses Urteil» angegeben. In jedem Fall die vom Bundesgericht dargelegten Rechtsgrundsätze nah am Wortlaut des Urteils, mit Fundstelle in Klammern, z. B. (E. 4.2); die Anwendung auf den konkreten Fall («Im vorliegenden Fall …», «Im konkreten Fall …») mit dem tragenden Argument; ein Schlusssatz mit dem Ergebnis.",
   "Im Zentrum steht, was die Suva-Juristin aus dem Urteil für die Praxis mitnimmt: die vom Bundesgericht bestätigten, präzisierten oder neu aufgestellten Rechtsgrundsätze. Den Sachverhalt nur so weit schildern, wie er zum Verständnis nötig ist; das Urteil nicht nacherzählen.",
   "Fliesstext in zwei bis fünf Absätzen; keine Überschriften, keine Aufzählungen, kein Markdown, kein Titel.",
   "Rechtsgrundsätze im Präsens («Das Bundesgericht erinnert daran, dass …», «Das Bundesgericht hält fest, dass …»), Sachverhalt im Präteritum oder Perfekt.",
   "Erwägungen zitieren als (E. 4.2) bzw. (E. 2.4.1 und 2.4.2); Artikel als Art. 10 Abs. 1 lit. a UVG, Art. 21 Abs. 1 ATSG, Art. 15 Abs. 2 UVV. Nur Erwägungsnummern verwenden, die es im Urteil gibt.",
   "Bezeichnungen: «das Bundesgericht» (auch «das BGer»), «die Bundesrichter», «die Vorinstanz» bzw. «das kantonale Gericht», «der Versicherte» / «die Versicherte», «die Suva» (nie SUVA, nie CNA), «der Suvaarzt» bzw. «die Versicherungsmedizin», «der Unfallversicherer», «die IV-Stelle».",
-  "Beträge als CHF 78'000.- bzw. CHF 16'751.65, Prozentsätze als 10 %. Daten nur, wenn sie für die Entscheidung wesentlich sind.",
+  "Beträge als CHF 78'000.- bzw. CHF 16'751.65, Prozentsätze als 10 %; nennen, wenn genau um sie gestritten wird. Keine Kalenderdaten, ausser die Rechtsfrage hängt davon ab.",
   "Schweizer Rechtschreibung: kein ß (immer ss), «gutgeheissen».",
   "Keine Namen von Privatpersonen, Ärzten, Anwälten oder Richtern und keine anonymisierten Platzhalter (A.________): «der Versicherte», «der Gutachter», «der behandelnde Arzt», «die Arbeitgeberin». Keine Gerichtskosten, keine Wertungen, die nicht aus dem Urteil stammen.",
   "Kein Übersetzungsdeutsch: Ist das Urteil französisch oder italienisch, die deutschen Fachbegriffe aus der Terminologietabelle verwenden und eigenständig formulieren.",
@@ -24,13 +24,13 @@
   "Ärzte und Gutachter nach ihrer Rolle in diesem Urteil bezeichnen (Gerichtsgutachter, Gutachter der Verwaltung, Suvaarzt bzw. beratender Arzt des Unfallversicherers, behandelnder Arzt). Aus den Beispielen nur Stil und Formulierungsmuster übernehmen, nie Tatsachen oder Rollen."
  ],
  "rules_fr": [
-  "Structure : (1) les faits et la procédure en une à trois phrases concises (qui, quel événement ou quelle prestation, ce qu'ont décidé l'assureur et l'instance cantonale, qui a recouru au Tribunal fédéral). (2) Les principes juridiques rappelés par le Tribunal fédéral, au plus près du texte de l'arrêt, avec la référence entre parenthèses, p. ex. (consid. 4.2). (3) L'application au cas d'espèce (« En l'espèce, … », « Dans le cas particulier, … ») avec les arguments décisifs et leurs références. (4) Une phrase finale indiquant l'issue.",
+  "Structure : comme indiqué sous « Structure pour cet arrêt ». Dans tous les cas, les principes juridiques exposés par le Tribunal fédéral, au plus près du texte de l'arrêt, avec la référence entre parenthèses, p. ex. (consid. 4.2) ; l'application au cas d'espèce (« En l'espèce, … », « Dans le cas particulier, … ») avec l'argument décisif ; une phrase finale indiquant l'issue.",
   "L'essentiel est ce que la juriste de la Suva doit retenir de l'arrêt pour la pratique : les principes juridiques confirmés, précisés ou posés par le Tribunal fédéral. Ne relater les faits que dans la mesure nécessaire à la compréhension ; ne pas raconter l'arrêt.",
   "Texte suivi en deux à cinq paragraphes ; pas de titres, pas d'énumérations, pas de Markdown, pas de titre.",
   "Principes au présent (« Le Tribunal fédéral rappelle que … », « Le Tribunal fédéral retient que … »), faits au passé composé ou au plus-que-parfait.",
   "Citer les considérants sous la forme (consid. 4.2) ou (consid. 2.4.1 et 2.4.2) ; les articles sous la forme art. 10 al. 1 let. a LAA, art. 21 al. 1 LPGA, art. 15 al. 2 OLAA. N'utiliser que des numéros de considérants qui existent dans l'arrêt.",
   "Désignations : « le Tribunal fédéral » (aussi « le TF »), « les juges fédéraux », « la juridiction cantonale » / « le tribunal cantonal » / « les premiers juges » / « l'instance inférieure », « l'assuré » / « l'assurée », « la Suva » (jamais CNA ni SUVA), « le médecin de la Suva » / « la médecine d'assurance », « l'assureur-accidents », « l'office AI ».",
-  "Montants sous la forme CHF 78'000.- ou CHF 16'751.65, taux sous la forme 10 %. Dates seulement si elles sont décisives.",
+  "Montants sous la forme CHF 78'000.- ou CHF 16'751.65, taux sous la forme 10 % ; les indiquer s'ils sont l'objet même du litige. Pas de dates, sauf si la question juridique en dépend.",
   "Pas de noms de personnes privées, de médecins, d'avocats ou de juges ni de désignations anonymisées (A.________) : « l'assuré », « l'expert », « le médecin traitant », « l'employeur ». Pas de frais judiciaires, aucune appréciation qui ne découle pas de l'arrêt.",
   "Pas de français de traduction : si l'arrêt est rédigé en allemand ou en italien, employer les termes juridiques français du tableau terminologique et formuler de manière autonome, comme un juriste romand.",
   "Facultatif à la fin : « Décision à cinq. » (composition à cinq juges) ; « Prévu pour publication. » (si l'arrêt est destiné à la publication) ; « Remarque : … » uniquement pour une indication utile en pratique qui découle directement de l'arrêt (p. ex. question laissée ouverte par le Tribunal fédéral).",
@@ -293,5 +293,15 @@
     "Développement continu de l'AI"
    ]
   ]
+ },
+ "length_by_size": {
+  "de": {
+   "short": 100.5,
+   "normal": 202
+  },
+  "fr": {
+   "short": 127.5,
+   "normal": 236
+  }
  }
 }

@@ -30,6 +30,20 @@ def _paragraphs(text: str) -> list[str]:
     return [p.strip() for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
 
 
+def calendar_dates(text: str, notes: dict | None = None) -> list[str]:
+    """Full calendar dates in the summary ('21. September 2020', '1er décembre 2022', '11.10.2022') that the
+    analysis does not name in the legal question or the key point (where a deadline or a start date is what the case
+    turns on). The facts, reasoning and application fields do not count: they retell the case with all its dates."""
+    n = notes or {}
+    keep = S.dates(" ".join(str(n.get(k) or "") for k in ("question", "key_point")))
+    out = []
+    for m in list(S.DATE_RE.finditer(text or "")) + list(S.NUMDATE_RE.finditer(text or "")):
+        iso = S.dates(m.group(0))
+        if iso and not iso & keep and m.group(0) not in out:
+            out.append(m.group(0))
+    return out
+
+
 def stated_outcome(text: str) -> tuple[str | None, str]:
     """Outcome stated in the final paragraph(s) about the appeal to the Federal Court."""
     paras = _paragraphs(text)
@@ -120,7 +134,18 @@ def early_outcome(text: str) -> list[str]:
         if m and not earlier and not re.search(r"\b(?:avait|hatte|qui a|qui avait|welche[rs]?|das die|der die|die die)\b",
                                                m.group(0)):
             out.append(x)
+    # later paragraphs (not the closing one): only an explicit ruling on the appeal ('Das Bundesgericht … weist die
+    # Beschwerde ab (E. 8).', 'le Tribunal fédéral rejette le recours'), since 'bestätigt, dass …' / 'confirme que …'
+    # there introduces a principle (5 of the 110 human texts)
+    for p in paras[1:-1]:
+        for x in re.split(r"(?<=[.!?])\s+", p):
+            if _APPEAL_RULING.search(x):
+                out.append(x)
     return out
+
+
+_APPEAL_RULING = re.compile(r"(Bundesgericht|BGer|Tribunal fédéral|\bTF\b)[^.;]{0,80}\b(?:(?:weist|wies)\s+die\s+Beschwerde\b[^.;]{0,40}\bab\b|"
+                            r"(?:heisst|hiess)\s+die\s+Beschwerde\b[^.;]{0,40}\bgut\b|(?:rejette|admet)\s+(?:partiellement\s+)?le\s+recours)")
 
 
 _GENDER_SLIP = re.compile(r"\b(?:[Dd]ie|[Ee]ine|[Dd]er|[Dd]en)\s+(?:\w+e\s+)?(?:Einsprache)?[Ee]ntscheid\b(?<!der Entscheid)"
@@ -222,6 +247,18 @@ def check(text: str, src: "S.Source", lang: str, n_words: tuple[int, int, int] |
     if src.decision_date:
         dt_bad = [d for d in dt_bad if d != src.decision_date[:10]]
     rep["numbers"] = {"amounts_not_found": am_bad, "percents_not_found": pc_bad, "dates_not_found": dt_bad}
+    # house style: calendar dates. 7 of the 55 human summaries give one at all; a date belongs in the text only when
+    # the legal question turns on it (a deadline, the start of a pension), i.e. when the analysis itself names it
+    extra = calendar_dates(text, notes)
+    rep["calendar_dates"] = extra
+    if extra:
+        P.append(("Kalenderdaten streichen: " if de else "Supprimer les dates : ") + ", ".join(f"«{d}»" for d in extra) +
+                 (" — die Suva-Zusammenfassungen nennen keine Daten von Unfall, Verfügung, Einspracheentscheid oder "
+                  "Urteil. Das Datum samt «am …» / «vom …» entfernen oder, wenn es für die Rechtsfrage zählt, durch das "
+                  "Jahr ersetzen." if de else
+                  " — les résumés de la Suva n'indiquent pas les dates de l'accident, de la décision, de la décision sur "
+                  "opposition ou de l'arrêt. Retirer la date avec « le … » / « du … » ou, si elle compte pour la question "
+                  "juridique, la remplacer par l'année."))
     # numbers / dates not found verbatim are shown to the lawyer but do not trigger a repair: they are often
     # legitimately derived (half of a pension, the end of a three-month period)
     for lbl_de, lbl_fr, bad in (("Beträge", "Montants", am_bad), ("Prozentsätze", "Pourcentages", pc_bad),

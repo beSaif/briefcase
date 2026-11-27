@@ -347,18 +347,149 @@ def fixup(text: str, lang: str, src_lang: str | None = None) -> tuple[str, list[
     return t, changes
 
 
-def length_target(lang: str, neighbour_lengths: list[int], src=None) -> tuple[int, int, int]:
-    """Target words: the median length of the human examples (DE ~180, FR ~225), nudged towards the chosen
-    few-shots and up for long or five-judge judgements, clamped to the examples' inter-quartile range.
-    (The first version used the few-shot median alone; outputs then ran ~60 % longer than the humans'.)"""
-    L = guide().get("length", {}).get(lang) or {"p25": 100, "p50": 180, "p75": 240}
-    base = L["p50"]
+SHORT_JUDGEMENT = 10_000   # characters of considerations; below this the human summaries are about half as long
+
+
+def shape(src=None, notes: dict | None = None) -> str:
+    """'leitsatz' (FRT's headnote style: the rule first, no facts before it) or 'fall' (short facts, principles,
+    application: the LC4/VIL narrative style). Suva's own mix is moving towards the narrative style: headnotes were
+    18 of 23 summaries in Q3 2025, 12 of 22 in Q4 2025 and 3 of 10 in Q1 2026. Nothing in the judgement predicts which
+    one a lawyer picks (size, panel, outcome, topic neighbours: all at or below chance on the 55 examples), and the
+    analysis calls nearly every key point a general rule (11 of 12 dev cases). So 'fall' is the default, and
+    'leitsatz' is used only when the key point is a general rule AND the court decides it for the first time or
+    sharpens its case law."""
+    n = notes or {}
+    form = str(n.get("form") or "").lower()
+    nov = str(n.get("novelty") or "").lower()
+    first = any(w in nov for w in ("erstmals", "première fois", "prima volta"))
+    sharper = any(w in nov for w in ("präzisierung", "précision", "precisazione"))
+    if first or (sharper and form.startswith(("regel", "règle", "regle"))):
+        return "leitsatz"
+    return "fall"
+
+
+def length_target(lang: str, neighbour_lengths: list[int], src=None, notes: dict | None = None) -> tuple[int, int, int]:
+    """Target words. In the 55 human examples the length follows the size of the judgement, not its weight:
+    judgements under 10k characters of considerations get ~100 (DE) / ~130 (FR) words, longer ones ~200 / ~235;
+    five-judge and published judgements are not longer (median 168 and 104 words). So: the median of the human
+    examples for this judgement size, nudged towards the chosen few-shots, shorter for a headnote-style summary,
+    clamped to the examples' 10th-90th percentile.
+    (Earlier versions used one band for every case and added 15 % for five-judge or long judgements; the outputs
+    then stayed between ~130 and ~320 words while the humans range from 8 to 670.)"""
+    g = guide()
+    L = g.get("length", {}).get(lang) or {"p10": 64, "p25": 100, "p50": 180, "p75": 240, "p90": 340}
+    by = g.get("length_by_size", {}).get(lang) or {}
+    size = "short" if src is not None and len(src.considerations or "") < SHORT_JUDGEMENT else "normal"
+    base = by.get(size) or L["p50"]
     if neighbour_lengths:
-        base = 0.5 * base + 0.5 * statistics.median(neighbour_lengths)
-    if src is not None and (len(src.considerations or "") > 25_000 or src.judges == 5):
-        base *= 1.15
-    tgt = int(max(L["p25"], min(base, L["p50"] * 1.15)))
-    return tgt, int(tgt * 0.75), int(tgt * 1.25)
+        base = 0.7 * base + 0.3 * statistics.median(neighbour_lengths)
+    if shape(src, notes) == "leitsatz":
+        base *= 0.8
+    tgt = int(max(L.get("p10", L["p25"]), min(base, L.get("p90", L["p75"]))))
+    return tgt, int(tgt * 0.7), int(tgt * 1.25)
+
+
+_MONTHS = {"de": "Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember",
+           "fr": "janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"}
+
+
+def drop_dates(text: str, lang: str, dates: list[str]) -> tuple[str, list[str]]:
+    """Remove the given calendar dates (verify.calendar_dates) the way the human summaries phrase time: a start or
+    end keeps month and year ('ab dem 1. Juni 2018' -> 'ab Juni 2018', 'dès le 1er juin 2018' -> 'dès juin 2018'), a
+    sentence-initial date becomes month and year ('Am 7. April 2023 riss' -> 'Im April 2023 riss'), any other
+    date is dropped with its preposition ('der Einspracheentscheid vom 1. Dezember 2022' -> 'der
+    Einspracheentscheid'). Returns the text and the dates removed."""
+    done = []
+    pat = r"(\d{1,2})(?:\.|\s?er)?\s+(" + _MONTHS[lang] + r")\s+(\d{4})"
+    # ranges first: 'vom 1. August 2021 bis 16. April 2022' -> 'von August 2021 bis April 2022',
+    # 'du 1er août 2021 au 16 avril 2022' -> 'd'août 2021 à avril 2022'
+    if lang == "de":
+        rng = re.compile(r"\b(?:vom|von)\s+" + pat + r"\s+bis\s+(?:zum\s+)?" + pat)
+        repl = lambda m: f"von {m.group(2)} {m.group(3)} bis {m.group(5)} {m.group(6)}"
+    else:
+        rng = re.compile(r"\bdu\s+" + pat + r"\s+au\s+" + pat)
+        repl = lambda m: (("d'" if m.group(2)[0] in "aeiouéè" else "de ") + f"{m.group(2)} {m.group(3)} à "
+                          f"{m.group(5)} {m.group(6)}")
+    # lists: 'Stellungnahmen vom 8. Juli 2022 sowie 27. August 2023' / 'rendus les 8 juillet 2022 et 27 août 2023'
+    lst = re.compile((r",?\s+(?:vom|von|am)\s+" if lang == "de" else r",?\s+(?:les|des|du|le)\s+") + pat +
+                     r"(?:\s*,\s*" + pat + r")*\s+" + (r"(?:und|sowie)\s+(?:am\s+|vom\s+)?" if lang == "de" else
+                                                  r"et\s+(?:le\s+|du\s+)?") + pat)
+    for m in list(lst.finditer(text)):
+        found = [d for d in dates if d in re.sub(r"\s+", " ", m.group(0))]
+        if found:
+            text = text.replace(m.group(0), "", 1)
+            done += found
+    dates = [d for d in dates if d not in done]
+    for m in list(rng.finditer(text)):
+        a = re.sub(r"\s+", " ", m.group(0))
+        if any(d in a for d in dates):
+            text = text.replace(m.group(0), repl(m))
+            done += [d for d in dates if d in a]
+    dates = [d for d in dates if d not in done]
+    for d in dates:
+        m = re.match(r"(\d{1,2})(?:\.|\s?er)?\s+(\S+)\s+(\d{4})$", d)
+        if not m:
+            continue
+        mon_year = f"{m.group(2)} {m.group(3)}"
+        q = re.escape(d)
+        before = text
+        de_ = ("d'" if m.group(2)[0].lower() in "aeiouéè" else "de ") + mon_year    # 'd'avril 2023' / 'de mars 2023'
+        if lang == "de":
+            text = re.sub(r"\b(spätestens|frühestens)\s+(?:am|per|ab)\s+" + q, rf"\1 im {mon_year}", text)
+            text = re.sub(r"\b(ab|seit|bis|per)\s+(?:dem\s+|zum\s+)?" + q, rf"\1 {mon_year}", text)
+            text = re.sub(r"(^|(?<=[.!?]\s)|(?<=\n))Am\s+" + q, rf"\1Im {mon_year}", text)
+            text = re.sub(r",?\s+(?:am|vom|mit Wirkung ab)\s+" + q, "", text)
+        else:
+            text = re.sub(r"\b(dès|depuis|jusqu['’]au)\s+(?:le\s+)?" + q,
+                          lambda x: ("jusqu'en" if x.group(1).startswith("jusqu") else x.group(1)) + f" {mon_year}", text)
+            text = re.sub(r"\b(au plus tard|au plus tôt)\s+(?:le|au)\s+" + q, rf"\1 en {mon_year}", text)
+            text = re.sub(r"\b(à partir|à compter)\s+du\s+" + q, lambda x: f"{x.group(1)} {de_}", text)
+            text = re.sub(r"\bau\s+" + q, f"en {mon_year}", text)
+            text = re.sub(r"(^|(?<=[.!?]\s)|(?<=\n))Le\s+" + q + r",?\s*", rf"\1En {mon_year}, ", text)
+            text = re.sub(r",?\s+(?:le|du|en date du)\s+" + q, "", text)
+        text = re.sub(r"(?<!\d)\s*" + q, "", text) if d in text else text    # bare date, last resort
+        if text != before:
+            done.append(d)
+    text = re.sub(r"[ \t]{2,}", " ", text)
+    text = re.sub(r"\s+([,.;])", r"\1", text)
+    return text, done
+
+
+_PROC_ONLY = re.compile(
+    r"^(?:Das kantonale Gericht|Die Vorinstanz|Das Kantonsgericht|Das Versicherungsgericht)\s+(?:bestätigte|schützte)\b"
+    r"|^(?:Das kantonale Gericht|Die Vorinstanz|Das Kantonsgericht)\s+wies\s+die\s+(?:dagegen erhobene\s+)?Beschwerde\s+ab"
+    r"|^(?:Le tribunal cantonal|La juridiction cantonale|Les premiers juges|La Cour cantonale)\s+(?:a|ont)\s+(?:confirmé|rejeté)\b"
+    r"|^(?:Der|Die)\s+(?:Versicherte|Unfallversicherer|Suva|Arbeitgeberin|IV-Stelle)\s+gelangte\s+(?:daraufhin\s+)?ans\s+Bundesgericht\.$"
+    r"|^(?:L['’]assurée?|L['’]assureur-accidents|La Suva|L['’]office AI)\s+(?:a\s+)?(?:recourt|recouru)\s+au\s+Tribunal\s+fédéral\.$")
+_PROC_CHANGE = re.compile(r"\b(erhöhte|senkte|reduzierte|hob|aufgehoben|zurück|teilweise|gut|änderte|augmenté|réduit|"
+                          r"annulé|renvoy|partiellement|admis|réformé)\w*", re.I)
+
+
+def trim_procedure(text: str) -> tuple[str, list[str]]:
+    """Drop sentences of the first paragraph that only say the cantonal court confirmed or that a party appealed
+    ('Das kantonale Gericht bestätigte diesen Einspracheentscheid.', 'Der Versicherte gelangte ans Bundesgericht.'):
+    the human summaries mention the procedure 0.7 times per text, and the closing line already says who appealed.
+    A sentence where the cantonal court changed something (raised a rate, remanded, set aside) is kept."""
+    paras = re.split(r"\n\s*\n", text.strip())
+    if len(paras) < 2:
+        return text, []
+    sents = re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜÉÈÀ])", paras[0])
+    keep, dropped = [], []
+    for x in sents:
+        if _PROC_ONLY.search(x) and not _PROC_CHANGE.search(x) and len(x.split()) <= 14 and len(sents) > 1:
+            dropped.append(x)
+        else:
+            keep.append(x)
+    if not dropped:
+        return text, []
+    paras[0] = " ".join(keep)
+    return "\n\n".join(paras), dropped
+
+
+def close_citations(text: str) -> tuple[str, int]:
+    """A sentence that ends on its reference but lacks the full stop ('… (consid. 6.2.5) Le Tribunal fédéral …',
+    '… (E. 4)\n\nIm konkreten Fall …'): add it."""
+    return re.subn(r"(\((?:E\.|Erw\.|consid\.)\s*[^)]*\))(?=\s+[A-ZÄÖÜÉÈÀ]|\s*\n|\s*$)", r"\1.", text)
 
 
 def closing_line(text: str, src, lang: str) -> tuple[str, str]:
@@ -382,7 +513,7 @@ def closing_line(text: str, src, lang: str) -> tuple[str, str]:
 
 # ------------------------------------------------------------------ mining (evidence from the examples)
 def mine(c) -> dict:
-    ex = [dict(r) for r in c.execute("SELECT case_number, text_de, text_fr FROM examples")]
+    ex = [dict(r) for r in c.execute("SELECT case_number, decision_id, text_de, text_fr FROM examples")]
     data = json.loads(TERMS_PATH.read_text(encoding="utf-8"))
     for t in data["terms"]:
         t["sources"] = sorted(e["case_number"] for e in ex
@@ -415,12 +546,16 @@ def mine(c) -> dict:
     q = lambda xs, p: xs[min(len(xs) - 1, int(p * len(xs)))]
     g["length"] = {l: {"p10": q(v, .1), "p25": q(v, .25), "p50": q(v, .5), "p75": q(v, .75), "p90": q(v, .9),
                        "min": v[0], "max": v[-1]} for l, v in lens.items()}
+    size = {e["case_number"]: len(S.load(c, e["decision_id"]).considerations or "") for e in ex if e.get("decision_id")}
+    g["length_by_size"] = {l: {k: statistics.median([len(e["text_" + l].split()) for e in ex
+                                                      if (size.get(e["case_number"], SHORT_JUDGEMENT) < SHORT_JUDGEMENT) == (k == "short")])
+                               for k in ("short", "normal")} for l in ("de", "fr")}
     g["mined"] = {"law_abbreviation_pairs": {f"{a} ↔ {b}": n for (a, b), n in law_pairs.most_common() if n >= 1},
                   "examples_using": dict(cite), "n_examples": len(ex)}
     GUIDE_PATH.write_text(json.dumps(g, ensure_ascii=False, indent=1), encoding="utf-8")
     reload()
     attested = sum(1 for t in data["terms"] if t["sources"])
-    return {"terms": len(data["terms"]), "attested": attested, "length": g["length"], "mined": g["mined"]}
+    return {"terms": len(data["terms"]), "attested": attested, "length": g["length"], "length_by_size": g["length_by_size"], "mined": g["mined"]}
 
 
 def main(argv=None) -> int:

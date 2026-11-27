@@ -73,3 +73,74 @@ def test_early_outcome_and_copied_passages():
     got = verify.copied_passages("Er erlitt nach einem Sturz mit Fersenbeinbruch eine Arthrose am Knie.", [shot],
                                  "Kniegelenk, Tibiakopffraktur.")
     assert got and "Fersenbeinbruch" in got[0]
+
+
+def test_shape_is_narrative_unless_the_court_settles_or_sharpens_a_rule():
+    assert style.shape(None, {"novelty": "tranché pour la première fois"}) == "leitsatz"
+    assert style.shape(None, {"novelty": "Präzisierung der Rechtsprechung", "form": "regel"}) == "leitsatz"
+    assert style.shape(None, {"novelty": "Präzisierung der Rechtsprechung", "form": "einzelfall"}) == "fall"
+    # the analysis calls almost every key point a rule: that alone does not switch to the headnote style
+    assert style.shape(None, {"novelty": "Bestätigung der Rechtsprechung", "form": "regel"}) == "fall"
+    assert style.shape(None, None) == "fall"
+
+
+def test_length_follows_the_size_of_the_judgement_not_its_weight():
+    class Src:
+        def __init__(self, n, judges=3):
+            self.considerations, self.judges = "x" * n, judges
+    short, normal = style.length_target("de", [], Src(5_000)), style.length_target("de", [], Src(20_000))
+    assert short[0] < 0.7 * normal[0]
+    # five judges are not a reason to write more (human median 168 words vs 180)
+    assert style.length_target("de", [], Src(20_000, judges=5)) == normal
+    # a headnote-style summary is shorter than a narrative one for the same judgement
+    assert style.length_target("de", [], Src(20_000), {"novelty": "erstmals entschieden"})[0] < normal[0]
+
+
+def test_calendar_dates_are_flagged_unless_the_case_turns_on_them():
+    t = "Der Versicherte verunfallte am 21. September 2020. Die Suva entschied am 1. Dezember 2022.\n\nSchluss."
+    assert verify.calendar_dates(t) == ["21. September 2020", "1. Dezember 2022"]
+    assert verify.calendar_dates("Le recours du 1er décembre 2022 est tardif.") == ["1er décembre 2022"]
+    notes = {"question": "Lief die Frist am 1. Dezember 2022 ab?"}
+    assert verify.calendar_dates(t, notes) == ["21. September 2020"]
+    assert verify.calendar_dates("Im Juni 2018 ersuchte er um Revision.") == []
+
+
+def test_drop_dates_keeps_month_and_year_where_the_time_point_matters():
+    cases = [
+        ("fr", "qui ont été rendus les 8 juillet 2022 et 27 août 2023, mais", "qui ont été rendus, mais"),
+        ("de", "Stellungnahmen vom 8. Juli 2022 sowie 27. August 2023 verneinte die IV-Stelle am 18. März 2024 einen Anspruch.",
+         "Stellungnahmen verneinte die IV-Stelle einen Anspruch."),
+        ("fr", "à l'assureur intimé à compter du 1er janvier 2025, après", "à l'assureur intimé à compter de janvier 2025, après"),
+        ("fr", "mis fin à ses prestations au 4 août 2015, décision", "mis fin à ses prestations en août 2015, décision"),
+        ("de", "war spätestens am 4. August 2015 erreicht", "war spätestens im August 2015 erreicht"),
+        ("fr", "qu'à partir du 1er avril 2023, ramenant", "qu'à partir d'avril 2023, ramenant"),
+        ("fr", "pour la période du 1er août 2021 au 16 avril 2022.", "pour la période d'août 2021 à avril 2022."),
+        ("de", "Am 21. März 2023 riss die Plastik erneut.", "Im März 2023 riss die Plastik erneut."),
+        ("de", "Die Suva bestätigte dies mit Einspracheentscheid vom 1. Dezember 2022.", "Die Suva bestätigte dies mit Einspracheentscheid."),
+    ]
+    for lang, text, want in cases:
+        got, done = style.drop_dates(text, lang, verify.calendar_dates(text))
+        assert got == want and done
+
+
+def test_trim_procedure_drops_confirm_only_sentences_but_keeps_changes():
+    t = ("Der Versicherte stürzte und verletzte sich am Knie. Das kantonale Gericht bestätigte diesen Einspracheentscheid. "
+         "Der Versicherte gelangte ans Bundesgericht.\n\nDas Bundesgericht erinnert daran …\n\nDie Beschwerde wird abgewiesen.")
+    got, dropped = style.trim_procedure(t)
+    assert got.startswith("Der Versicherte stürzte und verletzte sich am Knie.\n\n") and len(dropped) == 2
+    keep = "Er stürzte. Das kantonale Gericht erhöhte die Integritätsentschädigung auf 40 %.\n\nText.\n\nSchluss."
+    assert style.trim_procedure(keep) == (keep, [])
+
+
+def test_outcome_announced_in_a_middle_paragraph_is_flagged():
+    t = ("Er stürzte.\n\nDas Bundesgericht bestätigt den Einspracheentscheid und weist die Beschwerde ab (E. 8). Es hält fest …"
+         "\n\nDie Beschwerde des Versicherten wird abgewiesen.")
+    assert verify.early_outcome(t)
+    # 'bestätigt, dass …' introduces a principle and is not an outcome
+    assert not verify.early_outcome("Er stürzte.\n\nDas Bundesgericht bestätigt, dass X gilt.\n\nDie Beschwerde wird abgewiesen.")
+
+
+def test_close_citations_adds_the_missing_full_stop():
+    t, n = style.close_citations("La valeur probante est pleine (consid. 6.2.5) Le Tribunal fédéral rejette (consid. 7)\n\nFin.")
+    assert t == "La valeur probante est pleine (consid. 6.2.5). Le Tribunal fédéral rejette (consid. 7).\n\nFin." and n == 2
+    assert style.close_citations("Es gilt X (E. 4). Danach Y (E. 5, 6) gemäss Z.")[1] == 0

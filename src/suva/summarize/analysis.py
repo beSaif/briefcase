@@ -48,11 +48,13 @@ def analyse(src: "S.Source", model: str | None = None) -> dict:
         "principles": _items(k("grundsaetze", "principes")),
         "application": _items(k("anwendung", "application")),
         "outcome": str(k("ergebnis", "issue") or "").strip(),
+        "form": str(k("form", "forme") or "").strip().lower(),
+        "reasoning": str(k("begruendungsweg", "raisonnement") or "").strip(),
         "remarks": str(k("hinweise", "remarques") or "").strip(),
     }
     # the note is shown to the writers: statute abbreviations in the note's language (Italian judgements)
     from . import style
-    for key in ("question", "key_point", "facts", "outcome", "remarks"):
+    for key in ("question", "key_point", "facts", "outcome", "reasoning", "remarks"):
         notes[key] = style.fix_law_abbreviations(notes[key], nl)[0]
     for it in notes["principles"] + notes["application"]:
         it["text"] = style.fix_law_abbreviations(it["text"], nl)[0]

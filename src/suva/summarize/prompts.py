@@ -21,14 +21,11 @@ ACCURACY = {
         "Bedingungen, Verneinungen und Ausnahmen nie umkehren; Artikel mit dem Absatz, den das Urteil nennt.",
         "Nur Aussagen des Bundesgerichts als solche darstellen. Vorbringen der Parteien und Würdigungen der Vorinstanz "
         "als solche kennzeichnen («Die Vorinstanz durfte ohne Willkür annehmen, dass …»).",
-        "Sachverhalt kurz, höchstens drei Sätze: Ereignis, streitige Leistung, was Versicherer und Vorinstanz entschieden "
-        "haben (genau wie in der «Prozessgeschichte im Wortlaut» der Eckdaten) und wer ans Bundesgericht gelangte. "
-        "Prozentsätze und Beträge der Vorentscheide nur, wenn die Rechtsfrage davon abhängt, und dann genau wie dort "
-        "(«um 5 %» ist nicht «auf 5 %»). Keine Zwischenschritte erfinden. Das Ergebnis vor Bundesgericht nur im Schlusssatz.",
-        "Fundstellen (E. …) aus der Analyse übernehmen, jeweils bei der Aussage, die in dieser Erwägung steht.",
-        "Aufbau wie im Hausstil: zuerst der Sachverhalt (ein bis drei Sätze), danach beginnt der zweite Absatz mit der "
-        "Kernaussage der Analyse. Ist die Frage erstmals entschieden, nicht «erinnert daran», sondern «entscheidet» bzw. "
-        "«hält fest».",
+        "Wird die Prozessgeschichte erwähnt, dann genau wie in der «Prozessgeschichte im Wortlaut» der Eckdaten; "
+        "Prozentsätze und Beträge genau wie im Urteil («um 5 %» ist nicht «auf 5 %»). Keine Zwischenschritte erfinden. "
+        "Das Ergebnis vor Bundesgericht nur im Schlusssatz, nicht schon im Sachverhalt.",
+        "Fundstellen (E. …) aus der Analyse übernehmen, beim Grundsatz und beim tragenden Argument, nicht hinter jedem "
+        "Satz. Ist die Frage erstmals entschieden, nicht «erinnert daran», sondern «entscheidet» bzw. «hält fest».",
         "Alle Fachbegriffe und Gesetzesabkürzungen deutsch (UVG, UVV, ATSG, IVG, IVV, BGG), auch wenn das Urteil "
         "französisch oder italienisch ist; kein Wort aus der Sprache des Urteils stehen lassen.",
     ],
@@ -39,18 +36,67 @@ ACCURACY = {
         "inverser une condition, une négation ou une exception ; citer l'article avec l'alinéa indiqué dans l'arrêt.",
         "Ne présenter comme telles que les affirmations du Tribunal fédéral. Les griefs des parties et l'appréciation de "
         "la juridiction cantonale sont signalés comme tels (« la juridiction cantonale pouvait sans arbitraire retenir que … »).",
-        "Faits brefs, trois phrases au plus : événement, prestation litigieuse, ce qu'ont décidé l'assureur et la "
-        "juridiction cantonale (exactement comme dans la « Procédure, dans les termes de l'arrêt » des données clés) et "
-        "qui a recouru au Tribunal fédéral. Taux et montants des décisions antérieures seulement si la question juridique "
-        "en dépend, et alors tels quels (« complémentaire de 5 % » n'est pas « de 5 % »). N'inventez aucune étape. L'issue devant le "
-        "Tribunal fédéral figure seulement dans la phrase finale.",
-        "Reprendre les références (consid. …) de la fiche, chacune pour l'affirmation qui figure dans ce considérant.",
-        "Structure du style maison : d'abord les faits (une à trois phrases), puis le deuxième paragraphe commence par le "
-        "point clé de la fiche. Si la question est tranchée pour la première fois, écrire « juge » ou « retient », non "
-        "« rappelle ».",
+        "Si la procédure est mentionnée, exactement comme dans la « Procédure, dans les termes de l'arrêt » des données "
+        "clés ; taux et montants tels que dans l'arrêt (« complémentaire de 5 % » n'est pas « de 5 % »). N'inventez "
+        "aucune étape. L'issue devant le Tribunal fédéral figure seulement dans la phrase finale, pas déjà dans les faits.",
+        "Reprendre les références (consid. …) de la fiche, pour le principe et pour l'argument décisif, pas après chaque "
+        "phrase. Si la question est tranchée pour la première fois, écrire « juge » ou « retient », non « rappelle ».",
         "Tous les termes juridiques et abréviations des lois en français (LAA, OLAA, LPGA, LAI, RAI, LTF), même si l'arrêt "
         "est en allemand ou en italien ; aucun mot de la langue de l'arrêt.",
     ],
+}
+
+
+# What the 55 human summaries do (style_guide.json "observations"): only 7 give a calendar date, 6 an amount,
+# 0.7 mentions per text of the procedure (Vorinstanz, Einspracheentscheid, ...), and 34 do not open with facts.
+# The facts are there to make the legal question understandable, not to retell the procedure.
+FACTS = {
+    "de": "Sachverhalt nur so weit, wie man ihn zum Verständnis der Rechtsfrage braucht: Gesundheitsschaden bzw. "
+          "Ereignis, streitige Leistung und, wenn genau darum gestritten wird, der umstrittene Betrag oder Prozentsatz. "
+          "Keine Kalenderdaten (weder Unfall noch Verfügung, Einspracheentscheid oder Urteil), höchstens ein Jahr, "
+          "wenn die Rechtsfrage davon abhängt; keine früheren Versicherer, keine Kantone. Die Prozessgeschichte nur, "
+          "wenn das Ergebnis sie braucht (z. B. weil die Vorinstanz zurückgewiesen hat); dass jemand «ans Bundesgericht "
+          "gelangte», ergibt sich aus dem Schlusssatz.",
+    "fr": "Les faits seulement dans la mesure nécessaire pour comprendre la question juridique : atteinte ou événement, "
+          "prestation litigieuse et, si c'est précisément l'objet du litige, le montant ou le taux contesté. Aucune date "
+          "(ni de l'accident, ni de la décision, de la décision sur opposition ou de l'arrêt), tout au plus une année si "
+          "la question juridique en dépend ; pas d'assureurs antérieurs, pas de cantons. La procédure seulement si "
+          "l'issue en a besoin (p. ex. renvoi par la juridiction cantonale) ; le recours au Tribunal fédéral ressort de "
+          "la phrase finale.",
+}
+
+STRUCTURE = {
+    # the court settles or sharpens a legal question: FRT's headnote style, principle first
+    "leitsatz": {
+        "de": "Aufbau für dieses Urteil (Leitsatz-Stil, das Bundesgericht klärt eine Rechtsfrage): Der erste Absatz ist "
+              "die Kernaussage als allgemeiner Rechtssatz im Präsens, ohne Sachverhalt davor und ohne «Das Bundesgericht "
+              "erinnert daran». Danach ein Absatz «Im konkreten Fall …» bzw. «In casu …» mit nur den Tatsachen, die die "
+              "Anwendung braucht, und dem tragenden Argument. Dann der Schlusssatz. Kurz halten.",
+        "fr": "Structure pour cet arrêt (style de regeste, le Tribunal fédéral tranche une question juridique) : le premier "
+              "paragraphe est le point clé formulé comme règle générale au présent, sans faits avant et sans « Le Tribunal "
+              "fédéral rappelle ». Puis un paragraphe « En l'espèce, … » avec seulement les faits dont l'application a "
+              "besoin et l'argument décisif. Puis la phrase finale. Rester bref.",
+    },
+    # the court applies settled law to the case: LC4/VIL narrative style
+    "fall": {
+        "de": "Aufbau für dieses Urteil: (1) Sachverhalt in ein bis zwei Sätzen. (2) Ist nur ein Punkt streitig, ein "
+              "Satz «Streitig war (einzig), ob …». (3) Die Rechtsgrundsätze, auf die es ankommt («Das Bundesgericht "
+              "erinnert daran, dass …»), nicht allgemeine Standardformeln. (4) «Im konkreten Fall …» mit dem tragenden "
+              "Argument. (5) Der Schlusssatz.",
+        "fr": "Structure pour cet arrêt : (1) les faits en une ou deux phrases. (2) Si un seul point est litigieux, une "
+              "phrase « Seule était litigieuse la question de savoir si … ». (3) Les principes déterminants (« Le Tribunal "
+              "fédéral rappelle que … »), pas les formules standard. (4) « En l'espèce, … » avec l'argument décisif. "
+              "(5) La phrase finale.",
+    },
+}
+
+REASONING = {
+    "de": "Gib den Begründungsweg der Analyse wieder, nicht nur Grundsatz und Ergebnis: eine offen gelassene Frage und "
+          "warum sie offen bleiben kann, eine Eventualbegründung («selbst wenn …»), ob das Bundesgericht vom Grundsatz "
+          "abweicht und weshalb. Diese Schritte sind das, was die Suva-Juristin aus dem Urteil mitnimmt.",
+    "fr": "Restituez le raisonnement de la fiche, pas seulement le principe et l'issue : une question laissée ouverte et "
+          "pourquoi elle peut l'être, une motivation subsidiaire (« même si … »), si le Tribunal fédéral s'écarte du "
+          "principe et pourquoi. Ce sont ces étapes que la juriste de la Suva retient de l'arrêt.",
 }
 
 
@@ -80,7 +126,8 @@ def _date_from_id(did: str | None) -> str | None:
     return f"{y}-{m}-{d}" if (d + m + y).isdigit() else None
 
 
-def system_prompt(lang: str, shots: list[dict], src: "S.Source", terms: list[dict], n_words: tuple[int, int, int]) -> str:
+def system_prompt(lang: str, shots: list[dict], src: "S.Source", terms: list[dict], n_words: tuple[int, int, int],
+                  shape: str = "fall") -> str:
     g = style.guide()
     tgt, lo, hi = n_words
     rules = g["rules_de" if lang == "de" else "rules_fr"]
@@ -91,7 +138,7 @@ def system_prompt(lang: str, shots: list[dict], src: "S.Source", terms: list[dic
     if src.language == "it":   # Italian judgement: the mined table is DE<->FR only
         i = 1 if lang == "de" else 2
         table = "\n".join(f"- {t[0]} → {t[i]}" for t in S.IT_TERMS) + "\n" + table
-    acc = ACCURACY[lang]
+    acc = ACCURACY[lang] + [FACTS[lang], STRUCTURE.get(shape, STRUCTURE["fall"])[lang]]
     if lang == "de":
         return (
             "Du bist Juristin bzw. Jurist im Rechtsdienst der Suva (Schweizerische Unfallversicherungsanstalt) und "
@@ -125,7 +172,7 @@ def system_prompt(lang: str, shots: list[dict], src: "S.Source", terms: list[dic
 
 
 def user_prompt(lang: str, src: "S.Source", anchor: str | None = None, anchor_lang: str | None = None,
-                notes: dict | None = None, n_words: tuple[int, int, int] | None = None) -> str:
+                notes: dict | None = None, n_words: tuple[int, int, int] | None = None, shape: str = "fall") -> str:
     ln = LANG_NAME[lang].get(src.language, src.language)
     outcome = style.outcome_sentence(src, lang)
     nb = notes_block(notes, lang) if notes else ""
@@ -137,14 +184,16 @@ def user_prompt(lang: str, src: "S.Source", anchor: str | None = None, anchor_la
                   "Sie legt den Inhalt fest, den die deutsche und die französische Fassung gemeinsam haben; "
                   "formuliere aber selbst, mit den deutschen Fachbegriffen und nicht als Übersetzung:\n<<<\n" + nb + "\n>>>\n\n"
                   "Gib die Rechtsgrundsätze und die tragenden Argumente mit ihrer Fundstelle in Klammern an, z. B. (E. 4.2), "
-                  "und verwende dafür die Erwägungsnummern aus der Analyse.\n\n")
+                  "und verwende dafür die Erwägungsnummern aus der Analyse. " + REASONING["de"] + "\n\n")
         if anchor:
             p += ("Zur inhaltlichen Abstimmung: die französische Fassung der Kollegin (gleiche Aussagen, gleiche "
                   "Erwägungsangaben; NICHT wörtlich übersetzen, sondern als deutschsprachige Juristin mit den deutschen "
                   "Fachbegriffen formulieren):\n<<<\n" + anchor + "\n>>>\n\n")
         if n_words:
             p += (f"Länge: etwa {int(n_words[0] * 0.9)} Wörter, auf keinen Fall mehr als {n_words[0]}. Nicht jeden Punkt der Analyse "
-                  "übernehmen, nur die Kernaussage und die tragenden Punkte; Sachverhalt in zwei bis drei Sätzen.\n")
+                  "übernehmen, nur die Kernaussage und die tragenden Punkte; "
+                  + ("kein Sachverhalt vor der Kernaussage.\n" if shape == "leitsatz" else
+                     "Sachverhalt in ein bis zwei Sätzen, ohne Daten.\n"))
         p += ("Schreibe jetzt die deutsche Zusammenfassung dieses Urteils im Suva-Hausstil. "
               + (f"Der Schlusssatz zum Ergebnis kann lauten: «{outcome}» (an das Dispositiv angepasst). " if outcome else "")
               + "Gib nur den Text der Zusammenfassung aus, ohne Titel.")
@@ -156,14 +205,16 @@ def user_prompt(lang: str, src: "S.Source", anchor: str | None = None, anchor_la
               "l'arrêt). Elle fixe le contenu commun des versions française et allemande ; rédigez toutefois vous-même, "
               "avec la terminologie juridique française et non comme une traduction :\n<<<\n" + nb + "\n>>>\n\n"
               "Indiquez les principes juridiques et les arguments décisifs avec leur référence entre parenthèses, "
-              "p. ex. (consid. 4.2), en reprenant les numéros de considérants de la fiche.\n\n")
+              "p. ex. (consid. 4.2), en reprenant les numéros de considérants de la fiche. " + REASONING["fr"] + "\n\n")
     if anchor:
         p += ("Pour harmoniser le contenu : la version allemande du collègue (mêmes affirmations, mêmes références aux "
               "considérants ; NE PAS traduire mot à mot, mais rédiger comme un juriste romand avec la terminologie "
               "juridique française) :\n<<<\n" + anchor + "\n>>>\n\n")
     if n_words:
         p += (f"Longueur : environ {int(n_words[0] * FR_SCALE * 0.9)} mots, en aucun cas plus de {int(n_words[0] * FR_SCALE)}. Ne reprenez pas chaque point de "
-              "la fiche, seulement le point clé et les points décisifs ; faits en deux ou trois phrases.\n")
+              "la fiche, seulement le point clé et les points décisifs ; "
+              + ("pas de faits avant le point clé.\n" if shape == "leitsatz" else
+                 "faits en une ou deux phrases, sans dates.\n"))
     p += ("Rédigez maintenant le résumé français de cet arrêt dans le style maison de la Suva. "
           + (f"La phrase finale sur l'issue peut être : « {outcome} » (à adapter au dispositif). " if outcome else "")
           + "Ne donnez que le texte du résumé, sans titre.")
@@ -185,16 +236,22 @@ def analysis_prompt(src: "S.Source", notes_lang: str) -> list[dict]:
             'avec ses conditions, exceptions et distinctions, au plus près de sa formulation (1 à 2 phrases)",\n'
             ' "portee": "tranché pour la première fois | précision de la jurisprudence | confirmation de la jurisprudence | '
             'application au cas d\'espèce",\n'
-            ' "faits": "les faits et la procédure en 2 à 4 phrases : personne assurée, événement ou atteinte (tels que '
-            'décrits dans l\'arrêt), prestation litigieuse, décision de l\'assureur, décision de l\'instance cantonale, '
-            'qui a recouru au Tribunal fédéral",\n'
+            ' "faits": "seulement ce qu\'il faut pour comprendre la question juridique, en 1 à 2 phrases : personne '
+            'assurée, événement ou atteinte (tels que décrits dans l\'arrêt), prestation litigieuse et, si c\'est l\'objet '
+            'du litige, le montant ou le taux contesté ; sans dates ; la procédure seulement si l\'issue en dépend",\n'
             ' "principes": [{"texte": "principe juridique rappelé ou posé par le Tribunal fédéral, formulé de manière '
             'générale", "citation": "extrait littéral de l\'arrêt (au plus 40 mots) qui énonce ce principe", '
             '"consid": "numéro du considérant, p. ex. 4.2"}],\n'
             ' "application": [{"texte": "argument décisif du Tribunal fédéral dans le cas d\'espèce", '
             '"citation": "extrait littéral", "consid": "5.1"}],\n'
             ' "issue": "issue devant le Tribunal fédéral selon le dispositif (rejet, admission, renvoi à qui et pour quoi)",\n'
-            ' "remarques": "facultatif : question laissée ouverte, précision ou changement de jurisprudence, sinon \\"\\""}\n\n'
+            ' "forme": "regle si le point clé est une règle générale qui vaut aussi pour d\'autres affaires (interprétation '
+            'd\'une disposition, condition, délimitation, conséquence juridique) ; cas si l\'issue repose surtout sur '
+            'l\'appréciation des preuves et des faits de cette affaire",\n'
+            ' "raisonnement": "comment le Tribunal fédéral parvient à l\'issue, en 1 à 2 phrases : question laissée '
+            'ouverte et pourquoi elle peut l\'être, motivation subsidiaire (« même si … »), s\'il s\'écarte d\'un principe '
+            'ou d\'une recommandation et pourquoi ; \\"\\" si c\'est une simple subsomption",\n'
+            ' "remarques": "facultatif : précision ou changement de jurisprudence, sinon \\"\\""}\n\n'
             "Choix : retenez ce qui compte pour la pratique de la Suva, c'est-à-dire ce que le Tribunal fédéral tranche, "
             "précise ou clarifie dans les points litigieux de cette affaire, y compris les distinctions qu'il fait et les "
             "seuils concrets qu'il retient ; les formules standard (valeur probante d'une expertise, maxime inquisitoire, "
@@ -204,8 +261,8 @@ def analysis_prompt(src: "S.Source", notes_lang: str) -> list[dict]:
             "examine une constatation cantonale seulement sous l'angle de l'arbitraire, écrivez-le (« la constatation "
             "cantonale selon laquelle … n'est pas arbitraire »). (2) Conditions, négations, exceptions et alinéas des "
             "articles exactement comme dans l'arrêt ; le « texte » ne doit jamais contredire la « citation ». "
-            "(3) La « citation » est copiée mot pour mot de l'arrêt, dans le considérant indiqué. (4) Dans les faits, "
-            "indiquez exactement qui a décidé quoi (assureur, juridiction cantonale, Tribunal fédéral).\n"
+            "(3) La « citation » est copiée mot pour mot de l'arrêt, dans le considérant indiqué. (4) Si les faits "
+            "mentionnent la procédure, indiquez exactement qui a décidé quoi (assureur, juridiction cantonale).\n"
             "Règles : 1 à 3 principes et 1 à 4 éléments d'application, chacun avec le considérant le plus précis qui le "
             "contient (sous-considérant, p. ex. 5.2.1 plutôt que 5). N'utilisez que des numéros de considérants qui "
             "figurent dans l'arrêt. Ignorez la recevabilité, le pouvoir d'examen et les frais, sauf s'ils constituent "
@@ -228,16 +285,23 @@ def analysis_prompt(src: "S.Source", notes_lang: str) -> list[dict]:
             'warum, mit seinen Bedingungen, Ausnahmen und Abgrenzungen, nah an seinem Wortlaut (1 bis 2 Sätze)",\n'
             ' "neuheit": "erstmals entschieden | Präzisierung der Rechtsprechung | Bestätigung der Rechtsprechung | '
             'Anwendung im Einzelfall",\n'
-            ' "sachverhalt": "Sachverhalt und Prozessgeschichte in 2 bis 4 Sätzen: versicherte Person, Ereignis bzw. '
-            'Gesundheitsschaden (so wie im Urteil beschrieben), streitige Leistung, Entscheid des Versicherers, Entscheid '
-            'der Vorinstanz, wer ans Bundesgericht gelangte",\n'
+            ' "sachverhalt": "nur was man zum Verständnis der Rechtsfrage braucht, in 1 bis 2 Sätzen: versicherte '
+            'Person, Ereignis bzw. Gesundheitsschaden (so wie im Urteil beschrieben), streitige Leistung und, wenn darum '
+            'gestritten wird, der umstrittene Betrag oder Prozentsatz; ohne Daten; die Prozessgeschichte nur, wenn das '
+            'Ergebnis davon abhängt",\n'
             ' "grundsaetze": [{"text": "vom Bundesgericht dargelegter oder festgelegter Rechtsgrundsatz, allgemein '
             'formuliert", "zitat": "wörtlicher Auszug aus dem Urteil (höchstens 40 Wörter), der diesen Grundsatz '
             'ausspricht", "erwaegung": "Nummer der Erwägung, z. B. 4.2"}],\n'
             ' "anwendung": [{"text": "tragendes Argument des Bundesgerichts im konkreten Fall", "zitat": "wörtlicher '
             'Auszug", "erwaegung": "5.1"}],\n'
             ' "ergebnis": "Ergebnis vor Bundesgericht laut Dispositiv (Abweisung, Gutheissung, Rückweisung an wen und wozu)",\n'
-            ' "hinweise": "fakultativ: offen gelassene Frage, Präzisierung oder Änderung der Rechtsprechung, sonst \\"\\""}\n\n'
+            ' "form": "regel, wenn die Kernaussage ein allgemeiner Rechtssatz ist, der auch für andere Fälle gilt '
+            '(Auslegung einer Bestimmung, Voraussetzung, Abgrenzung, Rechtsfolge); einzelfall, wenn das Ergebnis vor '
+            'allem auf der Würdigung der Beweise und Tatsachen dieses Falls beruht",\n'
+            ' "begruendungsweg": "wie das Bundesgericht zum Ergebnis kommt, in 1 bis 2 Sätzen: offen gelassene Frage '
+            'und warum sie offen bleiben kann, Eventualbegründung («selbst wenn …»), ob es von einem Grundsatz oder einer '
+            'Empfehlung abweicht und weshalb; \\"\\" bei einer einfachen Subsumtion",\n'
+            ' "hinweise": "fakultativ: Präzisierung oder Änderung der Rechtsprechung, sonst \\"\\""}\n\n'
             "Auswahl: Halte fest, was für die Praxis der Suva zählt, also was das Bundesgericht in den strittigen Punkten "
             "dieses Falls entscheidet, präzisiert oder klarstellt, einschliesslich der Abgrenzungen, die es vornimmt, und "
             "der konkreten Schwellen, die es nennt; Standardformeln (Beweiswert von Gutachten, Untersuchungsgrundsatz, "
@@ -247,7 +311,8 @@ def analysis_prompt(src: "S.Source", notes_lang: str) -> list[dict]:
             "Willkür, so schreiben («die vorinstanzliche Feststellung, dass …, ist nicht willkürlich»). (2) Bedingungen, "
             "Verneinungen, Ausnahmen und Absätze der Artikel genau wie im Urteil; der «text» darf dem «zitat» nie "
             "widersprechen. (3) Das «zitat» ist wörtlich aus dem Urteil abgeschrieben, aus der angegebenen Erwägung. "
-            "(4) Im Sachverhalt genau angeben, wer (Versicherer, Vorinstanz, Bundesgericht) was entschieden hat.\n"
+            "(4) Nennt der Sachverhalt die Prozessgeschichte, genau angeben, wer (Versicherer, Vorinstanz) was "
+            "entschieden hat.\n"
             "Regeln: 1 bis 3 Grundsätze und 1 bis 4 Anwendungspunkte, jeweils mit der genauesten Erwägung, in der die "
             "Aussage steht (Unter-Erwägung, z. B. 5.2.1 statt 5). Nur Erwägungsnummern verwenden, die es im Urteil gibt. "
             "Eintreten, Kognition und Kosten weglassen, ausser sie sind die strittige Frage. Keine Namen und keine "
@@ -264,9 +329,9 @@ def notes_block(notes: dict, lang: str) -> str:
     if not notes:
         return ""
     L = {"de": ("Rechtsfrage", "Sachverhalt", "Grundsätze", "Anwendung", "Ergebnis", "Hinweise", "E.",
-                "Kernaussage", "Tragweite", "Wortlaut"),
+                "Kernaussage", "Tragweite", "Wortlaut", "Begründungsweg"),
          "fr": ("Question juridique", "Faits", "Principes", "Application", "Issue", "Remarques", "consid.",
-                "Point clé", "Portée", "termes de l'arrêt"), }[lang]
+                "Point clé", "Portée", "termes de l'arrêt", "Raisonnement"), }[lang]
 
     def item(p):
         s = f"- {p['text']}" + (f" ({L[6]} {p['ref']})" if p.get("ref") else "")
@@ -288,6 +353,8 @@ def notes_block(notes: dict, lang: str) -> str:
     lines += [item(p) for p in notes.get("principles", [])]
     lines.append(f"{L[3]}:")
     lines += [item(p) for p in notes.get("application", [])]
+    if notes.get("reasoning"):
+        lines.append(f"{L[10]}: {notes['reasoning']}")
     lines.append(f"{L[4]}: {notes.get('outcome', '')}")
     if notes.get("remarks"):
         lines.append(f"{L[5]}: {notes['remarks']}")
