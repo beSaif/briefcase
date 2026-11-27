@@ -182,7 +182,7 @@ export function mount(root, params) {
       const va = val(a), vb = val(b);
       if (va < vb) return -sgn; if (va > vb) return sgn;
       if (key === "score") {  // same tie-break as the triage stage and the exports
-        const d = (b.llm_score || 0) - (a.llm_score || 0) || (b.rule_score || 0) - (a.rule_score || 0);
+        const d = (b.rule_score || 0) - (a.rule_score || 0);
         if (d) return d;
       }
       return (b.decision_date || "").localeCompare(a.decision_date || "") || caseKey(a.case_number).localeCompare(caseKey(b.case_number));

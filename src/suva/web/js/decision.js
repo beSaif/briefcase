@@ -167,6 +167,8 @@ export function mount(root, params) {
   // ---------------------------------------------------------------- relevance + verdict
   function renderRelevance() {
     const tr = data.triage, ov = data.override, lang = getLang();
+    const prevNote = els.rel.querySelector("textarea.note");
+    const typedNote = prevNote && prevNote.dataset.saved !== prevNote.value ? prevNote.value : null;
     const box = clear(els.rel);
     const scoreJob = activeJobs(id).find((j) => j.kind === "score");
     const scoreCol = h("div", { class: "rel-score" },
@@ -200,15 +202,18 @@ export function mount(root, params) {
           open ? t("show_less") : (sigs.length > CHIPS ? t("show_more_n", { n: sigs.length - CHIPS }) : t("show_more"))) : null));
 
     const cur = ov ? ov.relevant : null;
-    const note = h("textarea", { class: "note", rows: 1, placeholder: t("note_ph"), value: ov ? ov.note || "" : "",
-      oninput: () => { saveNote.hidden = note.value === ((ov && ov.note) || ""); } });
+    const savedNote = ov ? ov.note || "" : "";
+    const note = h("textarea", { class: "note", rows: 1, placeholder: t("note_ph"), value: typedNote ?? savedNote,
+      dataset: { saved: savedNote },
+      oninput: () => { saveNote.hidden = note.value === savedNote; } });
     const setVerdict = async (rel) => {
       try {
         const r = await api(`/api/decisions/${encodeURIComponent(id)}/override`, { method: "PUT", body: { relevant: rel, note: note.value } });
-        data.override = r.override; invalidateLists(); toast(t("verdict_saved"), "ok"); await refreshHistory();
+        data.override = r.override; note.dataset.saved = note.value;
+        invalidateLists(); toast(t("verdict_saved"), "ok"); await refreshHistory();
       } catch (e) { toast(errText(e), "err"); }
     };
-    const saveNote = h("button", { type: "button", class: "btn small", hidden: true, text: t("save_note"),
+    const saveNote = h("button", { type: "button", class: "btn small", hidden: (typedNote ?? savedNote) === savedNote, text: t("save_note"),
       onclick: () => setVerdict(cur === 1 ? true : cur === 0 ? false : null) });
     const verdict = h("div", { class: "rel-verdict" },
       h("div", { class: "lbl", text: t("your_verdict"), title: t("verdict_hint") }),

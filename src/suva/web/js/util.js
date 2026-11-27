@@ -2,9 +2,13 @@
 
 export function h(tag, props, ...kids) {
   const el = document.createElement(tag);
+  let value;
   if (props) {
     for (const [k, v] of Object.entries(props)) {
       if (v == null || v === false) continue;
+      // `value` must be set as a property (a textarea ignores the attribute) and after the
+      // children exist (a select needs its options first).
+      if (k === "value") { value = v; continue; }
       if (k === "class") el.className = v;
       else if (k === "text") el.textContent = v;
       else if (k === "dataset") Object.assign(el.dataset, v);
@@ -15,6 +19,7 @@ export function h(tag, props, ...kids) {
     }
   }
   append(el, kids);
+  if (value !== undefined) el.value = value;
   return el;
 }
 
