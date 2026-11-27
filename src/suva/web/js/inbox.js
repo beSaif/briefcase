@@ -1,13 +1,16 @@
 // Triage inbox: every decision of a period, sortable and filterable client-side (2,000+ rows, instant).
 import { h, add, clear, icon, api, saveBlob, fmtDate, debounce, store, caseKey, dropCase } from "./util.js";
 import { t, getLang, sumLang, poolLabel, poolEyebrow, num } from "./i18n.js";
-import { S, on, loadList, startJobs, toast, errText, defaultPool } from "./state.js";
+import { S, on, loadList, startJobs, toast, errText, defaultPool, prefetchDecision } from "./state.js";
 
 const PAGE = 150;
 const DEFAULTS = { pool: "", q: "", band: "high", ch: "", lg: "", sum: "all", ov: "all", sort: "", dir: "" };
 const SORTS = [["score", "desc"], ["date", "desc"], ["date", "asc"], ["case", "asc"], ["pub", "desc"]];
 
-export function mount(root, params) {
+// main.js waits for ready() (rows drawn, scroll restored) before animating back onto the list
+export const waitsForReady = true;
+
+export function mount(root, params, ready = () => {}) {
   const gen = S.gen;
   const alive = () => gen === S.gen;
   // only period and sort order are remembered across visits; filters live in the URL (and the
@@ -226,7 +229,16 @@ export function mount(root, params) {
     const href = `#/d/${encodeURIComponent(r.id)}`;
     const band = r.score == null ? "none" : (r.band || "low");
     const card = h("div", { class: `rcard band-${band} ${r.override === 0 ? "dim" : ""} ${selected.has(r.id) ? "sel" : ""}`, role: "listitem", dataset: { i, id: r.id },
-      onclick: (e) => { if (e.target.closest("input,a,button,label")) return; openRow(r, e); } });
+      onclick: (e) => {
+        // the title and Read links open the ruling themselves; keep the place in the list for coming back
+        if (e.target.closest("a")) { if (!e.ctrlKey && !e.metaKey) saveScroll(); return; }
+        if (e.target.closest("input,button,label")) return;
+        openRow(r, e);
+      },
+      // load the ruling while the pointer rests on its row: the click then opens it without a wait
+      onpointerenter: () => { clearTimeout(card._pre); card._pre = setTimeout(() => prefetchDecision(r.id), 80); },
+      onpointerleave: () => clearTimeout(card._pre),
+      onpointerdown: () => prefetchDecision(r.id) });
     const title = r.title || r.subject_area || "—";
     const meta = [r.case_number, t("decided", { d: fmtDate(r.decision_date) }), r.published_date ? t("published", { d: fmtDate(r.published_date) }) : null,
       { de: "Deutsch", fr: "Français", it: "Italiano" }[r.language] || (r.language || "").toUpperCase()].filter(Boolean);
@@ -253,8 +265,11 @@ export function mount(root, params) {
   function openRow(r, e) {
     const href = `#/d/${encodeURIComponent(r.id)}`;
     if (e && (e.ctrlKey || e.metaKey)) { window.open(href, "_blank"); return; }
-    try { sessionStorage.setItem("suva.inboxScroll", String(window.scrollY)); } catch (_) { /* ignore */ }
+    saveScroll();
     location.hash = href;
+  }
+  function saveScroll() {
+    try { sessionStorage.setItem("suva.inboxScroll", String(window.scrollY)); } catch (_) { /* ignore */ }
   }
 
   // ---------------------------------------------------------------- bulk + export
@@ -322,6 +337,7 @@ export function mount(root, params) {
       while (shown < rows.length && tbody.offsetHeight < restore + window.innerHeight) more();
       window.scrollTo(0, restore);
     }
+    ready();
   });
 
   return () => { io.disconnect(); document.removeEventListener("keydown", onKey); offs.forEach((o) => o()); };

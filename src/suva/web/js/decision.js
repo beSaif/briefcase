@@ -1,7 +1,7 @@
 // Decision view: original judgement | German summary | French summary, with relevance and the lawyer's verdict.
 import { h, add, clear, icon, api, saveBlob, fmtDate, fmtDateTime, store, wordDiff, diffCounts, dropCase } from "./util.js";
 import { t, getLang, sumLang, num } from "./i18n.js";
-import { S, on, activeJobs, startJob, refreshJobs, toast, errText, invalidateLists, loadMeta, loadList, defaultPool } from "./state.js";
+import { S, on, activeJobs, startJob, refreshJobs, toast, errText, invalidateLists, loadMeta, loadList, defaultPool, prefetchDecision, takePrefetched } from "./state.js";
 import { scoreBadge, menu } from "./inbox.js";
 
 // same pattern as suva.summarize.source.REF_RE: "E. 4.3.2 und 4.3.3", "consid. 5.1 et 5.2"
@@ -9,7 +9,10 @@ const CITE_RE = /\b(E\.|Erw\.|Erwägung(?:en)?|consid\.|considérants?|consid(?:
 // ...unless the reference belongs to another cited decision: "BGE 145 V 57 E. 4.2", "arrêt 8C_1/2024 consid. 3"
 const OTHER_DECISION_RE = /(BGE|ATF|DTF)\s+\d+\s+[IV]+\s+\d+\s*$|\d+[A-Z]_\d+\/\d{4}[^()]{0,25}$/;
 
-export function mount(root, params) {
+// main.js waits for ready() before animating onto this page, so it lands on the ruling, not "Loading…"
+export const waitsForReady = true;
+
+export function mount(root, params, ready = () => {}) {
   const gen = S.gen;
   const alive = () => gen === S.gen;
   const id = params.id;
@@ -21,22 +24,34 @@ export function mount(root, params) {
   const cols = { j: true, de: true, fr: true, ...(store("cols") || {}) };
   let tab = params.tab === "fr" || params.tab === "de" ? params.tab : sumLang();   // summary language shown
   let findTerm = "";
+  let original = null;     // the ruling as bger.ch lays it out (paragraphs of text runs), or null: text view
+  let cited = [];          // passages the shown summary cites, in reading order: {n, raw, els}
+  let active = null;       // the passage marked strongest, scrolled to
 
   root.append(h("div", { class: "muted pad", text: t("loading") }));
 
   async function fetchData() { return api(`/api/decisions/${encodeURIComponent(id)}`); }
+  // rulings never change once crawled: the page only arrives once per visit, next to the decision
+  async function fetchOriginal() {
+    try { return (await api(`/api/decisions/${encodeURIComponent(id)}/original`)).paras; } catch (_) { return null; }
+  }
 
   async function load() {
     try {
-      data = await fetchData();
+      const pre = takePrefetched(id);
+      [data, original] = await Promise.all(pre ? [pre.data, pre.original] : [fetchData(), fetchOriginal()]);
     } catch (e) {
       if (alive()) add(clear(root), h("div", { class: "empty err" }, errText(e), " ", h("a", { href: "#/", text: t("back") })));
+      ready();
       return;
     }
     if (!alive()) return;
     if (!(S.order.ids || []).includes(id)) await fallbackOrder();
     if (!alive()) return;
     render();
+    ready();
+    const at = (S.order.ids || []).indexOf(id);   // J / Next is the likely next step
+    if (at >= 0) prefetchDecision(S.order.ids[at + 1]);
   }
 
   // opened from a link (search, log, bookmark): page through the decision's period, ranked by score
@@ -64,14 +79,11 @@ export function mount(root, params) {
     els.fr = h("div", { class: "pane-sum", id: "pane-fr", lang: "fr", role: "tabpanel" });
     els.sumCard = h("section", { class: "sum-card" },
       h("div", { class: "sum-card-head" }, h("h2", { text: t("summary_h") }), els.tabs), els.de, els.fr);
-    els.passage = h("div", { class: "passage" });
-    els.j = h("section", { class: "pane pane-j", id: "pane-j", hidden: true });
-    els.jToggle = h("button", { type: "button", class: "btn-pill soft small", "aria-expanded": "false", text: t("full_ruling"),
-      onclick: () => showRuling(els.j.hidden) });
-    els.aside = h("aside", { class: "src-panel", "aria-label": t("from_ruling") },
-      h("div", { class: "src-head" }, h("h2", { text: t("from_ruling") }), els.jToggle),
-      els.passage, els.j,
-      d.url ? h("a", { class: "link-under small", href: d.url, target: "_blank", rel: "noopener noreferrer", text: t("open_bger") }) : null);
+    els.j = h("div", { class: "pane-j" });
+    els.aside = h("aside", { class: "src-panel", "aria-labelledby": "src-h" },
+      h("div", { class: "src-head" }, h("h2", { id: "src-h", text: t("from_ruling") }), h("span", { class: "grow" }),
+        d.url ? h("a", { class: "src-ext", href: d.url, target: "_blank", rel: "noopener noreferrer" }, t("open_bger"), icon("ext", "ic tiny")) : null),
+      els.j);
     els.actions = h("div", { class: "action-bar" });
     add(root, els.top, els.rel, h("div", { class: "dec-grid" }, els.sumCard, els.aside), els.actions);
     renderRelevance();
@@ -79,16 +91,6 @@ export function mount(root, params) {
     renderSummary("de"); renderSummary("fr");
     layout();
     renderActions();
-    renderPassage(null);
-    // open on the first cited passage, so the panel is never empty when there is something to show
-    const first = els[tab].querySelector(".cite:not(.bad)");
-    if (first) first.click();
-  }
-
-  function showRuling(open) {
-    els.j.hidden = !open;
-    els.jToggle.setAttribute("aria-expanded", String(open));
-    els.jToggle.classList.toggle("on", open);
   }
 
   function layout() {
@@ -98,7 +100,7 @@ export function mount(root, params) {
       const st = data.summaries[k] ? data.summaries[k].status : null;
       els.tabs.append(h("button", { type: "button", role: "tab", class: `tab-btn ${tab === k ? "on" : ""}`, "aria-selected": String(tab === k),
         title: st ? t("status_" + st) : t("sum_missing"),
-        onclick: () => { if (tab === k) return; tab = k; layout(); renderActions(); const c = els[k].querySelector(".cite:not(.bad)"); if (c) c.click(); else renderPassage(null); } },
+        onclick: () => { if (tab === k) return; tab = k; layout(); renderActions(); markCited(); } },
         t(k === "de" ? "lang_de" : "lang_fr")));
     }
   }
@@ -132,15 +134,6 @@ export function mount(root, params) {
       S.leaveGuard = null;
       location.hash = `#/done?id=${encodeURIComponent(id)}`;
     } catch (e) { toast(errText(e), "err"); }
-  }
-
-  function renderPassage(num, nodes) {
-    const box = clear(els.passage);
-    if (!num) { box.append(h("p", { class: "muted passage-hint", text: t("click_hint") })); return; }
-    box.append(
-      h("div", { class: "passage-loc", text: t("cons_n", { n: num }) }),
-      h("div", { class: "passage-text", lang: data.decision.language || null },
-        nodes.map((n) => h("p", {}, h("span", { class: "q", text: n.textContent.trim() })))));
   }
 
   // ---------------------------------------------------------------- top bar
@@ -396,7 +389,10 @@ export function mount(root, params) {
     try { const d = await fetchData(); if (!alive()) return; data.feedback = d.feedback; data.override = d.override; renderRelevance(); } catch (_) { /* ignore */ }
   }
 
-  // ---------------------------------------------------------------- judgement text
+  // ---------------------------------------------------------------- the ruling, as bger.ch shows it
+  // The panel shows the whole ruling. Every consideration the summary cites is marked; the one
+  // picked last (a citation clicked, the arrows, a mark on the rail) is marked strongest and
+  // scrolled to. Without the crawled page (rulings added by hand) the parsed text stands in.
   function renderJudgement() {
     const d = data.decision;
     const pane = clear(els.j);
@@ -405,26 +401,59 @@ export function mount(root, params) {
       oninput: () => { if (!findIn.value) find(""); } });
     els.findIn = findIn;
     els.findCount = h("span", { class: "small muted find-count" });
-    const secs = [["header", "sec_header"], ["facts", "sec_facts"], ["considerations", "sec_cons"], ["dispositive", "sec_disp"]]
-      .filter(([k]) => d[k]);
-    const bar = h("div", { class: "pane-bar" },
-      h("b", { class: "pane-title", text: t("judgement") }),
+    const has = original ? new Set(original.filter((p) => p.head).map((p) => p.sec)).add("header")
+      : new Set(["header", "facts", "considerations", "dispositive"].filter((k) => d[k]));
+    const secs = [["header", "sec_header"], ["facts", "sec_facts"], ["considerations", "sec_cons"], ["dispositive", "sec_disp"]].filter(([k]) => has.has(k));
+    els.citeLbl = h("span", { class: "cite-lbl" });
+    els.citePos = h("span", { class: "cite-pos small muted" });
+    els.citeNav = h("div", { class: "cite-nav" },
+      h("button", { type: "button", class: "icon-btn small", title: t("prev_cite"), "aria-label": t("prev_cite"), onclick: () => stepCite(-1) }, icon("up", "ic tiny")),
+      els.citeLbl, els.citePos,
+      h("button", { type: "button", class: "icon-btn small", title: t("next_cite"), "aria-label": t("next_cite"), onclick: () => stepCite(1) }, icon("down", "ic tiny")));
+    const bar = h("div", { class: "doc-tools" }, els.citeNav,
       h("nav", { class: "sec-nav", "aria-label": t("judgement") }, secs.map(([k, label]) => h("button", { type: "button", class: "link-btn small", text: t(label),
-        onclick: () => { const el = els.j.querySelector(`#sec-${k}`); if (el) scrollPane(el); } }))),
+        onclick: () => { const el = els.jbody.querySelector(`#sec-${k}`); if (el) scrollDoc(el, 0); } }))),
       h("div", { class: "grow" }),
       h("div", { class: "find" }, icon("search", "ic tiny"), findIn, els.findCount,
         h("button", { type: "button", class: "icon-btn small", title: t("prev_hit"), "aria-label": t("prev_hit"), onclick: () => stepFind(-1) }, icon("up", "ic tiny")),
         h("button", { type: "button", class: "icon-btn small", title: t("next_hit"), "aria-label": t("next_hit"), onclick: () => stepFind(1) }, icon("down", "ic tiny"))));
-    const body = h("div", { class: "pane-body judgement", lang: d.language || null });
-    if (secs.length) for (const [k, label] of secs) body.append(section(k, t(label), d[k]));
-    else body.append(section("full", t("sec_full"), d.full_text || ""));
-    pane.append(bar, body);
+    const body = h("div", { class: `judgement ${original ? "bger-doc" : ""}`, lang: d.language || null });
+    if (original) originalDoc(body, original);
+    else {
+      body.append(h("p", { class: "small muted text-only", text: t("text_only") }));
+      if (secs.length) for (const [k, label] of secs) body.append(section(k, t(label), d[k]));
+      else body.append(section("full", t("sec_full"), d.full_text || ""));
+    }
+    els.scroll = h("div", { class: "doc-scroll" }, body);
+    els.rail = h("div", { class: "doc-rail" });
+    pane.append(bar, h("div", { class: "doc-wrap" }, els.scroll, els.rail));
     els.jbody = body;
+    if (els.ro) els.ro.disconnect();
+    els.ro = new ResizeObserver(() => drawRail());
+    els.ro.observe(body);
     if (findTerm) find(findTerm);
   }
 
+  // bger's page, line for line: the server sends text runs, never markup
+  function originalDoc(body, paras) {
+    const seen = new Set();
+    for (const p of paras) {
+      if (p.gap) { body.append(h("div", { class: "gap" })); continue; }
+      const el = h("p", { class: `blk ${p.head ? "head" : ""}`, dataset: p.n ? { n: p.n } : {} }, p.runs.map(runEl));
+      const anchor = p.head ? p.sec : (!seen.size ? "header" : null);
+      if (anchor && !seen.has(anchor)) { seen.add(anchor); el.id = "sec-" + anchor; }
+      body.append(el);
+    }
+  }
+  function runEl(r) {
+    let el = r.href ? h("a", { href: r.href, target: "_blank", rel: "noopener noreferrer", class: r.ref === "bge" ? "bge" : null, text: r.t })
+      : r.ref === "art" ? h("span", { class: "artref", text: r.t }) : document.createTextNode(r.t);
+    for (const tag of ["sup", "sub", "u", "i", "b"]) if (r[tag]) el = h(tag, {}, el);
+    return el;
+  }
+
   function section(key, title, text) {
-    const sec = h("div", { class: `jsec jsec-${key}`, id: `sec-${key}` }, h("h3", { class: "jsec-h", text: title }));
+    const sec = h("div", { class: `jsec jsec-${key}` }, h("h3", { class: "jsec-h blk head", id: `sec-${key}`, text: title }));
     if (key === "header") {  // the rubrum: keep its line structure, compact
       sec.append(h("div", { class: "rubrum" }, String(text || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)
         .map((b) => h("div", { class: "rubrum-block", text: b }))));
@@ -435,46 +464,107 @@ export function mount(root, params) {
       if (!line) continue;
       let m;
       if (key === "considerations" && (m = /^(\d{1,2}(?:\.\d{1,2}){0,5})\.(?:\s+([\s\S]*))?$/.exec(line))) {
-        const anchor = "c-" + m[1];
-        if (!m[2]) { sec.append(h("h4", { class: "cnum", id: anchor, dataset: { n: m[1] }, text: m[1] + "." })); continue; }
-        sec.append(h("p", { id: anchor, dataset: { n: m[1] } }, h("span", { class: "num", text: m[1] + ". " }), m[2]));
+        if (!m[2]) { sec.append(h("h4", { class: "cnum blk", dataset: { n: m[1] }, text: m[1] + "." })); continue; }
+        sec.append(h("p", { class: "blk", dataset: { n: m[1] } }, h("span", { class: "num", text: m[1] + ". " }), m[2]));
         continue;
       }
       if (key === "facts" && (m = /^([A-Z](?:\.[a-z]{1,2})?)\.(?:\s+([\s\S]*))?$/.exec(line))) {
-        if (!m[2]) { sec.append(h("h4", { class: "cnum", text: m[1] + "." })); continue; }
-        sec.append(h("p", {}, h("span", { class: "num", text: m[1] + ". " }), m[2]));
+        if (!m[2]) { sec.append(h("h4", { class: "cnum blk", text: m[1] + "." })); continue; }
+        sec.append(h("p", { class: "blk" }, h("span", { class: "num", text: m[1] + ". " }), m[2]));
         continue;
       }
-      sec.append(h("p", { text: line }));
+      sec.append(h("p", { class: "blk", text: line }));
     }
     return sec;
   }
 
-  function scrollPane(el) {
-    if (els.j.hidden) return;
-    el.scrollIntoView({ block: "start", behavior: "smooth" });
+  // scroll the document (not the page) so el sits near its top
+  // (layout offsets, not screen boxes: the app runs zoomed, and those two disagree under zoom)
+  function scrollDoc(el, gap = 18, smooth = true) {
+    const box = els.scroll;
+    let top = 0;
+    for (let n = el; n && n !== box; n = n.offsetParent) top += n.offsetTop;
+    box.scrollTo({ top: Math.max(0, top - gap), behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
   }
 
-  function jumpTo(num) {
-    let n = num.replace(/[a-z]$/, ""), el = null;
-    while (n && !(el = els.jbody.querySelector(`[id="c-${n}"]`))) n = n.includes(".") ? n.slice(0, n.lastIndexOf(".")) : "";
-    if (!el) { toast(t("cite_missing", { n: num }), "err"); return; }
-    // the cited consideration and its continuation paragraphs
-    const flash = [el];
-    let sib = el.nextElementSibling;
-    if (el.tagName === "H4" && sib) { flash.push(sib); sib = sib.nextElementSibling; }
-    while (sib && sib.tagName === "P" && !sib.dataset.n && flash.length < 15) { flash.push(sib); sib = sib.nextElementSibling; }
-    renderPassage(n, flash.filter((x) => x.tagName === "P"));
-    els.jbody.querySelectorAll(".flash").forEach((x) => x.classList.remove("flash"));
-    flash.forEach((x) => x.classList.add("flash"));
-    scrollPane(el);
+  // A cited consideration and everything under it: "4.4" runs through 4.4.1 … 4.4.4 and their
+  // unnumbered follow-on paragraphs, up to the next consideration outside it or a section heading.
+  // A number the ruling doesn't have falls back to its parent ("4.4.3a" -> "4.4.3" -> "4.4").
+  function passage(raw) {
+    const blocks = [...els.jbody.querySelectorAll(".blk, .gap")];   // blank lines inside a passage are marked too
+    let n = String(raw).replace(/[a-z]$/, ""), i = -1;
+    while (n && (i = blocks.findIndex((b) => b.dataset.n === n)) < 0) n = n.includes(".") ? n.slice(0, n.lastIndexOf(".")) : "";
+    if (i < 0) return null;
+    const out = [blocks[i]];
+    for (let j = i + 1; j < blocks.length; j++) {
+      const b = blocks[j], m = b.dataset.n;
+      if (b.classList.contains("head") || (m && !m.startsWith(n + "."))) break;
+      out.push(b);
+    }
+    while (out.length > 1 && out[out.length - 1].classList.contains("gap")) out.pop();
+    return { n, raw: String(raw), els: out };
+  }
+
+  // the summary shown decides what is marked: every passage it cites, once, in reading order
+  function markCited() {
+    if (!els.jbody) return;
+    els.jbody.querySelectorAll(".cited").forEach((x) => x.classList.remove("cited", "on"));
+    cited = [];
+    for (const link of els[tab].querySelectorAll(".sum-text .cite:not(.bad)")) {
+      const p = passage(link.dataset.n);
+      if (!p || cited.some((c) => c.n === p.n)) continue;
+      cited.push(p);
+      p.els.forEach((x) => x.classList.add("cited"));
+    }
+    const keep = active && cited.find((c) => c.n === active.n);
+    select(keep || cited[0] || null, false);
+  }
+
+  function select(p, smooth = true) {
+    active = p;
+    els.jbody.querySelectorAll(".cited.on").forEach((x) => x.classList.remove("on"));
+    root.querySelectorAll(".cite.on").forEach((x) => x.classList.remove("on"));
+    const i = p ? cited.findIndex((c) => c.n === p.n) : -1;
+    els.citeNav.hidden = !cited.length && !p;
+    els.citeLbl.textContent = p ? t("cons_n", { n: p.n }) : t("no_cites");
+    els.citePos.textContent = i >= 0 && cited.length > 1 ? t("cite_pos", { i: i + 1, n: cited.length }) : "";
+    els.citeNav.querySelectorAll("button").forEach((b) => { b.disabled = cited.length < 2; });
+    drawRail();
+    if (!p) return;
+    p.els.forEach((x) => x.classList.add("on"));
+    for (const link of els[tab].querySelectorAll(".cite")) {
+      const q = passage(link.dataset.n);
+      if (q && q.n === p.n) link.classList.add("on");
+    }
+    scrollDoc(p.els[0], 18, smooth);
+  }
+  function stepCite(dir) {
+    if (!cited.length) return;
+    const i = active ? cited.findIndex((c) => c.n === active.n) : -1;
+    select(cited[(i + dir + cited.length) % cited.length]);
+  }
+
+  // where the marked passages sit in the whole ruling, as marks on a thin rail beside it
+  function drawRail() {
+    const rail = els.rail;
+    if (!rail) return;
+    clear(rail);
+    const total = els.scroll.scrollHeight;
+    rail.hidden = !cited.length || !total;
+    if (rail.hidden) return;
+    for (const c of cited) {
+      const first = c.els[0], last = c.els[c.els.length - 1];
+      const top = first.offsetTop / total, height = (last.offsetTop + last.offsetHeight - first.offsetTop) / total;
+      rail.append(h("button", { type: "button", class: `rail-mark ${active && active.n === c.n ? "on" : ""}`,
+        style: `top:${(top * 100).toFixed(2)}%;height:max(8px, ${(height * 100).toFixed(2)}%)`,
+        title: t("cons_n", { n: c.n }), "aria-label": t("cons_n", { n: c.n }), onclick: () => select(c) }));
+    }
   }
 
   // find-in-text: wraps matches in <mark class=hit> by walking text nodes (never via innerHTML)
   let hits = [], hitIdx = -1;
   function find(term) {
     findTerm = term || "";
-    if (findTerm && els.j.hidden) showRuling(true);
     if (els.findIn && els.findIn.value !== findTerm) els.findIn.value = findTerm;
     const body = els.jbody;
     body.querySelectorAll("mark.hit").forEach((m) => m.replaceWith(document.createTextNode(m.textContent)));
@@ -504,7 +594,7 @@ export function mount(root, params) {
     if (hitIdx >= 0) hits[hitIdx].classList.remove("cur");
     hitIdx = (hitIdx + dir + hits.length) % hits.length;
     hits[hitIdx].classList.add("cur");
-    scrollPane(hits[hitIdx]);
+    scrollDoc(hits[hitIdx], 80);
     els.findCount.textContent = t("hits", { i: hitIdx + 1, n: hits.length });
   }
 
@@ -528,6 +618,11 @@ export function mount(root, params) {
   }
 
   function renderSummary(lang) {
+    drawSummary(lang);
+    if (lang === tab) markCited();
+  }
+
+  function drawSummary(lang) {
     const pane = clear(els[lang]);
     const s = data.summaries[lang];
     const job = activeJobs(id).find((j) => j.kind === "summarize");
@@ -634,12 +729,12 @@ export function mount(root, params) {
   // an inline (not inline-block) control, so "(E. 5.4.3)." never breaks before the bracket
   function citeLink(n, bad) {
     return h("span", { class: `cite ${bad ? "bad" : ""}`, role: "button", tabindex: "0", title: bad ? t("cite_bad", { n }) : t("cite_tip", { n }), text: n,
-      onclick: (e) => mark(e.currentTarget, n), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mark(e.currentTarget, n); } } });
+      dataset: { n }, onclick: () => mark(n), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mark(n); } } });
   }
-  function mark(link, n) {
-    root.querySelectorAll(".cite.on").forEach((x) => x.classList.remove("on"));
-    link.classList.add("on");
-    jumpTo(n);
+  function mark(n) {
+    const p = passage(n);
+    if (!p) { toast(t("cite_missing", { n }), "err"); return; }
+    select(cited.find((c) => c.n === p.n) || p);
   }
 
   function diffView(a, b) {
@@ -789,6 +884,7 @@ export function mount(root, params) {
   return () => {
     offs.forEach((o) => o()); document.removeEventListener("keydown", onKey);
     window.removeEventListener("beforeunload", beforeUnload);
+    if (els.ro) els.ro.disconnect();
     document.title = "Briefcase";
   };
 }

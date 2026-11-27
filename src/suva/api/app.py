@@ -19,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .. import config, examples, store
-from . import exports
+from . import exports, original
 from .jobs import Jobs, available
 
 WEB_DIR = Path(__file__).resolve().parents[1] / "web"
@@ -347,6 +347,15 @@ def create_app(job_workers: int = 2) -> FastAPI:
             "same_case": store.rows(c, "SELECT id, decision_date FROM decisions WHERE case_number=? AND id<>?",
                                     (d["case_number"], did)),
         }
+
+    @app.get("/api/decisions/{did}/original")
+    def decision_original(did: str) -> JSONResponse:
+        """The ruling as bger.ch lays it out (see original.py); 404 when its page was never crawled."""
+        decision_or_404(db(), did)
+        paras = original.load(did)
+        if not paras:
+            raise HTTPException(404, "no original page for this decision")
+        return JSONResponse({"paras": paras}, headers={"Cache-Control": "private, max-age=3600"})
 
     @app.get("/api/decisions/{did}/score-breakdown")
     def score_breakdown(did: str) -> dict:

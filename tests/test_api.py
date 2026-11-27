@@ -44,6 +44,17 @@ def test_decisions_list_and_detail(client, small_db):
     assert client.get("/api/decisions/does-not-exist").status_code == 404
 
 
+def test_original_ruling(client):
+    paras = client.get(f"/api/decisions/{TOP}/original").json()["paras"]
+    nums = [p["n"] for p in paras if "n" in p]
+    assert nums[:3] == ["1", "2", "3"] and "4.4.3" in nums and "5.5" in nums
+    cons = next(p for p in paras if p.get("n") == "4.4.3")
+    assert cons["sec"] == "considerations" and cons["runs"][0] == {"t": "4.4.3.", "b": 1}
+    assert any(r.get("ref") == "art" for r in cons["runs"])
+    assert [p["sec"] for p in paras if p.get("head")] == ["facts", "considerations", "dispositive"]
+    assert client.get("/api/decisions/does-not-exist/original").status_code == 404
+
+
 def test_score_breakdown(client):
     r = client.get(f"/api/decisions/{TOP}/score-breakdown")
     assert r.status_code == 200

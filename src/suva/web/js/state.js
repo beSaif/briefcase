@@ -40,6 +40,24 @@ export async function loadList(pool, { force = false } = {}) {
 
 export function invalidateLists() { S.lists.clear(); }
 
+// A ruling starts loading when the pointer rests on its row (or the next one is due), so the click
+// finds it ready and the page change runs at once. Kept briefly; the decision view refreshes itself after.
+const prefetched = new Map();   // id -> { at, data, original }
+const FRESH_MS = 20000;
+export function prefetchDecision(id) {
+  const hit = prefetched.get(id);
+  if (!id || (hit && Date.now() - hit.at < FRESH_MS)) return;
+  const enc = encodeURIComponent(id);
+  const p = { at: Date.now(), data: api(`/api/decisions/${enc}`), original: api(`/api/decisions/${enc}/original`).then((r) => r.paras, () => null) };
+  p.data.catch(() => prefetched.delete(id));
+  prefetched.set(id, p);
+}
+export function takePrefetched(id) {
+  const p = prefetched.get(id);
+  prefetched.delete(id);
+  return p && Date.now() - p.at < FRESH_MS ? p : null;
+}
+
 // ------------------------------------------------------------------ jobs
 let jobTimer = null;
 const seenDone = new Set();

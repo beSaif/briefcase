@@ -1,7 +1,8 @@
 // App shell: header, hash router, polling for new results and background jobs.
 import { h, clear, icon, fmtDateTime } from "./util.js";
 import { t, getLang, setLang, langs } from "./i18n.js";
-import { S, on, loadMeta, refreshJobs, toast } from "./state.js";
+import { S, on, loadMeta, refreshJobs, toast, prefetchDecision } from "./state.js";
+import * as motion from "./motion.js";
 import * as inbox from "./inbox.js";
 import * as decision from "./decision.js";
 import * as search from "./search.js";
@@ -50,6 +51,31 @@ function route() {
   if (r.name === current.name && r.name === "inbox" && inbox.handlesHash && inbox.handlesHash(r.params)) {
     current = r; return;
   }
+  changePage(current, r);
+}
+
+// List -> ruling, ruling -> list and ruling -> next ruling animate (motion.js); everything else swaps
+// at once. A newer page change (fast clicks, J held down) cuts the running one short.
+let seq = 0;
+async function changePage(prev, r) {
+  const my = ++seq;
+  motion.stop();
+  const move = motion.plan(prev, r);
+  if (!move) { swap(prev, r); return; }
+  if (r.name === "decision") prefetchDecision(r.params.id);   // loads while the old page fades
+  await move.out();
+  if (my !== seq) return;
+  const from = move.capture();
+  view.style.opacity = "0";   // the new page shows once drawn, not as "Loading…"
+  await swap(prev, r);
+  if (my !== seq) return;
+  view.style.opacity = "";
+  move.enter(from);
+}
+
+// Views that load data first (list, ruling) say when they have drawn it, so an animated change
+// lands on the finished page. Capped, so a slow load shows its own "Loading…" instead of nothing.
+function swap(prev, r) {
   if (typeof cleanup === "function") cleanup();
   cleanup = null;
   S.leaveGuard = null;
@@ -62,14 +88,20 @@ function route() {
   document.body.classList.toggle("is-start", full);
   clear(view);
   view.className = "view view-" + r.name;
+  let ready;
+  const drawn = new Promise((res) => { ready = res; setTimeout(res, 350); });
+  const V = VIEWS[r.name];
   try {
-    cleanup = VIEWS[r.name].mount(view, r.params) || null;
+    cleanup = V.mount(view, r.params, ready) || null;
   } catch (e) {
     console.error(e);
     view.append(h("div", { class: "empty err" }, t("error") + ": " + e.message));
   }
-  if (r.name !== "decision") window.scrollTo(0, 0);
+  if (!V.waitsForReady) ready();
+  // paging J/K between rulings keeps the reading position; arriving from anywhere else starts at the top
+  if (r.name !== "decision" || prev.name !== "decision") window.scrollTo(0, 0);
   chat.setRoute(r);
+  return drawn;
 }
 
 function renderHeader() {
