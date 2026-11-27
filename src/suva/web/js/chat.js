@@ -41,7 +41,7 @@ function markA(size = 22) {
 
 export function init() {
   fab = h("button", { class: "chat-fab", type: "button", "aria-haspopup": "dialog", "aria-expanded": "false",
-    onclick: () => toggle() }, h("span", { class: "chat-tip" }));
+    onclick: () => toggle() });
   titleEl = h("span", { class: "chat-title" });
   sub = h("span", { class: "chat-sub" });
   newBtn = h("button", { class: "chat-new", type: "button", onclick: () => { msgs = []; save(); render(); input.focus(); } });
@@ -80,7 +80,6 @@ function sendIcon() {
 
 function labels() {
   fab.setAttribute("aria-label", t("chat_open"));
-  fab.firstChild.textContent = t("chat_open");
   titleEl.textContent = t("chat_open");
   sub.textContent = ctx.id ? t("chat_sub_ruling", { c: caseOf(ctx.id) }) : t("chat_sub_list");
   newBtn.textContent = t("chat_new");

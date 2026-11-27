@@ -978,11 +978,6 @@ button.imp-pill:hover { filter: brightness(1.08); }
   transition: --f 1s linear; }
 .chat-fab:hover, .chat-fab:focus-visible, .chat-fab.on { --f: 29; }
 .chat-fab:focus-visible { outline: 3px solid var(--marker); outline-offset: -6px; }
-.chat-tip { position: absolute; right: 108px; bottom: 30px; height: 40px; display: inline-flex; align-items: center; padding: 0 16px;
-  border-radius: 20px; background: var(--ink); color: #fff; font: 600 15px/1 var(--sans); white-space: nowrap; pointer-events: none;
-  opacity: 0; transform: translateX(8px); transition: opacity .2s ease, transform .25s cubic-bezier(.3,1.4,.5,1); }
-.chat-fab:hover .chat-tip { opacity: 1; transform: none; }
-.chat-fab.on .chat-tip { display: none; }
 body.has-chat .toasts { bottom: 136px; }
 /* page changes (view transitions) scale and slide the page: the corner button and the panel stay put,
    like the header, instead of being pulled along with the snapshot and cross-faded */
@@ -1049,7 +1044,7 @@ a.chat-case:hover { background: var(--marker); }
   body.has-chat .toasts { bottom: 112px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .chat-fab, .chat-tip { transition: none; }
+  .chat-fab { transition: none; }
   .chat-panel, .chat-dots i, .chat-msg.streaming > p:last-child::after, .chat-msg.streaming > ul:last-child > li:last-child::after { animation: none; }
 }
 @media print { .chat-fab, .chat-panel { display: none !important; } }
