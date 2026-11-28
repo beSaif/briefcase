@@ -1,5 +1,5 @@
 // Review one summary edit: the text with its numbered changes, beside the lessons proposed from them.
-// Opened from the notice above a summary after saving, and from a rule's source on "What it learned".
+// Opened from the notice above a summary after saving, and from a rule's source on the Learning page.
 import { h, add, clear, icon, api, fmtDateTime } from "./util.js";
 import { t, num } from "./i18n.js";
 import { S, on, toast, errText } from "./state.js";

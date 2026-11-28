@@ -1,16 +1,17 @@
-// What it learned: the rules lawyers kept from their edits, then every verdict, edit and approval.
+// Learning: what Briefcase picked up from lawyers. A header with three numbers, then one tab at a time:
+// rules in use, lessons to review, and every call, edit and approval.
 import { h, add, clear, api, fmtDateTime, wordDiff, diffCounts } from "./util.js";
 import { t, num } from "./i18n.js";
 import { S, errText } from "./state.js";
 import { lessonRow } from "./lessons.js";
 
-const GROUPS = { active: ["active"], candidate: ["candidate"], off: ["dismissed", "retired"] };
+const TABS = ["rules", "review", "activity"];   // lessons set aside or stopped are not listed
 
 export function mount(root) {
   const gen = S.gen;
-  const out = h("div", {}, h("div", { class: "muted pad", text: t("loading") }));
-  add(root, h("h2", { class: "view-h", text: t("log_title") }), h("p", { class: "muted lead", text: t("log_intro") }), out);
-  let group = "active";
+  const out = h("div", { class: "learnpage" }, h("div", { class: "muted pad", text: t("loading") }));
+  add(root, out);
+  let tab = null;
 
   async function load() {
     let r, ls;
@@ -18,56 +19,76 @@ export function mount(root) {
       [r, ls] = await Promise.all([api("/api/feedback?limit=300"), api("/api/lessons")]);
     } catch (e) { if (gen === S.gen) add(clear(out), h("div", { class: "err", text: errText(e) })); return; }
     if (gen !== S.gen) return;
-    if (!ls.counts.active && ls.counts.candidate) group = "candidate";
-    clear(out);
-    const card = (n, title, body) => h("section", { class: "card pad-l learn" },
-      h("div", { class: "learn-n", text: num(n) }), h("div", {}, h("b", { text: title }), h("p", { class: "small muted", text: body })));
-    out.append(h("div", { class: "learn-grid" },
-      card(r.learn.lessons, t("learn_les_title"), t("learn_les_body")),
-      card(r.learn.expert_summaries, t("learn_sum_title"), t("learn_sum_body")),
-      card(r.learn.overrides, t("learn_rel_title"), t("learn_rel_body"))));
 
-    // ---- rules from edits
-    const list = h("div", { class: "ls-list" });
-    const tabs = h("div", { class: "seg ls-tabs", role: "group", "aria-label": t("ls_title") });
-    const count = (g) => GROUPS[g].reduce((a, s) => a + (ls.counts[s] || 0), 0);
-    const draw = () => {
-      tabs.replaceChildren(...Object.keys(GROUPS).map((g) => h("button", {
-        type: "button", class: `seg-btn ${group === g ? "on" : ""}`, "aria-pressed": String(group === g),
-        onclick: () => { group = g; draw(); } }, t("ls_tab_" + g), " ", h("span", { class: "n", text: num(count(g)) }))));
-      const items = ls.items.filter((l) => GROUPS[group].includes(l.status));
-      list.replaceChildren(...(items.length ? items.map((l) => lessonRow(l, { onSaved: () => { recount(); draw(); } }))
-        : [h("p", { class: "muted", text: t("ls_empty_" + group) })]));
-    };
-    const recount = () => {
-      ls.counts = { candidate: 0, active: 0, dismissed: 0, retired: 0 };
-      for (const l of ls.items) ls.counts[l.status] = (ls.counts[l.status] || 0) + 1;
-    };
-    add(out, h("h3", { text: t("ls_title") }), h("p", { class: "small muted lead", text: t("ls_intro") }), tabs, list);
-    draw();
+    const rules = () => ls.items.filter((l) => l.status === "active");
+    const waiting = () => ls.items.filter((l) => l.status === "candidate");
+    if (!tab) tab = rules().length ? "rules" : waiting().length ? "review" : "activity";
 
-    // ---- every event
-    add(out, h("h3", { text: t("events") }));
-    if (!r.items.length) { out.append(h("p", { class: "muted", text: t("log_empty") })); return; }
-    out.append(h("div", { class: "table-wrap" }, h("table", { class: "grid compact log-grid" },
-      h("thead", {}, h("tr", {}, [t("log_when"), t("col_case"), t("log_what"), t("log_detail")].map((x) => h("th", { text: x })))),
-      h("tbody", {}, r.items.map((f) => {
-        const p = f.payload || {};
-        let detail = "";
-        if (f.kind === "override") detail = (p.relevant === true ? t("rel_yes") : p.relevant === false ? t("rel_no") : t("verdict_cleared")) + (p.note ? ` – «${p.note}»` : "") + (p.model_score != null ? ` (${t("model_score")} ${Math.round(p.model_score)})` : "");
-        else if (f.kind === "summary_edit" && p.after) detail = `${(p.lang || "").toUpperCase()} · ${t("diff_stats", diffCounts(wordDiff(p.before ? p.before.text : "", p.after.text)))}`;
-        else if (f.kind.startsWith("lesson_")) {
-          const now = p.now || {};
-          detail = [p.lang ? t("ls_scope_" + p.lang) : "", now.rule_de || now.rule_fr || ""].filter(Boolean).join(" · ");
-        }
-        else if (p.lang) detail = p.lang.toUpperCase();
-        else if (p.how) detail = t("how_" + p.how);
-        return h("tr", { onclick: () => { if (f.id) location.hash = `#/d/${encodeURIComponent(f.id)}`; } },
-          h("td", { class: "muted small nowrap", text: fmtDateTime(f.created_at) }),
-          h("td", {}, f.id ? h("a", { class: "case", href: `#/d/${encodeURIComponent(f.id)}`, text: f.case_number || f.id }) : null),
-          h("td", { text: t("ev_" + f.kind) }),
-          h("td", { class: "small", text: detail }));
-      })))));
+    const lessonById = new Map(ls.items.map((l) => [l.lid, l]));
+    const swap = (o, n) => h("span", { class: "ev-swap" }, o ? h("del", { text: o }) : null, o && n ? " → " : null, n ? h("ins", { text: n }) : null);
+    const detailOf = (f) => {
+      const p = f.payload || {};
+      if (f.kind === "override") return (p.relevant === true ? t("rel_yes") : p.relevant === false ? t("rel_no") : t("verdict_cleared")) + (p.note ? ` – «${p.note}»` : "");
+      if (f.kind === "summary_edit" && p.after) return `${(p.lang || "").toUpperCase()} · ${t("diff_stats", diffCounts(wordDiff(p.before ? p.before.text : "", p.after.text)))}`;
+      if (f.kind.startsWith("lesson_")) {
+        const l = lessonById.get(p.lid) || {};
+        const o = (p.now && p.now.old) || l.old, n = (p.now && p.now.new) || l.new;
+        return o || n ? swap(o, n) : (p.lang ? t("ls_scope_" + p.lang) : "");
+      }
+      if (p.lang) return p.lang.toUpperCase();
+      if (p.how) return t("how_" + p.how);
+      return "";
+    };
+    const evRow = (f) => {
+      const d = detailOf(f);
+      return h("div", { class: "ev" },
+        h("div", { class: "ev-main" },
+          h("p", { class: "ev-what" }, h("b", { text: t("ev_" + f.kind) }), d ? h("span", { class: "ev-detail" }, d) : null),
+          h("div", { class: "ev-meta" },
+            f.id ? h("a", { class: "case", href: `#/d/${encodeURIComponent(f.id)}`, text: f.case_number || f.id }) : null,
+            h("span", { text: fmtDateTime(f.created_at) }))));
+    };
+    const head = h("section", { class: "learn-head" });
+    const tabs = h("div", { class: "seg learn-tabs", role: "tablist", "aria-label": t("log_title") });
+    const panel = h("div", { role: "tabpanel" });
+    const STEP = 10;
+    let shown = STEP;
+
+    function drawHead() {
+      const n = rules().length, uses = rules().reduce((a, l) => a + (l.used || 0), 0);
+      const stat = (v, label) => h("div", { class: `learn-stat ${v ? "" : "zero"}` }, h("b", { text: num(v) }), h("span", { text: t(label) }));
+      head.replaceChildren(
+        h("div", { class: "learn-title" }, h("h1", { text: t("log_title") }),
+          h("p", { text: n ? t(n === 1 ? "learn_sub_1" : "learn_sub", { n: num(n) }) : t("learn_sub_0") })),
+        h("div", { class: "learn-stats" },
+          stat(uses, "learn_uses"), stat(r.learn.expert_summaries, "learn_approved"), stat(r.learn.overrides, "learn_calls")));
+    }
+
+    function drawTabs() {
+      const label = { rules: [t("lt_rules"), " · ", num(rules().length)], review: [t("ls_tab_candidate")], activity: [t("lt_activity")] };
+      tabs.replaceChildren(...TABS.map((k) => h("button", {
+        type: "button", role: "tab", class: `seg-btn ${tab === k ? "on" : ""}`, "aria-selected": String(tab === k),
+        onclick: () => { tab = k; shown = STEP; drawTabs(); drawPanel(); } },
+        ...label[k], k === "review" && waiting().length ? h("span", { class: "learn-badge", text: num(waiting().length) }) : null)));
+    }
+
+    function drawPanel() {
+      const saved = () => { drawHead(); drawTabs(); drawPanel(); };
+      if (tab === "activity") {
+        if (!r.items.length) return panel.replaceChildren(h("p", { class: "learn-empty", text: t("log_empty") }));
+        const left = r.items.length - shown;
+        return panel.replaceChildren(h("div", { class: "ev-list" }, ...r.items.slice(0, shown).map(evRow)),
+          left > 0 ? h("div", { class: "ev-more" }, h("button", { type: "button", class: "btn-pill small soft",
+            text: t("ev_more", { n: num(Math.min(STEP, left)) }), onclick: () => { shown += STEP; drawPanel(); } })) : null);
+      }
+      const items = tab === "rules" ? rules() : waiting();
+      panel.replaceChildren(items.length
+        ? h("div", { class: "ls-list" }, ...items.map((l) => lessonRow(l, { onSaved: saved })))
+        : h("p", { class: "learn-empty", text: t(tab === "rules" ? "ls_empty_active" : "ls_empty_candidate") }));
+    }
+
+    drawHead(); drawTabs(); drawPanel();
+    add(clear(out), head, tabs, panel);
   }
   load();
 }

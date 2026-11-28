@@ -1,5 +1,5 @@
 // A lesson learned from a lawyer's edit: the change it came from, the rule, its scope, and the lawyer's decision.
-// Used in the decision view (right after an edit) and on the "What it learned" page.
+// Used on the review page (lessonCard) and on the Learning page (lessonRow).
 import { h, icon, api, fmtDate } from "./util.js";
 import { t, num } from "./i18n.js";
 import { toast, errText } from "./state.js";
@@ -130,7 +130,7 @@ export function lessonCard(l, { onSaved, showSource = true, showChange = true, b
 }
 
 /**
- * lessonRow(lesson, { onSaved }): one quiet row on "What it learned".
+ * lessonRow(lesson, { onSaved }): one quiet row on the Learning page.
  * The change is the headline, where it came from underneath, and how often new summaries used it as a big number.
  * The rule text shows only when editing; lessons still open are decided on the review page.
  */
@@ -169,10 +169,8 @@ export function lessonRow(l, { onSaved } = {}) {
           "aria-expanded": String(editing), onclick: () => { editing = !editing; draw(); } }, icon("edit", "ic tiny")),
         h("button", { type: "button", class: "icon-btn small", title: t("ls_retire"), "aria-label": t("ls_retire"),
           onclick: () => send({ status: "retired" }) }, icon("x", "ic tiny"))));
-    } else if (l.status === "candidate") {
-      side = h("a", { class: "btn-pill small", href: reviewHref(l), text: t("ls_review") });
     } else {
-      side = h("button", { type: "button", class: "btn-pill small soft", text: t("ls_reuse"), onclick: () => send({ status: "active" }, t("ls_kept_toast")) });
+      side = h("a", { class: "btn-pill small", href: reviewHref(l), text: t("ls_review") });
     }
     const main = h("div", { class: "lr-main" }, headline(), meta);
     if (editing) {

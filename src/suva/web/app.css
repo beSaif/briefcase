@@ -346,10 +346,6 @@ del { background: #fbe1df; color: #8c1d18; }
 .val-title { max-width: 40ch; }
 .grid tr.hit td { background: #f6f1fd; }
 .tag-hit { background: var(--ok-weak); color: var(--ok); } .tag-hit2 { background: var(--accent-weak); color: var(--accent); }
-.learn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-.learn { display: flex; gap: 16px; align-items: flex-start; }
-.learn-n { font-size: 30px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 48px; text-align: center; }
-.learn p { margin: 4px 0 0; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); gap: 12px; margin: 10px 0 14px; }
 .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
 .tile.key { border-color: #b8cbe7; box-shadow: inset 0 3px 0 var(--accent); }
@@ -848,7 +844,24 @@ button.chip:hover { border-color: var(--cognac); color: var(--cognac); }
 .grid th { background: var(--paper); font-size: 14px; }
 .grid td { padding: 10px 12px; font-size: 15px; }
 .grid tbody tr:hover { background: var(--paper); }
-.learn-n { color: var(--cognac); font-size: 40px; }
+/* Learning page (log.js): a header card with three numbers, then one tab at a time */
+.learnpage { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; padding-bottom: 32px; }
+.learn-head { background: var(--panel); border: 1.5px solid var(--line); border-radius: 28px; padding: 32px 36px;
+  display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
+.learn-title { flex: 1; min-width: 240px; }
+.learn-title h1 { margin: 0 0 6px; font-size: 40px; letter-spacing: -0.02em; }
+.learn-title p { margin: 0; font-size: 17px; color: var(--muted); }
+.learn-stats { display: flex; gap: 36px; flex-wrap: wrap; }
+.learn-stat { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.learn-stat b { font-size: 48px; line-height: 1; color: var(--cognac); font-variant-numeric: tabular-nums; }
+.learn-stat span { font-size: 14px; color: var(--muted); }
+.learn-stat.zero b { color: #cfc6bb; }
+.learn-tabs { align-self: flex-start; }
+.learn-badge { font: 700 12px/1 var(--sans); color: #fff; background: var(--cognac); border-radius: 10px; padding: 4px 7px; margin-left: 4px; }
+.learnpage .ls-list { margin: 0; border-width: 1.5px; border-radius: 24px; }
+.learnpage .ev-list { border-width: 1.5px; border-radius: 24px; }
+.learn-empty { margin: 0; padding: 28px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 24px; color: var(--muted); }
+@media (max-width: 560px) { .learn-head { padding: 22px; gap: 20px; } .learn-title h1 { font-size: 32px; } .learn-stat b { font-size: 36px; } }
 
 @media (max-width: 1000px) {
   .top { padding: 0 16px; gap: 12px; }
@@ -1129,6 +1142,18 @@ a.chat-case:hover { background: var(--marker); }
 .lr-used span { font-size: 13px; color: var(--muted); margin-top: 6px; white-space: nowrap; }
 .lr-used.zero b { color: #cfc6bb; }
 @media (max-width: 560px) { .lr { padding: 16px 18px; gap: 14px; } .lr-used b { font-size: 30px; } .lr-side { min-width: 0; } }
+
+/* "What it learned" events: the same quiet rows as the rules */
+.ev-list { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.ev { padding: 14px 28px; }
+.ev + .ev { border-top: 1px solid var(--line-2); }
+.ev-what { margin: 0; font-size: 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.ev-detail { color: var(--ink-2); overflow-wrap: anywhere; }
+.ev-swap del, .ev-swap ins { border-radius: 4px; padding: 0 4px; }
+.ev-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.ev-meta a { color: var(--muted); }
+.ev-more { display: flex; justify-content: center; margin: 14px 0 32px; }
+.ev-more:empty { display: none; }
 
 /* the one line above a summary after an edit: links to the review page */
 .ls-notice { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin: 0 0 16px; border-radius: 14px;
