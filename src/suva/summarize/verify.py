@@ -125,7 +125,7 @@ def early_outcome(text: str) -> list[str]:
     if len(paras) < 2:
         return []
     out = []
-    for x in re.split(r"(?<=[.!?])\s+", paras[0]):
+    for x in style._SENT_SPLIT.split(paras[0]):
         m = _COURT_OUTCOME.search(x)
         # '... recouru au Tribunal fédéral contre l'arrêt cantonal qui avait admis ...' is about the cantonal court
         # ... and an earlier judgement of the Federal Court (a first remand) is a fact, not this outcome
@@ -138,7 +138,7 @@ def early_outcome(text: str) -> list[str]:
     # Beschwerde ab (E. 8).', 'le Tribunal fédéral rejette le recours'), since 'bestätigt, dass …' / 'confirme que …'
     # there introduces a principle (5 of the 110 human texts)
     for p in paras[1:-1]:
-        for x in re.split(r"(?<=[.!?])\s+", p):
+        for x in style._SENT_SPLIT.split(p):
             if _APPEAL_RULING.search(x):
                 out.append(x)
     return out
@@ -406,7 +406,7 @@ def check(text: str, src: "S.Source", lang: str, n_words: tuple[int, int, int] |
                       f"fiche, p. ex. (consid. {nr[0]}) ; disponibles : {', '.join(nr)}."))
     # the same point in time given twice in one sentence for two different things ('ab September 2016 eine halbe und
     # ab September 2016 eine ganze Rente'): usually a misread date
-    for sent in re.split(r"(?<=[.!?])\s+", text):
+    for sent in style._SENT_SPLIT.split(text):
         ds = re.findall(r"\b(?:ab|seit|bis|vom|dès|depuis|jusqu['’]au|du|au)\s+(?:dem\s+|le\s+)?((?:\d{1,2}\.?\s*(?:er\s+)?)?"
                         r"[A-Za-zéûäöü]+\s+\d{4})", sent)
         dup = sorted({d for d in ds if ds.count(d) > 1 and re.search(r"\d{4}", d)})
@@ -547,7 +547,7 @@ def dedupe_outcome(text: str) -> tuple[str, bool]:
     o_last, _ = stated_outcome(last)
     if not o_last:
         return text, False
-    sents = re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜÉÈÀ«])", paras[-2])
+    sents = style._SENT_SPLIT.split(paras[-2])
     tail = sents[-1]
     if re.search(r"Beschwerde|recours", tail) and S.classify_outcome(tail) == o_last and \
             not re.match(r"(Das kantonale|Die Vorinstanz|Le tribunal cantonal|La juridiction cantonale|Les premiers juges)", tail):

@@ -146,3 +146,19 @@ def test_close_citations_adds_the_missing_full_stop():
     t, n = style.close_citations("La valeur probante est pleine (consid. 6.2.5) Le Tribunal fédéral rejette (consid. 7)\n\nFin.")
     assert t == "La valeur probante est pleine (consid. 6.2.5). Le Tribunal fédéral rejette (consid. 7).\n\nFin." and n == 2
     assert style.close_citations("Es gilt X (E. 4). Danach Y (E. 5, 6) gemäss Z.")[1] == 0
+
+
+def test_drop_dates_keeps_preposition():
+    from suva.summarize import style
+    t, _ = style.drop_dates("Er habe vor dem 10. April 2017 eine Arthroskopie gewünscht. Keine Kausalität über den "
+                            "1. September 2023 hinaus.", "de", ["10. April 2017", "1. September 2023"])
+    assert t == "Er habe vor April 2017 eine Arthroskopie gewünscht. Keine Kausalität über September 2023 hinaus."
+    t, _ = style.drop_dates("Il a consulté avant le 3 mars 2021 un médecin.", "fr", ["3 mars 2021"])
+    assert t == "Il a consulté avant mars 2021 un médecin."
+
+
+def test_early_outcome_does_not_split_at_a_date():
+    from suva.summarize import verify
+    txt = ("Die Suva stellte die Leistungen per 31. Januar 2023 ein, was das kantonale Gericht bestätigte.\n\n"
+           "Das Bundesgericht erinnert daran, dass X gilt (E. 4).\n\nDie Beschwerde des Versicherten wird abgewiesen.")
+    assert not any(s.startswith("Januar 2023") for s in verify.early_outcome(txt))

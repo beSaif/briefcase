@@ -439,6 +439,8 @@ def drop_dates(text: str, lang: str, dates: list[str]) -> tuple[str, list[str]]:
             text = re.sub(r"\b(ab|seit|bis|per)\s+(?:dem\s+|zum\s+)?" + q, rf"\1 {mon_year}", text)
             text = re.sub(r"(^|(?<=[.!?]\s)|(?<=\n))Am\s+" + q, rf"\1Im {mon_year}", text)
             text = re.sub(r",?\s+(?:am|vom|mit Wirkung ab)\s+" + q, "", text)
+            # 'vor dem 3. März 2021', 'über den 30. Juni 2021 hinaus': keep the preposition, or the sentence breaks
+            text = re.sub(r"\b(vor|nach|über|seit|bis)\s+(?:dem|den|zum)\s+" + q, rf"\1 {mon_year}", text)
         else:
             text = re.sub(r"\b(dès|depuis|jusqu['’]au)\s+(?:le\s+)?" + q,
                           lambda x: ("jusqu'en" if x.group(1).startswith("jusqu") else x.group(1)) + f" {mon_year}", text)
@@ -446,6 +448,7 @@ def drop_dates(text: str, lang: str, dates: list[str]) -> tuple[str, list[str]]:
             text = re.sub(r"\b(à partir|à compter)\s+du\s+" + q, lambda x: f"{x.group(1)} {de_}", text)
             text = re.sub(r"\bau\s+" + q, f"en {mon_year}", text)
             text = re.sub(r"(^|(?<=[.!?]\s)|(?<=\n))Le\s+" + q + r",?\s*", rf"\1En {mon_year}, ", text)
+            text = re.sub(r"\b(avant|après)\s+le\s+" + q, rf"\1 {mon_year}", text)
             text = re.sub(r",?\s+(?:le|du|en date du)\s+" + q, "", text)
         text = re.sub(r"(?<!\d)\s*" + q, "", text) if d in text else text    # bare date, last resort
         if text != before:
@@ -473,7 +476,7 @@ def trim_procedure(text: str) -> tuple[str, list[str]]:
     paras = re.split(r"\n\s*\n", text.strip())
     if len(paras) < 2:
         return text, []
-    sents = re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜÉÈÀ])", paras[0])
+    sents = _SENT_SPLIT.split(paras[0])   # not at 'per 31. Januar'
     keep, dropped = [], []
     for x in sents:
         if (_PROC_ONLY.search(x) and not _PROC_CHANGE.search(x) and not re.search(r"\d", x)   # keeps '… taux de 64 %'
