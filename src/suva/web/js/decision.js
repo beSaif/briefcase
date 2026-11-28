@@ -41,7 +41,7 @@ export function mount(root, params, ready = () => {}) {
       const pre = takePrefetched(id);
       [data, original] = await Promise.all(pre ? [pre.data, pre.original] : [fetchData(), fetchOriginal()]);
     } catch (e) {
-      if (alive()) add(clear(root), h("div", { class: "empty err" }, errText(e), " ", h("a", { href: "#/", text: t("back") })));
+      if (alive()) add(clear(root), h("div", { class: "empty err" }, e && e.status === 404 ? t("ruling_missing") : errText(e), " ", h("a", { href: "#/", text: t("back") })));
       ready();
       return;
     }
@@ -141,7 +141,8 @@ export function mount(root, params, ready = () => {}) {
   function topBar(d) {
     const ids = S.order.ids || [];
     const i = ids.indexOf(id);
-    const go = (j) => { if (j >= 0 && j < ids.length && confirmLeave()) { S.leaveGuard = null; location.hash = `#/d/${encodeURIComponent(ids[j])}`; } };
+    // els.pos moves on at once, so J pressed again while the page changes goes one further, not to the same ruling
+    const go = (j) => { if (j >= 0 && j < ids.length && confirmLeave()) { S.leaveGuard = null; els.pos = j; location.hash = `#/d/${encodeURIComponent(ids[j])}`; } };
     els.go = go; els.pos = i;
     const nav = i >= 0 ? h("div", { class: "prevnext" },
       h("button", { type: "button", class: "icon-btn", title: t("prev") + " (K)", "aria-label": t("prev"), disabled: i <= 0, onclick: () => go(i - 1) }, icon("prev")),
@@ -188,7 +189,7 @@ export function mount(root, params, ready = () => {}) {
       } catch (e) { toast(errText(e), "err"); }
       panel.hidden = true;
     }
-    return h("div", { class: "menu" }, btn, panel);
+    return h("div", { class: "menu", onkeydown: (e) => { if (e.key === "Escape" && !panel.hidden) { e.stopPropagation(); panel.hidden = true; btn.focus(); } } }, btn, panel);
   }
 
   // ---------------------------------------------------------------- relevance + verdict
