@@ -26,6 +26,8 @@ def test_index_and_static(client):
     assert "/static/js/main.js" in r.text
     assert client.get("/static/app.css").status_code == 200
     assert client.get("/static/js/main.js").status_code == 200
+    for view in ("game", "arch"):
+        assert client.get(f"/static/js/{view}.js").status_code == 200
 
 
 def test_meta(client):
