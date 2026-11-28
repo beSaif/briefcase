@@ -1406,3 +1406,9 @@ button.rv-n:hover { background: var(--cognac-dark); }
   .ar-flow { grid-template-columns: minmax(0, 1fr); }
   .ar-two { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 36px; }
 }
+
+/* editor: the last sentence as an instruction for Apertus (savedlg.js instructionHint) */
+.ed-instr { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 12px; line-height: 1.4; }
+.ed-instr .ic { flex: none; }
+.ed-instr.on { background: var(--cognac-weak); color: var(--ink); }
+.ed-instr.on .ic { color: var(--cognac); }

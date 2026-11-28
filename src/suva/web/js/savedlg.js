@@ -1,25 +1,59 @@
-// Saving an edited summary: what changed, an instruction for Apertus, why; then what Apertus understood.
+// Re-prompting Apertus from the editor, and what it understood.
 //
-//   1. form     the lawyer's changes, an instruction (prefilled from a line they wrote under the summary)
-//               and why they made the change (both optional)
-//   2. working  the text is saved; Apertus applies the instruction and works out the intention (intent job)
-//   3. result   the intention and the why, Apertus's revision as a diff (undo), the rule proposed (keep it or not)
+// A sentence the lawyer adds at the very end of the summary (on a new line, or after the last sentence) is an
+// instruction for Apertus: the editor says so while they type (instructionHint), the save sends it apart from
+// the text, and the dialog opens on its own:
+//   1. working  the text is saved; Apertus applies the instruction and works out the intention (intent job)
+//   2. result   the intention and the why, Apertus's revision (changes on request, undo), the rule proposed
 import { h, icon, api, wordDiff, diffCounts } from "./util.js";
 import { t } from "./i18n.js";
 import { S, on, toast, errText } from "./state.js";
 
-const REASONS = ["tone", "terms", "length", "structure", "facts"];
+const SENT_END = /[.!?…»"“]\s+/g;
 
-// A line the lawyer wrote under the summary, as a whole new last line: likely an instruction for Apertus.
+// The sentence(s) added at the very end of the text: {text, instruction} or null. On its own last line, or
+// appended after the last sentence of the last paragraph. Not when the last sentence was rewritten.
 export function splitInstruction(before, after) {
   const b = (before || "").trim(), a = (after || "").replace(/\s+$/, "");
-  const cut = a.lastIndexOf("\n");
-  if (!b || cut < 0) return null;
-  const line = a.slice(cut + 1).trim(), rest = a.slice(0, cut).replace(/\s+$/, "");
-  if (!line || !rest || line.length > 1000 || b.includes(line)) return null;
+  if (!b || !a || a === b) return null;
   const parts = wordDiff(b, a), last = parts[parts.length - 1];
-  if (!last || last.op !== "add" || !last.text.includes(line)) return null;
-  return { text: rest, instruction: line };
+  if (!last || last.op !== "add") return null;
+  const added = last.text.trimEnd();
+  const lineStart = a.lastIndexOf("\n") + 1;
+  const starts = [lineStart];
+  SENT_END.lastIndex = lineStart;
+  for (let m; (m = SENT_END.exec(a));) starts.push(m.index + m[0].length);
+  for (const at of starts) {   // the longest tail that is new as a whole
+    const cand = a.slice(at).trim(), rest = a.slice(0, at).replace(/\s+$/, "");
+    if (!cand || !rest || !added.endsWith(cand)) continue;
+    if (cand.length > 1000 || (cand.match(/\S+/g) || []).length < 2 || b.includes(cand)) return null;
+    // the whole addition replaces removed words: the last sentence was rewritten, not an instruction added
+    if (added.trim() === cand && parts.length > 1 && parts[parts.length - 2].op === "del") return null;
+    return { text: rest, instruction: cand };
+  }
+  return null;
+}
+
+// The line under the editor: what Apertus will get on save, or how to ask it. keep(): the tail the lawyer
+// said belongs to the summary. Returns {el, update(before, after)}.
+export function instructionHint(keep) {
+  const el = h("p", { class: "ed-instr small", "aria-live": "polite" });
+  function update(before, after) {
+    const cut = splitInstruction(before, after);
+    if (!cut) {
+      el.className = "ed-instr small muted";
+      el.replaceChildren(icon("spark", "ic tiny"), h("span", { text: t("ed_instr_tip") }));
+    } else if (keep.value === cut.instruction) {
+      el.className = "ed-instr small muted";
+      el.replaceChildren(h("span", { class: "grow" }, "«", cut.instruction, "» ", t("ed_instr_kept")),
+        h("button", { type: "button", class: "link-btn small", text: t("ed_instr_send"), onclick: () => { keep.value = ""; update(before, after); } }));
+    } else {
+      el.className = "ed-instr small on";
+      el.replaceChildren(icon("spark", "ic tiny"), h("span", { class: "grow" }, t("ed_instr_will"), " ", h("b", { text: `«${cut.instruction}»` })),
+        h("button", { type: "button", class: "link-btn small", text: t("ed_instr_keep"), onclick: () => { keep.value = cut.instruction; update(before, after); } }));
+    }
+  }
+  return { el, update };
 }
 
 function diffBlock(a, b) {
@@ -30,76 +64,23 @@ function diffBlock(a, b) {
 }
 
 /**
- * Open the dialog. `commit({instruction, reason, text})` saves and returns the server's answer
- * (with edit_fid and intent_job); `onUpdated(summary)` is called when Apertus's revision is undone.
+ * Open after a save whose answer `r` started an intent job (r.intent_job, r.edit_fid). asked: an instruction
+ * went with it. `onUpdated(summary)` is called when Apertus's revision is undone.
  */
-export function openSaveDialog({ lang, before, after, approve, commit, onUpdated }) {
-  const found = splitInstruction(before, after);
-  let text = found ? found.text : after;
+export function openIntentDialog({ r, asked, onUpdated }) {
   const offs = [];
   const body = h("div", { class: "how-body sd-body" });
-  const head = h("h2", { id: "sd-title", text: t("sd_title") });
   const dlg = h("dialog", { class: "how-dlg sd-dlg", "aria-labelledby": "sd-title" },
-    h("div", { class: "how-top" }, head,
+    h("div", { class: "how-top" }, h("h2", { id: "sd-title", text: t("sd_understood") }),
       h("button", { type: "button", class: "how-x", "aria-label": t("sd_close"), onclick: () => dlg.close() }, icon("x", "ic"))),
     body);
   dlg.addEventListener("close", () => { offs.forEach((o) => o()); dlg.remove(); });
   document.body.append(dlg);
   dlg.showModal();
-  form();
-
-  // ---------------------------------------------------------------- 1) form
-  function form() {
-    const changes = h("p", { class: "how-lead" });
-    const showChanges = () => { changes.textContent = t("diff_stats", diffCounts(wordDiff(before, text))); };
-    showChanges();
-
-    const instr = h("textarea", { class: "sd-input", rows: 2, maxlength: 1000, lang, placeholder: t("sd_instr_ph"),
-      "aria-labelledby": "sd-instr-l", value: found ? found.instruction : "", oninput: () => sync() });
-    const foundNote = found ? h("p", { class: "sd-found small" }, icon("spark", "ic tiny"), h("span", { class: "grow", text: t("sd_instr_found") }),
-      h("button", { type: "button", class: "link-btn small", text: t("sd_instr_keep"), onclick: () => {
-        text = after; instr.value = ""; foundNote.remove(); showChanges(); sync(); } })) : null;
-
-    const why = h("textarea", { class: "sd-input", rows: 2, maxlength: 1000, placeholder: t("sd_why_ph"), "aria-labelledby": "sd-why-l" });
-    const chips = h("div", { class: "chips sd-chips" }, REASONS.map((k) => h("button", { type: "button", class: "chip", text: t("sd_r_" + k),
-      onclick: () => { const w = t("sd_r_" + k); if (!why.value.includes(w)) why.value = why.value.trim() ? `${why.value.trim()}; ${w}` : w; why.focus(); } })));
-
-    const wait = h("p", { class: "how-note small", text: t("sd_approve_wait") });
-    const go = h("button", { type: "button", class: "btn-pill primary", onclick: () => submit() });
-    const sync = () => {
-      const ask = !!instr.value.trim();
-      go.textContent = ask ? t("sd_save_ask") : approve ? t("save_approve") : t("save");
-      wait.hidden = !(ask && approve);
-    };
-    sync();
-
-    async function submit() {
-      go.disabled = true;
-      try {
-        const r = await commit({ text, instruction: instr.value.trim(), reason: why.value.trim() });
-        if (!r) { dlg.close(); return; }
-        if (!r.intent_job) { dlg.close(); return; }
-        working(r, !!instr.value.trim());
-      } catch (e) { toast(errText(e), "err"); go.disabled = false; }
-    }
-
-    body.replaceChildren(
-      changes,
-      h("section", { class: "sd-group" },
-        h("div", { class: "lbl", id: "sd-instr-l" }, t("sd_instr_label"), h("span", { class: "sd-opt", text: " · " + t("sd_optional") })),
-        foundNote, instr),
-      h("section", { class: "sd-group" },
-        h("div", { class: "lbl", id: "sd-why-l" }, t("sd_why_label"), h("span", { class: "sd-opt", text: " · " + t("sd_optional") })),
-        why, chips),
-      wait,
-      h("div", { class: "sd-foot" },
-        h("button", { type: "button", class: "btn-pill ghost", text: t("sd_back"), onclick: () => dlg.close() }), go));
-    setTimeout(() => (found ? instr : why).focus(), 0);
-  }
+  working(r, asked);
 
   // ---------------------------------------------------------------- 2) working
   function working(r, asked) {
-    head.textContent = t("sd_understood");
     body.replaceChildren(
       h("div", { class: "sd-working", role: "status" }, h("i", { class: "spin" }), h("b", { text: t(asked ? "sd_working_rev" : "sd_working") })),
       h("p", { class: "how-lead small", text: t("sd_working_note") }),

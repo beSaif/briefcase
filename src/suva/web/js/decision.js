@@ -1,10 +1,10 @@
 // Decision view: original judgement | German summary | French summary, with relevance and the lawyer's verdict.
-import { h, add, clear, icon, api, saveBlob, fmtDate, fmtDateTime, store, wordDiff, diffCounts, dropCase } from "./util.js";
+import { h, add, clear, icon, api, saveBlob, fmtDate, fmtDateTime, store, wordDiff, diffCounts, dropCase, debounce } from "./util.js";
 import { t, getLang, sumLang, num } from "./i18n.js";
 import { S, on, activeJobs, startJob, trackJob, refreshJobs, toast, errText, invalidateLists, loadMeta, loadList, defaultPool, prefetchDecision, takePrefetched,
   view, getMethod, setMethod, relevanceAvailable } from "./state.js";
 import { scoreBadge, menu } from "./inbox.js";
-import { openSaveDialog } from "./savedlg.js";
+import { splitInstruction, instructionHint, openIntentDialog } from "./savedlg.js";
 
 // same pattern as suva.summarize.source.REF_RE: "E. 4.3.2 und 4.3.3", "consid. 5.1 et 5.2"
 const CITE_RE = /\b(E\.|Erw\.|Erwägung(?:en)?|consid\.|considérants?|consid(?:érant)?s?)\s*(\d{1,2}(?:\.\d{1,2}){0,4}[a-z]?(?:\s*(?:,|und|et|bis|à|-|–|sowie|ainsi que)\s*\d{1,2}(?:\.\d{1,2}){0,4}[a-z]?)*)/g;
@@ -876,14 +876,18 @@ export function mount(root, params, ready = () => {}) {
   function editor(lang, s, ed) {
     const title = h("input", { type: "text", class: "ed-title", value: ed.title, placeholder: t("title_ph"), "aria-label": t("title_ph"), oninput: () => { ed.title = title.value; } });
     const text = h("textarea", { class: "ed-text", value: ed.text, placeholder: t("text_ph"), "aria-label": t("text_ph"), spellcheck: true, lang,
-      oninput: () => { ed.text = text.value; grow(); counter(); } });
+      oninput: () => { ed.text = text.value; grow(); counter(); hinted(); } });
+    // a sentence added at the very end is an instruction for Apertus: say so while the lawyer types
+    const keep = { value: "" };   // the tail the lawyer said belongs to the summary
+    const hint = instructionHint(keep);
+    const hinted = debounce(() => hint.update(s.text || "", text.value), 200);
     const cnt = h("span", { class: "small muted" });
     const counter = () => { cnt.textContent = t("words", { n: (text.value.match(/\S+/g) || []).length }); };
     const grow = () => { text.style.height = "auto"; text.style.height = Math.max(260, text.scrollHeight + 4) + "px"; };
-    // the PUT and what follows it; throws so the save dialog can stay open on an error
-    const commit = async ({ approve, text: body = text.value, instruction = "", reason = "" }) => {
+    // the PUT and what follows it
+    const commit = async ({ approve, text: body = text.value, instruction = "" }) => {
       const r = await api(`/api/decisions/${encodeURIComponent(id)}/summaries/${lang}`, { method: "PUT",
-        body: { title: title.value, text: body, approve, instruction, reason, base_updated_at: s.updated_at } });
+        body: { title: title.value, text: body, approve, instruction, base_updated_at: s.updated_at } });
       const lj = r.lessons_job, ij = r.intent_job;
       delete r.lessons_job;
       if (lj) { scanFor[lang] = true; trackJob(lj); }
@@ -895,19 +899,19 @@ export function mount(root, params, ready = () => {}) {
       if (alive()) { renderSummary(lang); layout(); renderActions(); refreshHistory(); loadMeta().catch(() => {}); }
       return r;
     };
-    // a changed text opens the save dialog: an instruction for Apertus, why it changed, then what Apertus understood
+    // the added last sentence goes to Apertus, not into the summary; the dialog then shows what Apertus made of the edit
     const save = async (approve) => {
-      if (text.value.trim() === (s.text || "").trim()) {
-        try { await commit({ approve }); } catch (e) { toast(errText(e), "err"); }
-        return;
-      }
-      openSaveDialog({ lang, before: s.text || "", after: text.value, approve,
-        commit: (x) => commit({ approve, ...x }),
-        onUpdated: (sum) => { if (sum) { data.summaries[lang] = sum; invalidateLists(); if (alive() && !editing[lang]) { renderSummary(lang); renderActions(); } } } });
+      const cut = splitInstruction(s.text || "", text.value);
+      const ask = cut && cut.instruction !== keep.value ? cut : null;
+      try {
+        const r = await commit({ approve, text: ask ? ask.text : text.value, instruction: ask ? ask.instruction : "" });
+        if (r.intent_job) openIntentDialog({ r, asked: !!ask,
+          onUpdated: (sum) => { if (sum) { data.summaries[lang] = sum; invalidateLists(); if (alive() && !editing[lang]) { renderSummary(lang); renderActions(); } } } });
+      } catch (e) { toast(errText(e), "err"); }
     };
-    setTimeout(() => { grow(); counter(); text.focus(); }, 0);
+    setTimeout(() => { grow(); counter(); hint.update(s.text || "", text.value); text.focus(); }, 0);
     return h("div", { class: "editor" },
-      h("p", { class: "small muted", text: t("edit_hint") }), title, text,
+      h("p", { class: "small muted", text: t("edit_hint") }), title, text, hint.el,
       h("div", { class: "row gap wrap ed-actions" },
         h("button", { type: "button", class: "btn primary", onclick: () => save(false) }, t("save")),
         h("button", { type: "button", class: "btn ok", onclick: () => save(true) }, icon("check", "ic tiny"), t("save_approve")),

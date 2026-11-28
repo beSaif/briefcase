@@ -30,7 +30,8 @@ def _revise_prompt(title: str, text: str, instruction: str, reason: str, lang: s
     ln = _lang_name(lang)
     system = (
         f"You revise a {ln} summary of a Swiss Federal Supreme Court judgement, written for the lawyers of Suva, "
-        "the Swiss accident insurer. Apply the lawyer's instruction to the summary. Keep every fact, party role, "
+        "the Swiss accident insurer. Apply the lawyer's instruction to the summary: change the wording, length or "
+        "order as it asks, throughout the text, so the lawyer sees the difference. Keep every fact, party role, "
         "date, amount, article, consideration reference (E. / consid.) and the outcome exactly as they are, unless "
         "the instruction explicitly asks to change them. Do not add anything that is not in the summary. Keep the "
         f"language ({ln}) and the paragraph breaks unless the instruction asks otherwise. Change the title only if "
@@ -63,8 +64,10 @@ def _understand_prompt(chs: list[dict], instruction: str, reason: str, lang: str
         "the rest.\n"
         f"- intention: one sentence in {ln}, saying what the lawyer wants (e.g. «Die Zusammenfassung soll förmlicher "
         "formuliert sein.» / «Le résumé doit être rédigé dans un registre plus formel.»).\n"
-        f"- why: one sentence in {ln}, the reason. Take the lawyer's reason when they gave one. Otherwise state "
-        "the reason only if the changes make it evident, else leave it empty. Never invent one.\n"
+        f"- why: one sentence in {ln}, the purpose behind it: what the change achieves for the reader. Take the "
+        "lawyer's reason when they gave one. Otherwise give a purpose only if the instruction or the changes state "
+        "or clearly imply it; if not, answer an empty string. Never restate the intention or the instruction as "
+        "the reason, and never invent a purpose, an audience or a place of publication.\n"
         "- general: true if the intention should guide other summaries too; false if it is only about this "
         "case (a wrong fact, date, party or outcome).\n"
         "- rule_de, rule_fr: the intention as one short imperative rule a writer can follow on any other "
