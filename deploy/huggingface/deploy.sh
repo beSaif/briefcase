@@ -27,9 +27,22 @@ echo "== staging $(git rev-parse --short HEAD) in $STAGE"
 git archive HEAD pyproject.toml uv.lock src judgements results LICENSE | tar -x -C "$STAGE"
 cp "$HERE/Dockerfile" "$STAGE/Dockerfile"
 cp "$HERE/space-card.md" "$STAGE/README.md"
-# The Hub stores files over 10 MB (results/triage.jsonl) in LFS/Xet; unless .gitattributes says so, the
-# Space builder checks out the LFS pointer text instead of the file and `suva db init` fails on it.
-printf '%s filter=lfs diff=lfs merge=lfs -text\n' '*.zip' '*.jsonl' '*.csv' > "$STAGE/.gitattributes"
+# The Hub stores large and binary files (results/triage.jsonl, the .mp4/.webp assets) in LFS/Xet, and
+# an unchanged file keeps that storage on a re-upload.  Unless .gitattributes lists it, the Space
+# builder checks out the LFS pointer text instead of the file (`suva db init` then fails on it, and
+# assets break).  So list every non-empty binary file and every file over 1 MB.  Listing a file the
+# Hub stores normally is harmless: git-lfs passes non-pointer content through unchanged.
+{
+  printf '%s filter=lfs diff=lfs merge=lfs -text\n' '*.zip' '*.jsonl' '*.csv'
+  (cd "$STAGE" && find . -type f ! -name '*.zip' ! -name .gitattributes | sed 's|^\./||' | sort |
+    while IFS= read -r f; do
+      [ -s "$f" ] || continue
+      if [ "$(wc -c < "$f")" -gt 1000000 ] || ! grep -Iq . "$f"; then
+        printf '%s filter=lfs diff=lfs merge=lfs -text\n' "${f// /[[:space:]]}"
+      fi
+    done)
+} > "$STAGE/.gitattributes.tmp"
+mv "$STAGE/.gitattributes.tmp" "$STAGE/.gitattributes"
 
 echo "== data zips of release $RELEASE"
 gh release download "$RELEASE" -R "$REPO" --pattern 'suva-*.zip' --dir "$STAGE"
