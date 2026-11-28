@@ -8,6 +8,7 @@ from conftest import DECISIONS
 from fastapi.testclient import TestClient
 
 from suva import store
+from suva.api import original
 from suva.api.app import create_app
 
 TOP = "08-04-2026-8C_137-2025"
@@ -45,7 +46,9 @@ def test_decisions_list_and_detail(client, small_db):
 
 
 def test_original_ruling(client):
-    paras = client.get(f"/api/decisions/{TOP}/original").json()["paras"]
+    if original.path_of(TOP) is None:
+        pytest.skip("crawled bger.ch page not in data/ (the release zip has the parsed texts only)")
+    paras =client.get(f"/api/decisions/{TOP}/original").json()["paras"]
     nums = [p["n"] for p in paras if "n" in p]
     assert nums[:3] == ["1", "2", "3"] and "4.4.3" in nums and "5.5" in nums
     cons = next(p for p in paras if p.get("n") == "4.4.3")

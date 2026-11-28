@@ -218,10 +218,16 @@ def save_bundle(b: dict, cal: dict, signature: str) -> None:
         ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def _bundle_path() -> Path:
+    """var/ if this machine fitted a model, else the copy committed with results/."""
+    return MODEL_PATH if MODEL_PATH.exists() else config.RESULTS_DIR / MODEL_PATH.name
+
+
 def load_bundle() -> tuple[dict, dict, str] | None:
-    if not MODEL_PATH.exists():
+    path = _bundle_path()
+    if not path.exists():
         return None
-    j = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
+    j = json.loads(path.read_text(encoding="utf-8"))
     if j.get("version") != MODEL_VERSION:
         return None
     return {k: Model.from_json(v) for k, v in j["models"].items()}, j["calibration"], j["signature"]
@@ -692,7 +698,7 @@ def breakdown(c, decision_id: str) -> dict:
             f.update(chars=p["f"]["chars"], typical_chars=int(round(15000.0 * math.exp(typical))))
         factors.append(f)
     factors.sort(key=lambda f: -abs(f["weight"]))
-    created = json.loads(MODEL_PATH.read_text(encoding="utf-8")).get("created")
+    created = json.loads(_bundle_path().read_text(encoding="utf-8")).get("created")
     return {
         "available": True,
         "model": {"key": key, "tag": m.meta.get("tag"), "quarters": m.meta.get("quarters"), "n": m.meta.get("n"),

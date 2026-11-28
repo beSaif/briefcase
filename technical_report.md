@@ -340,6 +340,7 @@ git clone https://github.com/beSaif/briefcase.git && cd briefcase
 uv sync
 gh release download data-2026-11-27 --pattern '*.zip'
 unzip -o suva-data-2026-11-27.zip       # fills data/ (-o: index files already in the repo are replaced by identical copies)
+unzip -oq suva-pages-2026-11-27.zip     # bger.ch pages for the decision view's original-ruling panel
 wc -l data/*/index.jsonl                # 2011 q2-2026 · 2096 q2-2026-decided · 5684 train
 ```
 
@@ -356,7 +357,7 @@ in the committed `results/`. For new model work, set `LLM_NAME=apertus-v1-5-70b`
 ```bash
 uv run suva db init          # var/suva.db from data/ + judgements/ + results/ (~15 s, idempotent)
 uv run suva serve            # review UI on http://127.0.0.1:8000/
-uv run pytest                # 42 offline tests
+uv run pytest                # offline tests, a few seconds
 docker compose up --build -d # same UI on http://localhost:8080/
 uv run suva run --top 30     # with a key: DB, triage, DE+FR summaries of the top 30, snapshot (resumable)
 ```

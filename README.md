@@ -109,6 +109,7 @@ git clone https://github.com/beSaif/briefcase.git && cd briefcase
 uv sync                                                    # Python >= 3.11, locked dependencies
 gh release download data-2026-11-27 --pattern '*.zip'      # judgements (see technical_report.md §6)
 unzip -o suva-data-2026-11-27.zip                          # fills data/
+unzip -oq suva-pages-2026-11-27.zip                        # the rulings as bger.ch shows them
 ```
 
 **Model endpoint** (any OpenAI-compatible Apertus v1.5 server). Set the three variables in the
