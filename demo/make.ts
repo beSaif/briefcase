@@ -4,8 +4,9 @@
  *   1. voice   ElevenLabs, only lines whose text changed (voice/manifest.json)
  *   2. film    only clips whose code in capture/record.ts, narration, the app's UI or film.ts changed,
  *              or whose file is missing (a crash leaves the unfinished clip missing; earlier ones are kept)
- *   3. render  only if anything it reads changed (src/, footage, voice, lines)
- *   4. srt     out/walkthrough.srt (subtitles are never burned in) + contact sheets
+ *   3. cut     the clips capture/edit.json picks → public/rec/cut.mp4 (the 2-min submission cut)
+ *   4. render  only if anything it reads changed (src/, footage, voice, lines)
+ *   5. srt     out/walkthrough.srt (subtitles are never burned in) + contact sheets
  *
  * If a stage breaks, fix it and run `pnpm make` again: it picks up where it stopped.
  *   pnpm make --film=cite,french   force re-filming these clips
@@ -28,7 +29,7 @@ const arg = (k: string) => process.argv.find((a) => a.startsWith(`--${k}`))
 const forceFilm = new Set((arg('film')?.split('=')[1] ?? '').split(',').filter(Boolean))
 const forceRender = !!arg('render')
 
-type Stamps = { clips: Record<string, string>; render?: string }
+type Stamps = { clips: Record<string, string>; cut?: string; render?: string }
 mkdirSync(at('.cache'), { recursive: true })
 const stamps: Stamps = existsSync(STAMPS) ? JSON.parse(readFileSync(STAMPS, 'utf8')) : { clips: {} }
 const save = () => writeFileSync(STAMPS, JSON.stringify(stamps, null, 2) + '\n')
@@ -97,9 +98,19 @@ if (stale.length || cutsNames !== order.join(',')) {
   }
 } else console.log('\nfilm: all clips up to date')
 
+// 2b. cut: the clips capture/edit.json picks, joined into public/rec/cut.mp4 (capture/recut.ts) -------
+const cutHash = fingerprint([at('capture', 'edit.json'), at('capture', 'cuts.json'), at('capture', 'recut.ts'), at('public', 'rec', 'screen.mp4')])
+if (stamps.cut !== cutHash || !existsSync(at('public', 'rec', 'cut.mp4'))) {
+  step('cut', 'pnpm', tsx('capture/recut.ts'))
+  stamps.cut = cutHash
+  save()
+} else console.log('\ncut: up to date')
+
 // 3. render -----------------------------------------------------------------------------------------
 const renderHash = fingerprint([
   ...files(at('src')),
+  at('capture', 'cut.json'),
+  at('public', 'rec', 'cut.mp4'),
   at('capture', 'cuts.json'),
   at('voice', 'lines.json'),
   at('voice', 'manifest.json'),

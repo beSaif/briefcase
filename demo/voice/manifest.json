@@ -8,8 +8,8 @@
     "hash": "bcb73762ced1"
   },
   "ruling": {
-    "seconds": 14.88,
-    "hash": "0d74f3f023e8"
+    "seconds": 12.64,
+    "hash": "b8904b6547ef"
   },
   "score": {
     "seconds": 12.32,
@@ -19,44 +19,20 @@
     "seconds": 11.84,
     "hash": "87bef6869a7f"
   },
-  "french": {
-    "seconds": 15.44,
-    "hash": "f17c0cc6b3bb"
-  },
   "edit": {
-    "seconds": 11.36,
-    "hash": "3c6285b49f5a"
+    "seconds": 15.76,
+    "hash": "c53edb2b8e50"
   },
   "approve": {
     "seconds": 4.56,
     "hash": "5dffa066ec3c"
   },
-  "notimportant": {
-    "seconds": 12.4,
-    "hash": "852e570558c9"
-  },
-  "summarise": {
-    "seconds": 9.92,
-    "hash": "6860d11b1ffb"
-  },
-  "compare": {
-    "seconds": 12.96,
-    "hash": "500f54b7de79"
-  },
-  "chat": {
-    "seconds": 9.68,
-    "hash": "49b2e437345c"
-  },
-  "missed": {
-    "seconds": 9.92,
-    "hash": "6e2f953756e8"
-  },
   "numbers": {
-    "seconds": 16.88,
-    "hash": "c1b556ed8759"
+    "seconds": 17.04,
+    "hash": "4b5a01e3f771"
   },
   "close": {
-    "seconds": 15.44,
-    "hash": "627e98a5080f"
+    "seconds": 7.44,
+    "hash": "01990d7053c3"
   }
 }

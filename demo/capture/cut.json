@@ -1,0 +1,50 @@
+[
+  {
+    "name": "start",
+    "who": "",
+    "from": 0,
+    "until": 12.767
+  },
+  {
+    "name": "list",
+    "who": "",
+    "from": 12.767,
+    "until": 27.6
+  },
+  {
+    "name": "ruling",
+    "who": "",
+    "from": 27.6,
+    "until": 40.6
+  },
+  {
+    "name": "score",
+    "who": "",
+    "from": 40.6,
+    "until": 53.667
+  },
+  {
+    "name": "cite",
+    "who": "",
+    "from": 53.667,
+    "until": 66.233
+  },
+  {
+    "name": "edit",
+    "who": "",
+    "from": 66.233,
+    "until": 83.233
+  },
+  {
+    "name": "approve",
+    "who": "",
+    "from": 83.233,
+    "until": 88.5
+  },
+  {
+    "name": "numbers",
+    "who": "",
+    "from": 88.5,
+    "until": 106.1
+  }
+]

@@ -3,13 +3,13 @@
  * Clips come from capture/cuts.json (written by `pnpm record`), voice durations from voice/manifest.json
  * (written by `pnpm voice`), so re-filming or re-voicing re-times the cut by itself.
  */
-import cutsJson from '../capture/cuts.json'
+import cutsJson from '../capture/cut.json'
 import manifestJson from '../voice/manifest.json'
 import linesJson from '../voice/lines.json'
 import type { Key } from './Camera'
 import { C } from './theme'
 
-export const VIDEO = 'rec/screen.mp4'
+export const VIDEO = 'rec/cut.mp4' // the clips edit.json picks, joined by capture/recut.ts
 
 /** Where the footage sits in the frame. Subtitles are not burned in (they ship as out/walkthrough.srt), so the box fills the frame. */
 export const SCREEN = { x: 64, y: 36, w: 1792, h: 1008 }

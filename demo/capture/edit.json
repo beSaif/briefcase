@@ -1,0 +1,10 @@
+[
+  { "name": "start" },
+  { "name": "list" },
+  { "name": "ruling", "until": 13.0 },
+  { "name": "score" },
+  { "name": "cite" },
+  { "name": "edit" },
+  { "name": "approve" },
+  { "name": "numbers" }
+]
