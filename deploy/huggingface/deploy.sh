@@ -27,7 +27,9 @@ echo "== staging $(git rev-parse --short HEAD) in $STAGE"
 git archive HEAD pyproject.toml uv.lock src judgements results LICENSE | tar -x -C "$STAGE"
 cp "$HERE/Dockerfile" "$STAGE/Dockerfile"
 cp "$HERE/space-card.md" "$STAGE/README.md"
-printf '*.zip filter=lfs diff=lfs merge=lfs -text\n' > "$STAGE/.gitattributes"
+# The Hub stores files over 10 MB (results/triage.jsonl) in LFS/Xet; unless .gitattributes says so, the
+# Space builder checks out the LFS pointer text instead of the file and `suva db init` fails on it.
+printf '%s filter=lfs diff=lfs merge=lfs -text\n' '*.zip' '*.jsonl' '*.csv' > "$STAGE/.gitattributes"
 
 echo "== data zips of release $RELEASE"
 gh release download "$RELEASE" -R "$REPO" --pattern 'suva-*.zip' --dir "$STAGE"
