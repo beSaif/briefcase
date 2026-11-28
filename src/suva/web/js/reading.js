@@ -40,7 +40,7 @@ export function mount(root) {
   const matter = h("p", { class: "rd-matter" });
   const showBtn = h("a", { class: "btn-pill primary big", href: "#/validation" });
   const doneBox = h("div", { class: "rd-done", hidden: true, "aria-live": "polite" },
-    matter, showBtn, h("button", { type: "button", class: "rd-again", text: t("rd_again"), onclick: () => play() }));
+    matter, showBtn);
 
   add(root, h("div", { class: "rd" },
     h("a", { class: "rd-logo", href: "#/start", "aria-label": "Briefcase" },
@@ -73,7 +73,7 @@ export function mount(root) {
   const progress = [0, 10, 30, 52, 74, 92, 100];
   function setPhase(p, n) {
     if (S.gen !== gen) return;
-    // phase 0 snaps the sheets back up without animating, so a replay starts clean
+    // phase 0 snaps the sheets back up without animating, so the run starts clean
     plane.className = "rd-plane" + (p === 0 ? " rd-reset" : "") + Array.from({ length: p }, (_, i) => " p" + (i + 1)).join("");
     bar.style.width = progress[p] + "%";
     steps.forEach((li, i) => { li.className = "rd-step " + (p > i + 1 ? "is-done" : p === i + 1 ? "is-doing" : "is-todo"); });
