@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Briefcase — pitch deck</title>
+<!-- Build: node pitch/deck/build.mjs  →  pitch/deck/Briefcase_Pitch.pdf (10 slides, 1920×1080).
+     Every screenshot is a frame of the real app from the demo footage (demo/public/rec/screen.mp4). -->
+<style>
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url("../../src/suva/web/assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; src: url("../../src/suva/web/assets/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; src: url("../../src/suva/web/assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 700; src: url("../../src/suva/web/assets/fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Serif"; font-weight: 400; src: url("../../src/suva/web/assets/fonts/ibm-plex-serif-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Serif"; font-weight: 500; src: url("../../src/suva/web/assets/fonts/ibm-plex-serif-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; src: url("../../src/suva/web/assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+
+@page { size: 1920px 1080px; margin: 0; }
+:root {
+  --paper: #f3ecdf; --ink: #1a1a1a; --ink-2: #3f3a36; --muted: #6b655f;
+  --cognac: #8b3a12; --marker: #ffd23f; --line: #d9cdb8; --brass: #c9a15a;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --serif: "IBM Plex Serif", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--paper); }
+body { font-family: var(--sans); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.slide {
+  width: 1920px; height: 1080px; position: relative; overflow: hidden;
+  background: var(--paper); page-break-after: always; break-after: page;
+  display: grid; grid-template-columns: 600px 1fr; gap: 72px;
+  padding: 104px 96px 112px 112px; align-items: center;
+}
+.slide:last-child { page-break-after: auto; break-after: auto; }
+
+.kicker { font-family: var(--mono); font-size: 22px; letter-spacing: .08em; text-transform: uppercase; color: var(--cognac); margin-bottom: 28px; }
+h1 { font-family: var(--sans); font-weight: 700; font-size: 72px; line-height: 1.04; letter-spacing: -.02em; }
+h2 { font-family: var(--sans); font-weight: 700; font-size: 60px; line-height: 1.08; letter-spacing: -.015em; margin-bottom: 36px; }
+p { font-size: 29px; line-height: 1.42; color: var(--ink-2); }
+p + p { margin-top: 20px; }
+em { font-family: var(--serif); font-style: italic; }
+mark { background: var(--marker); color: inherit; padding: 0 .12em; }
+.num { font-family: var(--sans); font-weight: 700; color: var(--cognac); }
+
+.shot { justify-self: end; width: 100%; }
+.shot img { display: block; width: 100%; border-radius: 14px; border: 1px solid var(--line);
+  box-shadow: 0 2px 0 rgba(0,0,0,.03), 0 28px 60px -24px rgba(63,58,54,.35); background: #fff; }
+.shot.crop { border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+  box-shadow: 0 28px 60px -24px rgba(63,58,54,.35); background: #fff; }
+.shot.crop img { border: 0; border-radius: 0; box-shadow: none; }
+.shot.zoom { aspect-ratio: 16 / 9; }
+.shot.zoom img { transform: scale(1.7); transform-origin: 58% 30%; }
+
+.foot { position: absolute; left: 112px; right: 96px; bottom: 44px; display: flex; justify-content: space-between;
+  font-family: var(--mono); font-size: 17px; color: var(--muted); letter-spacing: .04em; }
+.foot img { mix-blend-mode: multiply; height: 30px; vertical-align: middle; margin-right: 10px; }
+
+/* 1 · cover */
+.cover { grid-template-columns: 1fr 1fr; padding: 0 140px; }
+.cover .logo { justify-self: center; text-align: center; }
+.cover .logo img { mix-blend-mode: multiply; width: 560px; display: block; margin: 0 auto; }
+.tag { display: inline-block; margin-top: 18px; font-family: var(--serif); font-size: 64px; padding: 6px 34px 10px;
+  background: #fffaf0; border: 2px solid var(--line); border-radius: 10px; box-shadow: 0 8px 18px -10px rgba(0,0,0,.3); }
+.cover h1 { font-size: 104px; }
+.cover .line { font-family: var(--serif); font-size: 44px; color: var(--cognac); margin-top: 24px; }
+.cover .meta { margin-top: 64px; font-size: 26px; color: var(--muted); line-height: 1.6; }
+
+/* 2 · the job */
+.job { grid-template-columns: 1fr; align-content: center; padding-left: 140px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 64px; }
+.stat { border-top: 4px solid var(--cognac); padding-top: 28px; }
+.stat b { display: block; font-size: 120px; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.stat span { display: block; font-size: 30px; color: var(--ink-2); margin-top: 18px; line-height: 1.35; }
+
+/* 3 · funnel */
+.funnel { margin-top: 8px; display: grid; gap: 14px; }
+.funnel div { display: flex; align-items: baseline; gap: 20px; font-size: 28px; color: var(--ink-2); }
+.funnel b { font-size: 54px; font-weight: 700; color: var(--ink); min-width: 170px; text-align: right; letter-spacing: -.02em; }
+.funnel .hit b { color: var(--cognac); }
+
+/* 7 · two shots */
+.pair { display: grid; grid-template-rows: 1fr 1fr; gap: 30px; height: 820px; }
+.pair figure { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #fff;
+  box-shadow: 0 28px 60px -24px rgba(63,58,54,.35); }
+.pair img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pair figcaption { position: absolute; left: 18px; top: 16px; font-family: var(--mono); font-size: 18px;
+  background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 6px; }
+
+/* 9 · recall */
+.recall { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px; }
+.recall div { background: #fffaf0; border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+.recall small { font-family: var(--mono); font-size: 18px; color: var(--muted); letter-spacing: .04em; }
+.recall b { display: block; font-size: 52px; font-weight: 700; margin-top: 6px; letter-spacing: -.02em; }
+.recall span { font-size: 22px; color: var(--ink-2); }
+
+/* 10 · close */
+.close { grid-template-columns: 1fr 1fr; }
+.facts { display: grid; gap: 26px; }
+.facts div { border-left: 5px solid var(--cognac); padding: 4px 0 4px 28px; }
+.facts b { display: block; font-size: 34px; font-weight: 600; }
+.facts span { font-size: 25px; color: var(--ink-2); line-height: 1.4; }
+.links { margin-top: 44px; font-family: var(--mono); font-size: 22px; line-height: 1.8; color: var(--ink-2); }
+.links b { color: var(--cognac); font-weight: 500; }
+.end { text-align: center; }
+.end img { mix-blend-mode: multiply; width: 380px; }
+.end .line { font-family: var(--serif); font-size: 56px; margin-top: 28px; }
+.end .small { font-size: 26px; color: var(--muted); margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide cover">
+  <div class="logo"><img src="img/briefcase.png" alt=""></div>
+  <div>
+    <div class="kicker">Hack Apertus Zurich 2026 · Suva challenge</div>
+    <h1>Briefcase</h1>
+    <div class="line">Every case, briefed.</div>
+    <p style="margin-top:36px">It finds the case. It writes the brief.<br>A first-pass colleague for Suva's legal service, built on Apertus.</p>
+    <div class="meta">Team Ctrl+Free<br>Saifudeen Kolikara · Jumainah Khan · Wolfram Willuhn<br>Abhinav Kumar · Ahmed Fentaw</div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide job">
+  <div>
+    <div class="kicker">The job today</div>
+    <h2 style="max-width:1400px">Every quarter, Suva's lawyers read every new Federal Supreme Court ruling to find the few that matter.</h2>
+    <div class="stats">
+      <div class="stat"><b>~2,000</b><span>rulings decided per quarter</span></div>
+      <div class="stat"><b>~30</b><span>matter for accident insurance</span></div>
+      <div class="stat"><b>2</b><span>briefs for each one, in German <em>and</em> French. Days of work.</span></div>
+    </div>
+  </div>
+  <div class="foot"><span><img src="img/briefcase.png" alt="">Briefcase</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div>
+    <div class="kicker">The quarter · Apr–Jun 2026</div>
+    <h2>29 rulings matter to Suva.</h2>
+    <div class="funnel">
+      <div><b>2,096</b> rulings decided</div>
+      <div><b>137</b> left after Suva's own triage rules</div>
+      <div class="hit"><b>29</b> important, <b style="min-width:0">12</b> maybe</div>
+    </div>
+    <p style="margin-top:32px">Apertus reads all 137 and decides. Every card gives the legal question first, and why it counts.</p>
+  </div>
+  <div class="shot"><img src="img/list.jpg" alt="The ranked list of the quarter"></div>
+  <div class="foot"><span><img src="img/briefcase.png" alt="">Briefcase</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div>
+    <div class="kicker">Read a ruling · 8C_686/2025</div>
+    <h2>A score you can follow.</h2>
+    <p>A gardener hurt her back lifting a tree. She only spoke of a fall after Suva refused to pay. The Federal Court went with what she said first: <em>Aussagen der ersten Stunde</em>.</p>
+    <p>Apertus scores it <span class="num">75</span>, with a statistical estimate of 58 as a hint. Of rulings scored like this, about two in three were on Suva's list.</p>
+  </div>
+  <div class="shot crop zoom"><img src="img/score.jpg" alt="How we got 75"></div>
+  <div class="foot"><span><img src="img/briefcase.png" alt="">Briefcase</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div>
+    <div class="kicker">Check it</div>
+    <h2>Every line checkable.</h2>
+    <p>The brief sits next to the ruling. Every consideration it cites is <mark>marked</mark> in the ruling. One click and you're there.</p>
+    <p>Citations, articles and the outcome are checked against the ruling every time. On 43 held-out cases, none of 299 cited considerations was missing.</p>
+    <p>Whether the reading is right stays the lawyer's call. It's a draft, and it says so.</p>
+  </div>
+  <div class="shot"><img src="img/cite.jpg" alt="A cited consideration, marked in the ruling"></div>
+  <div class="foot"><span><img src="img/briefcase.png" alt="">Briefcase</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div>
+    <div class="kicker">French, and a fix</div>
+    <h2>Fix it once. It learns.</h2>
+    <p>The French brief isn't a translation. It's written from the same checked notes, in French legal language.</p>
+    <p>A slip: <em>"un glissade"</em>. The lawyer fixes it and saves; the checks run again on the new text.</p>
+    <p>Briefcase asks whether the edit is a rule. Keep it, and every new French brief gets it right.</p>
+  </div>
+  <div class="shot"><img src="img/edit.jpg" alt="Editing the French brief"></div>
+  <div class="foot"><span><img src="img/briefcase.png" alt="">Briefcase</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div>
+    <div class="kicker">The lawyer decides</div>
+    <h2>Case closed. Brief filed.</h2>
+    <p><b>Approve</b>, and German and French go out together.</p>
+    <p><b>Not important</b> when Briefcase is wrong. The next time the model is trained, that counts as Suva's call.</p>
+  </div>
+  <div class="pair">
+    <figure><img src="img/approve.jpg" alt="" style="object-position:50% 30%"><figcaption>Approved</figcaption></figure>
+    <figure><img src="img/notimportant.jpg" alt="" style="object-position:50% 20%"><figcaption>Not important</figcaption></figure>
+  </div>
+  <div class="foot"><span><img src="img/briefcase.png" alt="">Briefcase</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div>
+    <div class="kicker">Next to Suva's own brief · 8C_178/2025</div>
+    <h2>You decide which one you'd sign.</h2>
+    <p>Suva's lawyer briefed this ruling last July. The model never saw that brief.</p>
+    <p>One toggle puts theirs and ours side by side: same ruling, same points.</p>
+  </div>
+  <div class="shot"><img src="img/compare.jpg" alt="Suva's own brief next to Briefcase's"></div>
+  <div class="foot"><span><img src="img/briefcase.png" alt="">Briefcase</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div>
+    <div class="kicker">Nothing missed?</div>
+    <h2><span class="num">57</span> of Suva's 59 in our top 100.</h2>
+    <p style="margin-bottom:28px">Tested on Suva's own lists, Oct 2025 to Mar 2026. Each quarter was ranked by a model that hadn't seen it.</p>
+    <div class="recall">
+      <div><small>Q4 2025 · 28 rulings</small><b>20 · 28</b><span>top 30 · top 100</span></div>
+      <div><small>Q1 2026 · 31 rulings</small><b>17 · 29</b><span>top 30 · top 100</span></div>
+    </div>
+    <p style="margin-top:24px">Both misses are disability insurance. We know where to look.</p>
+  </div>
+  <div class="shot crop"><img src="img/numbers.jpg" alt="Nothing missed? page"></div>
+  <div class="foot"><span><img src="img/briefcase.png" alt="">Briefcase</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide close">
+  <div>
+    <div class="kicker">How it runs</div>
+    <div class="facts">
+      <div><b>Apertus does the reading</b><span>It sets the scores, writes both briefs, finds lessons in edits and answers questions. No other model in the product.</span></div>
+      <div><b>Open weights, Swiss servers</b><span>No closed API anywhere.</span></div>
+      <div><b>One container</b><span>On-prem at Suva, or Azure Switzerland North.</span></div>
+    </div>
+    <div class="links">
+      <div><b>app</b>&nbsp; besaif-briefcase.hf.space</div>
+      <div><b>code</b> github.com/beSaif/briefcase</div>
+    </div>
+  </div>
+  <div class="end">
+    <img src="img/briefcase.png" alt="">
+    <div class="line">Every case, briefed.</div>
+    <div class="small">2,096 rulings in · 29 that matter · every brief checkable</div>
+  </div>
+</section>
+
+</body>
+</html>
