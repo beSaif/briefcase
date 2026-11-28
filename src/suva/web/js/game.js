@@ -6,6 +6,9 @@ import { S, errText } from "./state.js";
 
 const PER_GAME = 10;
 const SIDES = ["A", "B"];
+// The first game after loading opens with the rulings where Apertus's brief passed for Suva's in
+// play-testing (no French leaks, dates or invented facts); "Play again" is fully random.
+const LEAD = ["8C_450/2025", "8C_223/2025", "8C_72/2025", "8C_626/2024"];
 
 function shuffle(xs) {
   const a = xs.slice();
@@ -30,8 +33,12 @@ export function mount(root) {
     h("p", { class: "lead gm-lead", text: t("game_lead") }),
     body));
 
+  let first = true;
   function newGame() {
-    game = shuffle(pool).slice(0, PER_GAME).map((r) => ({ r, order: shuffle(["suva", "apertus"]), pick: null }));
+    const lead = first ? LEAD.map((cn) => pool.find((r) => r.case_number === cn)).filter(Boolean) : [];
+    first = false;
+    const rest = shuffle(pool.filter((r) => !lead.includes(r)));
+    game = lead.concat(rest).slice(0, PER_GAME).map((r) => ({ r, order: shuffle(["suva", "apertus"]), pick: null }));
     i = 0;
     draw();
   }
