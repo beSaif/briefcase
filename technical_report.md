@@ -3,7 +3,7 @@
 - **Challenge partner:** Suva
 - **Challenge:** Identification of relevant Federal Court judgements and preparation of a legal summary
 - **Event:** On-site Zurich
-- **Team:** Ctrl+Free — `member`, `member`, `member`
+- **Team:** Ctrl+Free — Saifudeen Kolikara (lead), Jumainah Khan, Wolfram Willuhn, Abhinav Kumar, Ahmed Fentaw
 - **Demo:** [youtu.be/A920wLVzZnU](https://youtu.be/A920wLVzZnU)
 - **Live app:** [besaif-briefcase.hf.space](https://besaif-briefcase.hf.space/#/start)
 
