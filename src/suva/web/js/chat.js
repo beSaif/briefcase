@@ -64,6 +64,8 @@ export function init() {
       h("label", { class: "sr-only", for: "chat-input", id: "chat-input-label" }), input, sendBtn),
     note);
   document.body.append(panel, fab);
+  // Escape closes the chat from anywhere, also when the input is off and focus never got into the panel
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) toggle(false); });
   labels();
   render();
 }

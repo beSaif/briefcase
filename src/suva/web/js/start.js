@@ -19,7 +19,7 @@ export function mount(root) {
     caseEl = h("img", { class: "start-case", src: "/static/assets/drop-end.webp", alt: label });
   } else {
     caseEl = h("video", { class: "start-case", src: "/static/assets/drop.mp4", autoplay: true, muted: true, playsinline: true,
-      "aria-label": label, title: "Play again", onended: reveal });
+      "aria-label": label, title: t("rd_again"), onended: reveal });
     caseEl.muted = true;
     // Clicking the case plays the drop again (handy in rehearsal).
     caseEl.addEventListener("click", () => { caseEl.currentTime = 0; caseEl.play(); });

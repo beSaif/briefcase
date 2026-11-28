@@ -47,7 +47,7 @@ export function mount(root, params, ready = () => {}) {
     [t("export_view_xlsx"), () => exportView("xlsx")],
     [t("export_view_csv"), () => exportView("csv")],
     [t("export_top30"), () => download(`/api/export/list.xlsx?pool=${encodeURIComponent(f.pool)}&top=30&lang=${sumLang()}`)],
-    [t("export_approved_zip"), () => download(`/api/export/summaries.zip?pool=${encodeURIComponent(f.pool)}&author=${encodeURIComponent(store("author") || "")}`)],
+    [t("export_approved_zip"), () => download(`/api/export/summaries.zip?pool=${encodeURIComponent(f.pool)}&author=${encodeURIComponent(store("author") || "")}`, t("export_none"))],
   ]);
 
   const moreBox = h("div", { class: "more-filters", hidden: !store("inbox.more") },
@@ -293,8 +293,8 @@ export function mount(root, params, ready = () => {}) {
         body: { ids: order, format, lang: sumLang(), name: "BG_Urteile_" + f.pool } }));
     } catch (e) { toast(errText(e), "err"); }
   }
-  async function download(url) {
-    try { saveBlob(await api(url, { blob: true })); } catch (e) { toast(errText(e), "err"); }
+  async function download(url, none) {
+    try { saveBlob(await api(url, { blob: true })); } catch (e) { toast(none && e.status === 404 ? none : errText(e), "err"); }
   }
 
   // ---------------------------------------------------------------- keyboard
@@ -376,5 +376,5 @@ export function menu(label, ic, entries) {
   for (const [text, fn] of entries) panel.append(h("button", { type: "button", role: "menuitem", text, onclick: () => { panel.hidden = true; fn(); } }));
   const close = (e) => { if (!panel.isConnected) { document.removeEventListener("click", close); return; } if (!panel.contains(e.target)) panel.hidden = true; };
   document.addEventListener("click", close);
-  return h("div", { class: "menu" }, btn, panel);
+  return h("div", { class: "menu", onkeydown: (e) => { if (e.key === "Escape" && !panel.hidden) { e.stopPropagation(); panel.hidden = true; btn.focus(); } } }, btn, panel);
 }
