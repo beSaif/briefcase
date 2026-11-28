@@ -45,6 +45,20 @@ CREATE TABLE IF NOT EXISTS overrides(      -- expert's manual relevance decision
   id TEXT PRIMARY KEY, relevant INTEGER, score REAL, note TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS feedback(       -- append-only log the system learns from
   fid INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT, kind TEXT, payload TEXT, created_at TEXT);
+CREATE TABLE IF NOT EXISTS lessons(
+  lid INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT,                -- 'terminology' | 'style' | 'structure'
+  lang TEXT,                -- summary language it applies to: 'de' | 'fr' | 'both'
+  rule_de TEXT, rule_fr TEXT,
+  old TEXT, new TEXT,       -- the change it came from (removed / inserted words)
+  term_old TEXT, term_new TEXT,   -- terminology only: replaced mechanically in new drafts
+  status TEXT DEFAULT 'candidate',  -- 'candidate' | 'active' | 'dismissed' | 'retired'
+  source_id TEXT, source_lang TEXT, source_fid INTEGER,
+  seen INTEGER DEFAULT 1,   -- how many separate edits proposed the same lesson
+  created_at TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS lesson_scans(  -- summary_edit feedback rows already looked at
+  fid INTEGER PRIMARY KEY, id TEXT, lessons INTEGER, how TEXT, scanned_at TEXT,
+  changes TEXT);            -- JSON: every change of the edit, its kind and lesson (lid)
 CREATE TABLE IF NOT EXISTS examples(
   case_number TEXT PRIMARY KEY, decision_id TEXT, title TEXT, text_de TEXT, text_fr TEXT,
   author TEXT, link TEXT, source_file TEXT);
@@ -54,7 +68,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS search_fts USING fts5(
   id UNINDEXED, case_number, title, body, tokenize='unicode61 remove_diacritics 2');
 """
 
-RESULT_TABLES = ("triage", "summaries", "overrides", "feedback")
+RESULT_TABLES = ("triage", "summaries", "overrides", "feedback", "lessons", "lesson_scans")
 
 
 def now() -> str:
@@ -70,7 +84,16 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
     c.execute("PRAGMA synchronous=NORMAL")
     c.execute("PRAGMA busy_timeout=120000")
     c.executescript(SCHEMA)
+    _migrate(c)
     return c
+
+
+def _migrate(c: sqlite3.Connection) -> None:
+    """Columns added after a table was first created (CREATE TABLE IF NOT EXISTS leaves old tables as they are)."""
+    for table, col, decl in (("lesson_scans", "changes", "TEXT"),):
+        if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
+            c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+            c.commit()
 
 
 def rows(c: sqlite3.Connection, sql: str, args: Iterable[Any] = ()) -> list[dict]:

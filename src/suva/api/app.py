@@ -77,6 +77,18 @@ class StatusIn(BaseModel):
     status: Literal["approved", "edited"]
 
 
+class LessonFromChangeIn(BaseModel):
+    fid: int
+    n: int = Field(ge=1)
+
+
+class LessonIn(BaseModel):
+    status: Literal["candidate", "active", "dismissed", "retired"] | None = None
+    lang: Literal["de", "fr", "both"] | None = None
+    rule_de: str | None = Field(None, max_length=600)
+    rule_fr: str | None = Field(None, max_length=600)
+
+
 class OverrideIn(BaseModel):
     relevant: bool | None = None
     note: str = ""
@@ -344,6 +356,7 @@ def create_app(job_workers: int = 2) -> FastAPI:
             "feedback": [dict(f, payload=_json(f["payload"], {})) for f in store.rows(
                 c, "SELECT fid, kind, payload, created_at FROM feedback WHERE id=? ORDER BY fid DESC LIMIT 40", (did,))],
             "jobs": jobs.list(did),
+            "lessons": lesson_rows(c, "WHERE l.source_id=?", (did,)),
             "same_case": store.rows(c, "SELECT id, decision_date FROM decisions WHERE case_number=? AND id<>?",
                                     (d["case_number"], did)),
         }
@@ -376,7 +389,7 @@ def create_app(job_workers: int = 2) -> FastAPI:
     @app.put("/api/decisions/{did}/summaries/{lang}")
     def save_summary(did: str, lang: Literal["de", "fr"], body: SummaryIn) -> dict:
         c = db()
-        decision_or_404(c, did)
+        d = decision_or_404(c, did)
         old = summaries_of(c, did).get(lang)
         if old and body.base_updated_at and old["updated_at"] != body.base_updated_at:
             raise HTTPException(409, "summary changed since it was loaded")
@@ -407,6 +420,8 @@ def create_app(job_workers: int = 2) -> FastAPI:
             out["passage_job"] = jobs.submit("passages", did, store.row(c, "SELECT case_number FROM decisions "
                                                                            "WHERE id=?", (did,))["case_number"],
                                              langs=[lang])
+        if old and old["text"].strip() != body.text.strip():   # look for lessons in the edit (background)
+            out["lessons_job"] = jobs.submit("lessons", did, d["case_number"])
         return out
 
     @app.post("/api/decisions/{did}/summaries/{lang}/status")
@@ -590,6 +605,116 @@ def create_app(job_workers: int = 2) -> FastAPI:
         return StreamingResponse(lines(), media_type="application/x-ndjson",
                                  headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
+    # ------------------------------------------------------------ lessons from the lawyers' edits
+    def lesson_rows(c: sqlite3.Connection, where: str = "", args: tuple = ()) -> list[dict]:
+        rows = store.rows(c, f"""SELECT l.*, d.case_number FROM lessons l LEFT JOIN decisions d ON d.id = l.source_id
+                                 {where} ORDER BY l.lid DESC""", args)
+        if rows:
+            from ..summarize import lessons as L
+            used = L.usage(c)
+            for r in rows:
+                r["used"] = used.get(r["lid"], 0)
+        return rows
+
+    def edit_labels(c: sqlite3.Connection, fid: int, before: str, after: str) -> tuple[list[dict], dict | None]:
+        """Each change of an edit with its kind and lesson id: stored by the scan; for an edit scanned before
+        changes were stored, rebuilt and matched to its lessons by the words changed."""
+        from ..summarize import lessons as L
+        scan = store.row(c, "SELECT * FROM lesson_scans WHERE fid=?", (fid,))
+        labels = _json(scan.get("changes") if scan else None, None)
+        if labels is None:
+            labels = [{"n": i, "old": ch["old"], "new": ch["new"], "kind": "unchecked"}
+                      for i, ch in enumerate(L.changes(before, after), 1)]
+            for les in store.rows(c, "SELECT lid, kind, old, new FROM lessons WHERE source_fid=?", (fid,)):
+                for lb in labels:
+                    if "lid" not in lb and lb["old"] == les["old"] and lb["new"] == les["new"]:
+                        lb["lid"], lb["kind"] = les["lid"], les["kind"]
+                        break
+        return labels, scan
+
+    @app.get("/api/decisions/{did}/review")
+    def edit_review(did: str, lang: Literal["de", "fr"] = "de", fid: int | None = None) -> dict:
+        """One summary edit for the review page: the text with numbered changes, what each change is, and the
+        lessons proposed from it. Without fid: the latest edit of `lang` that still has lessons to decide, else
+        the latest edit."""
+        from ..summarize import lessons as L
+        c = db()
+        d = decision_or_404(c, did)
+        if fid is None:
+            r = store.row(c, """SELECT f.fid FROM feedback f WHERE f.id=? AND f.kind='summary_edit'
+                                AND json_extract(f.payload, '$.lang')=? AND EXISTS (SELECT 1 FROM lessons l
+                                WHERE l.source_fid=f.fid AND l.status='candidate') ORDER BY f.fid DESC LIMIT 1""",
+                          (did, lang)) or store.row(c, """SELECT fid FROM feedback WHERE id=? AND kind='summary_edit'
+                                AND json_extract(payload, '$.lang')=? ORDER BY fid DESC LIMIT 1""", (did, lang))
+            if not r:
+                raise HTTPException(404, "no edit of this summary")
+            fid = r["fid"]
+        f = store.row(c, "SELECT * FROM feedback WHERE fid=? AND id=? AND kind='summary_edit'", (fid, did))
+        if not f:
+            raise HTTPException(404, "edit not found")
+        p = _json(f["payload"], {})
+        before, after = ((p.get("before") or {}).get("text") or ""), ((p.get("after") or {}).get("text") or "")
+        labels, scan = edit_labels(c, fid, before, after)
+        lids = [lb["lid"] for lb in labels if lb.get("lid")]
+        les = lesson_rows(c, f"WHERE l.lid IN ({','.join('?' * len(lids))})", tuple(lids)) if lids else []
+        return {"id": did, "case_number": d["case_number"], "lang": p.get("lang") or lang, "fid": fid,
+                "saved_at": f["created_at"], "status": p.get("status"),
+                "segments": L.segments(before, after), "changes": labels, "lessons": les,
+                "pending": scan is None, "how": scan["how"] if scan else None}
+
+    @app.post("/api/lessons")
+    def lesson_from_change(body: LessonFromChangeIn) -> dict:
+        """The lawyer turns a change the scan kept to the ruling into a lesson (a candidate, to be worded)."""
+        from ..summarize import lessons as L
+        c = db()
+        f = store.row(c, "SELECT * FROM feedback WHERE fid=? AND kind='summary_edit'", (body.fid,))
+        if not f:
+            raise HTTPException(404, "edit not found")
+        p = _json(f["payload"], {})
+        lang = p.get("lang") if p.get("lang") in LANGS else "de"
+        labels, scan = edit_labels(c, body.fid, (p.get("before") or {}).get("text") or "", (p.get("after") or {}).get("text") or "")
+        if body.n > len(labels):
+            raise HTTPException(404, "change not found")
+        lb = labels[body.n - 1]
+        if lb.get("lid"):
+            return lesson_rows(c, "WHERE l.lid=?", (lb["lid"],))[0]
+        lid = L.add(c, {**L.manual(lb, lang), "old": lb["old"], "new": lb["new"]}, f["id"], lang, body.fid)
+        lb["lid"] = lid
+        c.execute("INSERT OR REPLACE INTO lesson_scans(fid, id, lessons, how, scanned_at, changes) VALUES(?,?,?,?,?,?)",
+                  (body.fid, f["id"], sum(1 for x in labels if x.get("lid")), scan["how"] if scan else "manual",
+                   store.now(), json.dumps(labels, ensure_ascii=False)))
+        c.commit()
+        store.add_feedback(c, f["id"], "lesson_manual", {"lid": lid, "lang": lang, "now": {"old": lb["old"], "new": lb["new"]}})
+        return lesson_rows(c, "WHERE l.lid=?", (lid,))[0]
+
+    @app.get("/api/lessons")
+    def lessons_list() -> dict:
+        c = db()
+        items = lesson_rows(c)
+        counts = {k: 0 for k in ("candidate", "active", "dismissed", "retired")}
+        for r in items:
+            counts[r["status"]] = counts.get(r["status"], 0) + 1
+        return {"items": items, "counts": counts}
+
+    @app.patch("/api/lessons/{lid}")
+    def lesson_update(lid: int, body: LessonIn) -> dict:
+        c = db()
+        cur = store.row(c, "SELECT * FROM lessons WHERE lid=?", (lid,))
+        if not cur:
+            raise HTTPException(404, "lesson not found")
+        upd = {k: v.strip() if isinstance(v, str) else v for k, v in body.model_dump(exclude_none=True).items()}
+        if "rule_de" in upd and not upd["rule_de"] or "rule_fr" in upd and not upd["rule_fr"]:
+            raise HTTPException(422, "a rule cannot be empty")
+        if upd:
+            sets = ", ".join(f"{k}=?" for k in upd)
+            c.execute(f"UPDATE lessons SET {sets}, updated_at=? WHERE lid=?", [*upd.values(), store.now(), lid])
+            c.commit()
+            kind = {"active": "lesson_confirm", "dismissed": "lesson_dismiss", "retired": "lesson_retire",
+                    "candidate": "lesson_reopen"}.get(upd.get("status"), "lesson_edit")
+            store.add_feedback(c, cur["source_id"], kind, {"lid": lid, "lang": upd.get("lang", cur["lang"]),
+                                                           "previous": {k: cur[k] for k in upd}, "now": upd})
+        return lesson_rows(c, "WHERE l.lid=?", (lid,))[0]
+
     # ------------------------------------------------------------ learning log
     @app.get("/api/feedback")
     def feedback(limit: int = 200) -> dict:
@@ -604,6 +729,7 @@ def create_app(job_workers: int = 2) -> FastAPI:
             "expert_summaries": c.execute("SELECT count(DISTINCT id) FROM summaries "
                                           "WHERE status IN ('edited','approved')").fetchone()[0],
             "overrides": c.execute("SELECT count(*) FROM overrides WHERE relevant IS NOT NULL").fetchone()[0],
+            "lessons": c.execute("SELECT count(*) FROM lessons WHERE status='active'").fetchone()[0],
         }
         return {"items": rows, "kinds": kinds, "learn": learn}
 

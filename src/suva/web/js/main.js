@@ -11,6 +11,7 @@ import * as log from "./log.js";
 import * as start from "./start.js";
 import * as done from "./done.js";
 import * as reading from "./reading.js";
+import * as review from "./review.js";
 import * as chat from "./chat.js";
 
 const header = document.getElementById("top");
@@ -32,11 +33,12 @@ function parseHash() {
   const parts = path.split("/").filter(Boolean);
   if (parts[0] === "add") return { name: "search", params: { q: params.case || "" } };   // the old add page
   if (parts[0] === "d" && parts[1]) return { name: "decision", params: { ...params, id: decodeURIComponent(parts[1]) } };
+  if (parts[0] === "review" && parts[1]) return { name: "review", params: { ...params, id: decodeURIComponent(parts[1]) } };
   const name = { search: "search", validation: "validation", log: "log", start: "start", done: "done", reading: "reading" }[parts[0]] || "inbox";
   return { name, params };
 }
 
-const VIEWS = { inbox, decision, search, validation, log, start, done, reading };
+const VIEWS = { inbox, decision, search, validation, log, start, done, reading, review };
 
 let lastHash = location.hash;
 function route() {

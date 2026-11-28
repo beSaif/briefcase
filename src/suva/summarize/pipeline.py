@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Callable
 
 from .. import config, llm, store
-from . import analysis, fewshot, grounding, prompts, review
+from . import analysis, fewshot, grounding, lessons, prompts, review
 from . import source as S
 from . import style, verify
 
@@ -130,7 +130,10 @@ def write_one(c, src: S.Source, lang: str, *, exclude_case: str | None = None, a
     src_lang = src.language if src.language in ("de", "fr") else "de"
     terms = style.relevant_terms(src.body, src_lang if src_lang != lang else lang, lang, exclude_case=exclude_case,
                                  suva_party=src.suva_party or src.insurer_name == "Suva")
-    messages = [{"role": "system", "content": prompts.system_prompt(lang, shots, src, terms, n_words, shape)},
+    learned = lessons.for_prompt(c, lang) if use_feedback else []
+    learned_terms = lessons.terms(c, lang) if use_feedback else []
+    messages = [{"role": "system", "content": prompts.system_prompt(lang, shots, src, terms, n_words, shape,
+                                                                    learned=[x["rule"] for x in learned])},
                 {"role": "user", "content": prompts.user_prompt(lang, src, anchor=anchor, anchor_lang=anchor_lang,
                                                                  notes=notes, n_words=n_words, shape=shape)}]
     if progress:
@@ -201,6 +204,9 @@ def write_one(c, src: S.Source, lang: str, *, exclude_case: str | None = None, a
     if deduped:
         fixes.append("duplicate outcome sentence removed")
     text, closing = style.closing_line(text, src, lang)
+    text, terms_applied = lessons.apply_terms(text, learned_terms)
+    if terms_applied:
+        fixes.append(f"learned terms applied: {terms_applied}")
     rep = {**chk(text), "repaired_from": rep.get("repaired_from"), "edits": rep.get("edits")}
     if review_rep is not None:
         rep["review"] = review_rep
@@ -226,6 +232,7 @@ def write_one(c, src: S.Source, lang: str, *, exclude_case: str | None = None, a
         "eckdaten": {"appellant": src.appellant, "respondent": src.respondent, "suva_party": src.suva_party,
                      "outcome": src.outcome, "remand": src.remand, "judges": src.judges,
                      "lower_court": src.lower_court},
+        "lessons": {"in_prompt": [x["lid"] for x in learned], "applied": terms_applied},
         "llm_calls": calls, "seconds": round(time.time() - t0, 1),
     }
     return {"title": S.make_title(src.case_number, src.decision_date, lang), "text": text, "meta": meta}

@@ -1,7 +1,7 @@
 // Decision view: original judgement | German summary | French summary, with relevance and the lawyer's verdict.
 import { h, add, clear, icon, api, saveBlob, fmtDate, fmtDateTime, store, wordDiff, diffCounts, dropCase } from "./util.js";
 import { t, getLang, sumLang, num } from "./i18n.js";
-import { S, on, activeJobs, startJob, refreshJobs, toast, errText, invalidateLists, loadMeta, loadList, defaultPool, prefetchDecision, takePrefetched } from "./state.js";
+import { S, on, activeJobs, startJob, trackJob, refreshJobs, toast, errText, invalidateLists, loadMeta, loadList, defaultPool, prefetchDecision, takePrefetched } from "./state.js";
 import { scoreBadge, menu } from "./inbox.js";
 
 // same pattern as suva.summarize.source.REF_RE: "E. 4.3.2 und 4.3.3", "consid. 5.1 et 5.2"
@@ -27,6 +27,8 @@ export function mount(root, params, ready = () => {}) {
   let original = null;     // the ruling as bger.ch lays it out (paragraphs of text runs), or null: text view
   let cited = [];          // passages the shown summary cites, in reading order: {n, raw, els}
   let active = null;       // the passage marked strongest, scrolled to
+  const scanFor = { de: false, fr: false };   // an edit of this language was saved here and is being / was scanned
+  let lessonsBusy = false;
 
   root.append(h("div", { class: "muted pad", text: t("loading") }));
 
@@ -671,6 +673,8 @@ export function mount(root, params, ready = () => {}) {
     }
     if (ed) { body.append(editor(lang, s, ed)); return; }
 
+    const ln = lessonNotice(lang);   // one line: the review happens on its own page (review.js)
+    if (ln) body.append(ln);
     body.append(h("h3", { class: "sum-title", text: s.title || "" }));
     if (m === "diff" && s.meta && s.meta.ai_draft) body.append(diffView(s.meta.ai_draft.text, s.text));
     else body.append(summaryText(s.text || "", (((s.meta || {}).verification || {}).considerations || {}).not_found));
@@ -692,6 +696,24 @@ export function mount(root, params, ready = () => {}) {
         h("button", { type: "button", class: "link-btn small", onclick: () => regenerate(lang) }, icon("refresh", "ic tiny"), t("regenerate_one", { l: lang.toUpperCase() })),
         h("button", { type: "button", class: "link-btn small", onclick: () => regenerate(null) }, icon("refresh", "ic tiny"), t("regenerate_both"))));
     }
+  }
+
+  // lessons proposed from this ruling's edits in `lang`: one line linking to the review page
+  function lessonNotice(lang) {
+    const open = (data.lessons || []).filter((l) => l.source_lang === lang && l.status === "candidate").length;
+    const busy = scanFor[lang] && activeJobs(id).some((j) => j.kind === "lessons");
+    const href = `#/review/${encodeURIComponent(id)}?lang=${lang}`;
+    if (busy) return h("div", { class: "ls-notice busy", role: "status" }, h("i", { class: "spin" }), h("span", { text: t("ls_scanning") }));
+    if (open) {
+      return h("a", { class: "ls-notice", href }, icon("spark"),
+        h("span", { class: "grow" }, h("b", { text: t(open === 1 ? "ls_notice_n_1" : "ls_notice_n", { n: num(open) }) }), " ", t("ls_notice")),
+        h("span", { class: "ls-notice-go" }, t("ls_review"), icon("next", "ic tiny")));
+    }
+    if (scanFor[lang]) {
+      return h("div", { class: "ls-notice quiet", role: "status" }, h("span", { class: "grow", text: t("ls_none") }),
+        h("a", { class: "ls-notice-go", href }, t("rv_see_edit"), icon("next", "ic tiny")));
+    }
+    return null;
   }
 
   function jobBox(job) {
@@ -800,6 +822,9 @@ export function mount(root, params, ready = () => {}) {
       try {
         const r = await api(`/api/decisions/${encodeURIComponent(id)}/summaries/${lang}`, { method: "PUT",
           body: { title: title.value, text: text.value, approve, base_updated_at: s.updated_at } });
+        const lj = r.lessons_job;
+        delete r.lessons_job;
+        if (lj) { scanFor[lang] = true; trackJob(lj); }
         data.summaries[lang] = r; editing[lang] = null; invalidateLists();
         if (r.passage_job) { checking[lang] = r.passage_job.id; refreshJobs(); }
         const np = ((((r.meta || {}).verification || {}).problems) || []).length;  // re-checked on save
@@ -851,6 +876,8 @@ export function mount(root, params, ready = () => {}) {
   offs.push(on("jobs", () => {
     if (!data || !alive()) return;
     const active = activeJobs(id);
+    const lb = active.some((j) => j.kind === "lessons");
+    if (lb !== lessonsBusy) { lessonsBusy = lb; for (const l of ["de", "fr"]) if (scanFor[l] && !editing[l]) renderSummary(l); }
     if (active.some((j) => j.kind === "summarize" || j.kind === "passages")) { if (!editing.de) renderSummary("de"); if (!editing.fr) renderSummary("fr"); }
     const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest(".rel");
     if (active.some((j) => j.kind === "score") && !typing) renderRelevance();

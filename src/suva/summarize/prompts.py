@@ -126,8 +126,19 @@ def _date_from_id(did: str | None) -> str | None:
     return f"{y}-{m}-{d}" if (d + m + y).isdigit() else None
 
 
+def _learned_block(learned: list[str] | None, lang: str) -> str:
+    """Rules Suva lawyers confirmed from their own edits (suva.summarize.lessons); they refine the house style."""
+    if not learned:
+        return ""
+    head = ("Regeln, die Suva-Juristinnen und -Juristen aus ihren Korrekturen festgelegt haben (gehen dem Hausstil vor, "
+            "nicht der Genauigkeit):\n" if lang == "de" else
+            "Règles fixées par les juristes de la Suva à partir de leurs corrections (priment sur le style maison, "
+            "pas sur l'exactitude) :\n")
+    return head + "\n".join(f"- {r}" for r in learned) + "\n\n"
+
+
 def system_prompt(lang: str, shots: list[dict], src: "S.Source", terms: list[dict], n_words: tuple[int, int, int],
-                  shape: str = "fall") -> str:
+                  shape: str = "fall", learned: list[str] | None = None) -> str:
     g = style.guide()
     tgt, lo, hi = n_words
     rules = g["rules_de" if lang == "de" else "rules_fr"]
@@ -149,6 +160,7 @@ def system_prompt(lang: str, shots: list[dict], src: "S.Source", terms: list[dic
             "Genauigkeit (geht dem Stil vor):\n" + "\n".join(f"- {r}" for r in acc) + "\n\n"
             "Hausstil:\n" + "\n".join(f"- {r}" for r in rules) + "\n"
             f"- Länge: etwa {int(tgt * 0.9)} Wörter, höchstens {tgt}; kurze Urteile kürzer.\n\n"
+            + _learned_block(learned, "de") +
             "Beispiele von Suva-Juristinnen und -Juristen (Stil, Ton, Wortwahl und Aufbau übernehmen, Inhalt NICHT übernehmen):\n\n"
             + _fewshot_block(shots, "de") + "\n\n"
             "Fachbegriffe, wie sie in den parallelen Suva-Zusammenfassungen verwendet werden (Begriff im Urteil → Begriff "
@@ -163,6 +175,7 @@ def system_prompt(lang: str, shots: list[dict], src: "S.Source", terms: list[dic
         "Exactitude (prime sur le style) :\n" + "\n".join(f"- {r}" for r in acc) + "\n\n"
         "Style maison :\n" + "\n".join(f"- {r}" for r in rules) + "\n"
         f"- Longueur : environ {int(tgt * FR_SCALE * 0.9)} mots, au maximum {int(tgt * FR_SCALE)} ; plus court pour un arrêt simple.\n\n"
+        + _learned_block(learned, "fr") +
         "Exemples rédigés par des juristes de la Suva (reprendre le style, le ton, le vocabulaire et la structure, PAS le contenu) :\n\n"
         + _fewshot_block(shots, "fr") + "\n\n"
         "Terminologie employée dans les résumés parallèles de la Suva (terme de l'arrêt → terme du résumé français) :\n"

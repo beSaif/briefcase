@@ -1072,3 +1072,108 @@ a.chat-case:hover { background: var(--marker); }
 }
 @media print { .chat-fab, .chat-panel { display: none !important; } }
 
+
+/* lessons learned from a lawyer's edit: lesson cards ("What it learned", review page) */
+.ls-card { font: 16px/1.5 var(--sans); background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+  padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ls-card.ls-dismissed .ls-rule-text, .ls-card.ls-retired .ls-rule-text { color: var(--muted); }
+.ls-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 14px; color: var(--muted); }
+.ls-meta a { color: var(--ink-2); }
+.ls-kind { font-weight: 600; color: var(--ink-2); }
+.ls-dot { color: #c9c0b5; }
+.ls-badge { font: 700 12px/1 var(--sans); color: #fff; background: var(--cognac); border-radius: 10px; padding: 4px 8px; margin-right: 2px; }
+.ls-state { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.ls-state-active { color: var(--ok); }
+.ls-rules-read { display: flex; flex-direction: column; gap: 8px; }
+.ls-rule-text { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.ls-lang { display: inline-block; min-width: 26px; margin-right: 6px; font: 700 12px/1 var(--sans); letter-spacing: .06em; color: var(--muted); }
+.ls-change { margin: 0; font-size: 14.5px; color: var(--muted); overflow-wrap: anywhere; }
+.ls-change del, .ls-change ins { border-radius: 4px; padding: 0 3px; }
+.ls-arrow { color: var(--muted); }
+.ls-form { display: flex; flex-direction: column; gap: 14px; }
+.ls-rules { display: flex; flex-direction: column; gap: 10px; }
+.ls-rule { display: flex; flex-direction: column; gap: 6px; }
+.ls-rule .lbl { margin: 0; }
+.ls-rule textarea { font: 16px/1.5 var(--sans); width: 100%; height: auto; box-sizing: border-box; resize: vertical; border: 1.5px solid var(--line);
+  border-radius: 14px; padding: 10px 14px; background: var(--panel); color: var(--ink); min-height: 72px; overflow: hidden; }
+.ls-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ls-scope { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.ls-btns { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+.ls-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.ls-links { display: flex; gap: 14px; margin-left: auto; }
+.ls-links .link-btn { padding: 0; font-size: 14px; }
+.ls-tabs { margin: 8px 0 14px; }
+/* on "What it learned" the rules sit in one card, one quiet row each, divided by hairlines like the tables */
+.ls-list { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; margin: 0 0 32px; }
+.ls-list > p.muted { margin: 0; padding: 22px 28px; }
+.lr { display: flex; align-items: center; gap: 24px; padding: 18px 28px; }
+.lr + .lr { border-top: 1px solid var(--line-2); }
+.lr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.lr-change { margin: 0; font-size: 19px; line-height: 1.45; overflow-wrap: anywhere; }
+.lr-change del, .lr-change ins { border-radius: 5px; padding: 1px 5px; }
+.lr-arrow { color: var(--muted); margin: 0 8px; }
+.lr-rule { font-size: 17px; }
+.lr-retired .lr-change, .lr-dismissed .lr-change { opacity: .7; }
+.lr-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--muted); }
+.lr-meta a { color: var(--muted); }
+.lr-kind { font-weight: 600; color: var(--ink-2); }
+.lr-tools { display: inline-flex; gap: 2px; margin-left: 4px; }
+.lr-tools .icon-btn.small { width: 30px; height: 30px; border-radius: 15px; color: var(--muted); }
+.lr-tools .icon-btn.small:hover { color: var(--ink); }
+.lr-main .ls-form { margin-top: 8px; }
+.lr-side { flex: none; display: flex; align-items: center; justify-content: flex-end; min-width: 120px; }
+.lr-used { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.lr-used b { font-size: 40px; font-weight: 700; color: var(--cognac); font-variant-numeric: tabular-nums; }
+.lr-used span { font-size: 13px; color: var(--muted); margin-top: 6px; white-space: nowrap; }
+.lr-used.zero b { color: #cfc6bb; }
+@media (max-width: 560px) { .lr { padding: 16px 18px; gap: 14px; } .lr-used b { font-size: 30px; } .lr-side { min-width: 0; } }
+
+/* the one line above a summary after an edit: links to the review page */
+.ls-notice { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin: 0 0 16px; border-radius: 14px;
+  background: var(--marker-weak); color: var(--ink); font: 16px/1.4 var(--sans); text-decoration: none; }
+a.ls-notice:hover { text-decoration: none; background: #fff0bf; }
+.ls-notice > .ic { color: var(--cognac); flex: none; }
+.ls-notice-go { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--cognac); white-space: nowrap; }
+.ls-notice.busy, .ls-notice.quiet { background: var(--paper); color: var(--muted); }
+
+/* review page: the edit with numbered changes beside the lessons (review.js) */
+.rv { max-width: 1200px; margin: 0 auto; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box; }
+.rv-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 15px; text-decoration: none; }
+.rv-back:hover { color: var(--ink); text-decoration: none; }
+.rv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.rv-head h1 { margin: 0 0 6px; font-size: 34px; letter-spacing: -0.02em; }
+.rv-head p { margin: 0; }
+.rv-grid { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.rv-card { flex: 999 1 560px; min-width: 0; box-sizing: border-box; background: var(--panel); border: 1.5px solid var(--line); border-radius: 24px; padding: 28px 32px; }
+.rv-side { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(var(--hdr) + 16px); }
+.rv-lbl { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.rv-text { font: 18px/1.75 var(--serif); color: var(--ink); }
+.rv-text .pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rv-mark { border-radius: 6px; padding: 1px 2px; transition: background-color .15s, box-shadow .15s; }
+.rv-mark.on { background: var(--marker-weak); box-shadow: 0 0 0 2px var(--marker); }
+.rv-n { display: inline-block; font: 700 11px/1 var(--sans); color: var(--ink-2); background: var(--line); border-radius: 9px; padding: 3px 6px; margin-right: 3px; vertical-align: 3px; }
+.rv-mark.les .rv-n { background: var(--cognac); color: #fff; }
+button.rv-n { border: 0; cursor: pointer; }
+button.rv-n:hover { background: var(--cognac-dark); }
+.rv-steps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rv-step, .rv-step-arrow { width: 36px; height: 36px; border-radius: 18px; border: 0; display: grid; place-items: center; cursor: pointer;
+  font: 700 14px/1 var(--sans); background: var(--line-2); color: var(--ink-2); }
+.rv-step:hover { background: var(--line); }
+.rv-step-active { background: var(--ok-weak); color: var(--ok); }
+.rv-step-dismissed, .rv-step-retired { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); }
+.rv-step.cur { background: var(--ink); color: #fff; box-shadow: none; }
+.rv-step-arrow { background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.rv-step-arrow:disabled { opacity: .4; cursor: default; }
+.rv-side .ls-card.ls-candidate { border: 1.5px solid var(--cognac); }
+.rv-side .ls-card.ls-dismissed, .rv-side .ls-card.ls-retired { background: var(--paper); border-color: transparent; }
+.rv-kept { background: var(--paper); border-radius: 20px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+.rv-kept > b { font-size: 15px; }
+.rv-kept ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.rv-kept li { display: flex; gap: 10px; align-items: baseline; }
+.rv-kept li .grow { min-width: 0; overflow-wrap: anywhere; }
+.rv-kept li .link-btn { flex: none; white-space: nowrap; padding: 0; font-size: 14px; }
+.rv-foot { position: sticky; bottom: 16px; z-index: 5; width: calc(100% - 56px); max-width: 1144px; margin: 8px auto 16px; box-sizing: border-box;
+  padding: 12px 12px 12px 24px; border-radius: 28px; background: rgba(255,255,255,.96); box-shadow: 0 -1px 0 var(--line), 0 14px 36px rgba(58, 26, 11, .12);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.btn-pill.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn-pill.dark:hover { background: #000; }

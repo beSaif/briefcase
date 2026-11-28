@@ -71,6 +71,7 @@ export async function refreshJobs() {
     const was = before.get(j.id);
     if ((j.status === "done" || j.status === "error") && was && was !== j.status && !seenDone.has(j.id)) {
       seenDone.add(j.id);
+      if (j.kind === "lessons") { emit("job-finished", j); continue; }   // shown in the decision view, not as a toast
       const kind = t("job_" + (j.kind === "summarize" || j.kind === "passages" ? j.kind : "score"));
       const flagged = j.kind === "passages" && j.result ? Object.values(j.result).reduce((n, r) => n + ((r && r.flagged) || 0), 0) : 0;
       if (j.status === "done" && flagged) toast(t("passages_flagged_toast", { n: flagged, c: j.case_number || j.decision_id }), "err");
@@ -99,6 +100,14 @@ export async function startJob(decisionId, kind = "summarize", opts = {}) {
   emit("jobs", S.jobs);
   scheduleJobs();
   return j;
+}
+
+// a job the server started on its own (e.g. the lessons scan after a summary edit)
+export function trackJob(j) {
+  if (!j || !j.id) return;
+  S.jobs = [j, ...S.jobs.filter((x) => x.id !== j.id)];
+  emit("jobs", S.jobs);
+  scheduleJobs();
 }
 
 export async function startJobs(ids, kind = "summarize") {

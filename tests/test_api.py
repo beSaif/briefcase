@@ -80,7 +80,7 @@ def test_lawyer_edits_are_logged_and_exported(client, small_db, tmp_path):
     assert r.status_code == 200 and r.json()["status"] == "approved"
     fb = client.get("/api/feedback").json()
     assert set(fb["kinds"]) >= {"override", "summary_edit", "summary_approve"}
-    assert fb["learn"] == {"expert_summaries": 1, "overrides": 1}
+    assert fb["learn"] == {"expert_summaries": 1, "overrides": 1, "lessons": 0}
     c = store.connect()
     store.export_results(c, tmp_path / "out")
     assert "Von Hand verfasster Text." in (tmp_path / "out" / "summaries.jsonl").read_text(encoding="utf-8")
