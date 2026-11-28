@@ -1,0 +1,31 @@
+# Review UI on http://localhost:${SUVA_PORT:-8080}/
+#
+#   docker compose up --build -d                                  # UI (no API key needed: committed snapshot)
+#   docker compose run --rm app suva run                          # full pipeline (needs the LLM_* variables)
+#   SUVA_UID=$(id -u) docker compose run --rm app suva db export  # write results/ as your own user
+#
+# data/ is mounted read-only (download it first, README "Quick start"); the SQLite DB and the LLM cache
+# live in the named volume `var` and are built at the first start (~15 s).
+name: suva-bger
+
+services:
+  app:
+    build: .
+    image: suva-bger:latest
+    # any uid works (group 0 owns the writable dirs); set SUVA_UID=$(id -u) when results/ must be writable
+    user: "${SUVA_UID:-10001}:0"
+    ports:
+      - "${SUVA_PORT:-8080}:8000"
+    env_file:
+      - path: .env          # LLM_NAME, LLM_BASE_URL, LLM_API_KEY; optional (see .env.example)
+        required: false
+    environment:
+      LLM_CONCURRENCY: ${LLM_CONCURRENCY:-8}
+    volumes:
+      - ./data:/app/data:ro
+      - ./results:/app/results
+      - var:/app/var
+    restart: unless-stopped
+
+volumes:
+  var:

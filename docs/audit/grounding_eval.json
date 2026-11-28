@@ -1,0 +1,1609 @@
+{
+ "description": "Sentence-level grounding check (src/suva/summarize/grounding.py) measured on the stored Q2 2026 top-30 summaries against the labelled errors in docs/audit/review_notes.json (AI-assisted development audit). Apertus v1.5 70B names a verbatim supporting passage per sentence; code accepts it if source.quote_score >= 0.6.",
+ "date": "2026-11-27",
+ "result": {
+  "texts_scored": 49,
+  "texts_failed_invalid_json": 11,
+  "sentences": 448,
+  "labelled_errors_in_checked_sentences": 18,
+  "labelled_errors_flagged": 6,
+  "flags": 150,
+  "flags_on_labelled_errors": 6,
+  "top10_flags": 42,
+  "top10_flags_on_sentences_audited_correct": 37,
+  "quote_score_buckets": "bimodal: ~270 quotes >= 0.9 (genuine), ~85 at 0.0-0.1 (summary sentence copied back or invented)",
+  "seconds_per_call_median": 43.3,
+  "seconds_per_call_max": 174.6
+ },
+ "figures_check_deterministic": {
+  "human_texts": 110,
+  "human_sentences": 891,
+  "false_flags": 0,
+  "generated_top30_sentences": 562,
+  "flags": 0,
+  "note": "durations dropped after 10 of 13 human false flags were computed intervals"
+ },
+ "decision": "Apertus part off by default (SUVA_SUM_GROUNDING=1); deterministic figures check on.",
+ "per_text": [
+  {
+   "rank": 1,
+   "case": "8C_137/2025",
+   "lang": "de",
+   "seconds": 50.7,
+   "flags": []
+  },
+  {
+   "rank": 2,
+   "case": "8C_254/2025",
+   "lang": "de",
+   "seconds": 32.9,
+   "flags": [
+    {
+     "sentence": "Der Versicherte erlitt am 25. März 2022 bei der Arbeit als Fliesenleger eine Knöchelverletzung und wurde operativ behandelt.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "Die Suva verneinte mit Einspracheentscheid vom 9. September 2024 einen Rentenanspruch, da das Invalideneinkommen höher war als das Valideneinkommen.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "Das kantonale Gericht sprach dem Versicherten hingegen eine Invalidenrente von 13 % zu, indem es Art. 26 und Art. 26bis Abs. 3 IVV analog anwandte.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "case": "8C_254/2025",
+   "lang": "fr",
+   "seconds": 43.9,
+   "flags": [
+    {
+     "sentence": "L’assuré, carreleur assuré auprès de la Suva, a subi une entorse à la cheville gauche le 25 mars 2022. Après un traitement conservateur et une intervention chirurgicale en septembre 2023, l’assureur a nié le droit à une rente d’invalidité, le revenu d’invalide (CHF 67'899.-, puis CHF 68'236.19) étant supérieur au revenu sans invalidité (CHF 65'298.-).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le 25 mars 2022, A.________, né en 1985, à ce moment aux services de la société B.________ SA de U.________ (TI) en qualité de carreleur et, pour ce motif, assuré d'office contre les accidents et les maladies professionnelles auprès de l'Institut national suisse d'assurance en cas d'accidents (INSAI), a subi un traumatisme par entorse de la cheville gauche.",
+     "figures": []
+    },
+    {
+     "sentence": "Sur recours, le Tribunal cantonal tessinois a admis une rente de 13 % en appliquant par analogie les art. 26 et 26bis al. 3 RAI.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "À la clôture du cas, par décision formelle du 24 juin 2024 l'administration a nié le droit à une rente car le revenu d'invalide (CHF 67'899.-, puis CHF 68'236.19) était supérieur au revenu sans invalidité (CHF 65'298.-). L'INSAI a en revanche alloué une indemnité pour atteinte à l'intégrité (IPAI) de 5 %.",
+     "figures": []
+    },
+    {
+     "sentence": "La Suva a recouru au Tribunal fédéral.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "L'INSAI présente un recours en matière de droit public au Tribunal fédéral, demandant l'annulation de la sentence cantonale et la confirmation de la décision sur opposition du 9 septembre 2024.",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal fédéral rappelle que l’uniformité du concept d’invalidité selon l’art. 16 LPGA ne justifie pas, à elle seule, l’application analogique d’une disposition d’exécution de la LAI dans le domaine de la LAA, en l’absence de lacune proprement dite et de norme de délégation dans la LAA (consid. 7.5).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le Tribunal fédéral rappelle que l'uniformité du concept d'invalidité selon l'art. 16 LPGA ne justifie pas, à elle seule, l'application analogique d'une disposition d'exécution de la LAI dans le domaine de la LAA, en l'absence de lacune proprement dite et de norme de délégation dans la LAA (consid. 7.5).",
+     "figures": []
+    },
+    {
+     "sentence": "Il souligne que la révision de l’art. 18 al. 1 LAA, fixant un seuil de 10 % pour le droit à la rente, visait à exclure les cas bagatelle, ce qui n’est pas remis en cause par la récente révision de la LAI (consid. 7.4.5.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Il souligne que la révision de l'art. 18 al. 1 LAA, fixant un seuil de 10 % pour le droit à la rente, visait à exclure les cas bagatelle, ce qui n'est pas remis en cause par la récente révision de la LAI (consid. 7.4.5.2).",
+     "figures": []
+    },
+    {
+     "sentence": "Il observe que l’art. 26bis al. 3 RAI, introduit pour corriger les salaires statistiques jugés trop élevés dans l’AI, ne peut être transposé à l’assurance-accidents sans base légale, sous peine d’empiéter sur la séparation des pouvoirs (consid. 7.4.5).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Il observe que l'art. 26bis al. 3 RAI, introduit pour corriger les salaires statistiques jugés trop élevés dans l'AI, ne peut être transposé à l'assurance-accidents sans base légale, sous peine d'empiéter sur la séparation des pouvoirs (consid. 7.4.5).",
+     "figures": []
+    },
+    {
+     "sentence": "Il en va de même pour l’art. 26 RAI relatif au parallélisme des revenus (consid. 8.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Il en va de même pour l'art. 26 RAI relatif au parallélisme des revenus (consid. 8.2).",
+     "figures": []
+    },
+    {
+     "sentence": "En l’espèce, l’assureur-accidents a correctement fixé les revenus de référence et n’a pas à appliquer les correctifs du RAI.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "En l'espèce, l'assureur-accidents a correctement fixé les revenus de référence et n'a pas à appliquer les correctifs du RAI.",
+     "figures": []
+    },
+    {
+     "sentence": "Le revenu sans invalidité correspond au salaire effectivement réalisé, et le parallélisme des revenus ne s’impose pas.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le revenu sans invalidité correspond au salaire effectivement réalisé, et le parallélisme des revenus ne s'impose pas.",
+     "figures": []
+    },
+    {
+     "sentence": "Le revenu d’invalide, calculé sur la base des statistiques, ne doit pas être réduit de 10 % par analogie au RAI.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le revenu d'invalide, calculé sur la base des statistiques, ne doit pas être réduit de 10 % par analogie au RAI.",
+     "figures": []
+    },
+    {
+     "sentence": "Le recours de la Suva est admis.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le recours de la Suva est admis.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "case": "8C_657/2025",
+   "lang": "de",
+   "seconds": 41.9,
+   "flags": []
+  },
+  {
+   "rank": 4,
+   "case": "8C_256/2025",
+   "lang": "de",
+   "seconds": 56.5,
+   "flags": []
+  },
+  {
+   "rank": 4,
+   "case": "8C_256/2025",
+   "lang": "fr",
+   "seconds": 53.9,
+   "flags": [
+    {
+     "sentence": "En conséquence, l'appréciation de la juridiction cantonale se révèle erronée sur plusieurs points et l'admission du lien de causalité adéquate pourrait entrer en considération.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le recours de l'assuré est partiellement admis et la cause renvoyée à la juridiction cantonale pour instruction complémentaire et nouvelle décision.",
+     "figures": []
+    },
+    {
+     "sentence": "Le recours de l'assuré est partiellement admis et la cause renvoyée à la juridiction cantonale pour instruction complémentaire et nouvelle décision.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "case": "8C_654/2024",
+   "lang": "de",
+   "seconds": 36.8,
+   "flags": []
+  },
+  {
+   "rank": 5,
+   "case": "8C_654/2024",
+   "lang": "fr",
+   "seconds": 29.7,
+   "flags": [
+    {
+     "sentence": "Un assuré, victime d’un accident en 1992, a perçu des indemnités journalières de la Suva jusqu’au 30 juin 2017. Parallèlement, l’office AI lui a alloué une demi‑rente puis une rente entière dès septembre 2016, en raison d’atteintes à la santé tant accidentelles que maladives.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "La Suva a calculé une surindemnisation pour la période du 8 octobre 2011 au 31 décembre 2022 et réclamé la restitution d’un excédent de prestations.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal cantonal a confirmé la décision de la Suva.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "L’assuré a recouru au Tribunal fédéral.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal fédéral rappelle que la surindemnisation se mesure à l’aune du gain présumé perdu, des frais supplémentaires et des diminutions de revenu subies par les proches (art. 69 al. 2 LPGA).",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "En cas de concours entre une rente LAA et une rente AI, seules les prestations AI consécutives à l’événement assuré selon la LAA doivent être prises en compte (consid. 4.1.2).",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "Pour la période de juin 2016 à juin 2017, l’assuré était totalement incapable de travailler en raison de l’accident; les atteintes maladives n’ont pas créé d’incapacité supplémentaire durant cette période, de sorte que la rente AI entière doit être intégralement incluse dans le calcul de surindemnisation des indemnités journalières (consid. 4.3).",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "S’agissant de la rente complémentaire LAA, l’art. 20 al. 2 LAA constitue une règle spéciale de coordination qui impose une imputation intégrale des rentes de l’AI et de l’AVS, indépendamment de la nature des atteintes à la santé (consid. 5.3.1).",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "L’art. 32 al. 1 OLAA, qui exclut la part de la rente AI couvrant une invalidité non assurée, ne s’applique pas par analogie lorsque la rente AI est allouée pour la première fois en lien avec l’accident; le Conseil fédéral n’a pas prévu d’exception supplémentaire pour les cas d’atteintes mixtes (consid. 5.3.3).",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal fédéral rejette ainsi les griefs de l’assuré et confirme la décision de la Suva.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le Tribunal fédéral rejette ainsi les griefs de l’assuré et confirme la décision de la Suva.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "case": "8C_344/2025",
+   "lang": "de",
+   "seconds": 31.2,
+   "flags": [
+    {
+     "sentence": "Da die Leistungspflicht der Militärversicherung ab dem 1. März 2023 entfällt, ist die Beschwerde des Versicherten abzuweisen, soweit darauf einzutreten ist.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "case": "8C_344/2025",
+   "lang": "fr",
+   "seconds": 46.8,
+   "flags": [
+    {
+     "sentence": "La responsabilité de l'assurance militaire dure jusqu'à la disparition des effets résultant des influences nocives du service ; la preuve de cette élimination lui incombe (consid. 5.4.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le recourant soutenait que l'atteinte était antérieure mais asymptomatique et que l'aggravation persistait.",
+     "figures": []
+    },
+    {
+     "sentence": "En l'espèce, la Suva a apporté la preuve concrète de l'antériorité de l'affection sous forme de séquelles d'une entorse de 2018. Le Tribunal fédéral retient que six mois après la fin du service, les influences des activités militaires ne déployaient plus leurs effets sur les troubles persistants, qui étaient liés à l'état antérieur (consid. 5.4.3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "En l'espèce, la Suva a apporté la preuve concrète de l'antériorité de l'affection sous forme de séquelles d'une entorse de 2018. Le Tribunal fédéral retient que six mois après la fin du service, les influences des activités militaires ne déployaient plus leurs effets sur les troubles persistants, qui étaient liés à l'état antérieur.",
+     "figures": []
+    },
+    {
+     "sentence": "Aucun élément médical ne remet en cause cette appréciation, de sorte qu'une instruction complémentaire n'était pas nécessaire.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "case": "8C_184/2026",
+   "lang": "de",
+   "seconds": 44.4,
+   "flags": [
+    {
+     "sentence": "Das Bundesgericht hob das kantonale Urteil auf und wies die Sache zurück, weil die Vorinstanz die medizinischen Beweise einseitig würdigte.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Das Bundesgericht hob das Urteil des Verwaltungsgerichts des Kantons Zug vom 26. Januar 2026 auf und wies die Sache zu neuem Entscheid an die Vorinstanz zurück.",
+     "figures": []
+    },
+    {
+     "sentence": "Die Sache wird an die Vorinstanz zurückgewiesen, damit diese ein klärendes Gerichtsgutachten einholt.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Sache wird an die Vorinstanz zurückgewiesen, damit diese ein klärendes Gerichtsgutachten einholt.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "case": "8C_184/2026",
+   "lang": "fr",
+   "seconds": 56.9,
+   "flags": [
+    {
+     "sentence": "L'assureur-accidents a mis fin aux prestations avec effet au 22 août 2019, estimant que le statu quo ante avait été atteint.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Beschwerdeführerin hielt daran fest, ihre Leistungen rückwirkend per 22. August 2019 einzustellen, da zu diesem Zeitpunkt ein Status quo ante nicht mehr vorgelegen habe.",
+     "figures": []
+    },
+    {
+     "sentence": "Par conséquent, le recours de l'assureur-accidents est partiellement admis et la cause renvoyée à la juridiction cantonale pour qu'elle mette en œuvre une expertise judiciaire et rende une nouvelle décision.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Par conséquent, le recours de l'assureur-accidents est partiellement admis et la cause renvoyée à la juridiction cantonale pour qu'elle mette en œuvre une expertise judiciaire et rende une nouvelle décision.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "case": "8C_27/2026",
+   "lang": "fr",
+   "seconds": 29.4,
+   "flags": []
+  },
+  {
+   "rank": 9,
+   "case": "8C_470/2025",
+   "lang": "de",
+   "seconds": 41.7,
+   "flags": []
+  },
+  {
+   "rank": 10,
+   "case": "8C_459/2025",
+   "lang": "de",
+   "seconds": 37.3,
+   "flags": [
+    {
+     "sentence": "Nach Operationen und Rehabilitation stellte die Suva die Leistungen per 31. Januar 2023 ein und verneinte mit Einspracheentscheid vom 11. Dezember 2023 Rente und Integritätsentschädigung.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Mit Einspracheentscheid vom 11. Dezember 2023 hielt die Suva an der Verneinung eines Anspruchs auf eine Invalidenrente und auf eine Integritätsentschädigung fest.",
+     "figures": []
+    },
+    {
+     "sentence": "Im vorliegenden Fall war im Januar 2023 der medizinische Endzustand erreicht, da weder eine Instabilität noch eine wesentliche Arthrose vorlag und eine vollständige Arbeitsfähigkeit in einer leidensadaptierten Tätigkeit bestand (E. 4.2.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Im vorliegenden Fall war im Januar 2023 der medizinische Endzustand erreicht, da weder eine Instabilität noch eine wesentliche Arthrose vorlag und eine vollständige Arbeitsfähigkeit in einer leidensadaptierten Tätigkeit bestand.",
+     "figures": []
+    },
+    {
+     "sentence": "Die Suva durfte daher die vorübergehenden Leistungen einstellen.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Suva durfte daher die vorübergehenden Leistungen einstellen.",
+     "figures": []
+    },
+    {
+     "sentence": "Bei der Bemessung des Invalideneinkommens anhand der LSE 2020 berücksichtigte die Vorinstanz die gesundheitlichen Einschränkungen bereits im Zumutbarkeitsprofil, weshalb kein zusätzlicher leidensbedingter Abzug gewährt wurde (E. 4.3.3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Bei der Bemessung des Invalideneinkommens anhand der LSE 2020 berücksichtigte die Vorinstanz die gesundheitlichen Einschränkungen bereits im Zumutbarkeitsprofil, weshalb kein zusätzlicher leidensbedingter Abzug gewährt wurde.",
+     "figures": []
+    },
+    {
+     "sentence": "Ein solcher Abzug ist nicht zulässig, wenn die Einschränkungen bereits bei der Bestimmung der Arbeitsfähigkeit Eingang fanden.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Ein solcher Abzug ist nicht zulässig, wenn die Einschränkungen bereits bei der Bestimmung der Arbeitsfähigkeit Eingang fanden.",
+     "figures": []
+    },
+    {
+     "sentence": "Hinsichtlich der Integritätsentschädigung verneinte das Bundesgericht einen Anspruch, da im Zeitpunkt der Beurteilung keine wesentliche Arthrose feststellbar war und eine voraussehbare Verschlimmerung nicht mit überwiegender Wahrscheinlichkeit prognostiziert werden konnte (E. 4.4.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Hinsichtlich der Integritätsentschädigung verneinte das Bundesgericht einen Anspruch, da im Zeitpunkt der Beurteilung keine wesentliche Arthrose feststellbar war und eine voraussehbare Verschlimmerung nicht mit überwiegender Wahrscheinlichkeit prognostiziert werden konnte.",
+     "figures": []
+    },
+    {
+     "sentence": "Nicht voraussehbare zukünftige Entwicklungen dürfen nicht im Voraus entschädigt werden.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Nicht voraussehbare zukünftige Entwicklungen dürfen nicht im Voraus entschädigt werden.",
+     "figures": []
+    },
+    {
+     "sentence": "Die Vorinstanz verzichtete in zulässiger antizipierter Beweiswürdigung auf weitere Abklärungen, da die medizinische Situation ausreichend geklärt war und keine Hinweise auf eine willkürliche Feststellung des Sachverhalts vorlagen (E. 4.4.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Vorinstanz verzichtete in zulässiger antizipierter Beweiswürdigung auf weitere Abklärungen, da die medizinische Situation ausreichend geklärt war und keine Hinweise auf eine willkürliche Feststellung des Sachverhalts vorlagen.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "case": "8C_738/2025",
+   "lang": "de",
+   "seconds": 32.5,
+   "flags": [
+    {
+     "sentence": "Die Anwendung der Linie 66 der TA1_tirage_skill_level (Tätigkeiten auxiliaires de services financiers et d'assurance) ist daher korrekt.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "case": "8C_738/2025",
+   "lang": "fr",
+   "seconds": 30.2,
+   "flags": [
+    {
+     "sentence": "Le Tribunal fédéral rappelle que pour déterminer le revenu d'invalide sur la base des données statistiques de l'ESS, il convient de se référer au type de tâches que l'assuré est susceptible d'assumer en fonction de ses qualifications, et non à l'activité principale de son employeur (consid. 6.3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Pour déterminer le revenu d'invalide sur la base des données statistiques de l'ESS, il convient de se référer au type de tâches que l'assuré est susceptible d'assumer en fonction de ses qualifications, et non à l'activité principale de son employeur.",
+     "figures": []
+    },
+    {
+     "sentence": "Le système NOGA classe les entreprises et non les professions, de sorte que le code NOGA dépend de l'activité principale de l'employeur, tandis que le niveau de compétences de l'ESS dépend de la nature des tâches exercées par l'assuré (consid. 6.3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le système NOGA classe les entreprises et non les professions, de sorte que le code NOGA dépend de l'activité principale de l'employeur, tandis que le niveau de compétences de l'ESS dépend de la nature des tâches exercées par l'assuré.",
+     "figures": []
+    },
+    {
+     "sentence": "En l'espèce, le descriptif de poste de l'assurée, incluant le suivi KYC bancaire, la gestion de trésorerie, le suivi de hedge funds, le reporting et le back office, dépasse les exigences d'un simple secrétariat général.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le descriptif de poste de l'assurée, incluant le suivi KYC bancaire, la gestion de trésorerie, le suivi de hedge funds, le reporting et le back office, dépasse clairement les exigences d'un simple secrétariat général mais correspond plutôt à une activité technico-administrative spécialisée nécessitant des connaissances approfondies et une autonomie, soit la catégorie des professions intermédiaires (niveau de compétences 3).",
+     "figures": []
+    },
+    {
+     "sentence": "Il correspond à une activité technico-administrative spécialisée nécessitant des connaissances approfondies et une autonomie, soit la catégorie des professions intermédiaires (niveau de compétences 3) (consid. 6.3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Partant, c'est à juste titre que la juridiction cantonale a retenu le niveau de compétences 3 et la ligne 66 de l'ESS pour fixer le revenu d'invalide.",
+     "figures": []
+    },
+    {
+     "sentence": "Partant, c'est à juste titre que la juridiction cantonale a retenu le niveau de compétences 3 et la ligne 66 de l'ESS pour fixer le revenu d'invalide.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "case": "8C_343/2025",
+   "lang": "de",
+   "seconds": 174.6,
+   "flags": [
+    {
+     "sentence": "Die Sache wird an die Suva zurückgewiesen, damit sie die notwendigen Erkundigungen einholt, das Valideneinkommen neu festlegt und über den Rentenanspruch neu verfügt (E. 7).",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "case": "8C_419/2025",
+   "lang": "de",
+   "seconds": 36.0,
+   "flags": [
+    {
+     "sentence": "Die Vorinstanz hatte den Sachverhalt unzutreffend gewürdigt, indem sie eine bevorstehende Arthroskopie und spätere medizinische Entwicklungen berücksichtigte, obwohl diese erst nach dem Einspracheentscheid eintraten (E. 5.2.1).",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "case": "8C_419/2025",
+   "lang": "fr",
+   "seconds": 167.9,
+   "flags": [
+    {
+     "sentence": "L’arrêt cantonal est annulé et la décision sur opposition de la Suva du 30 mai 2022 confirmée.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "L'arrêt cantonal est annulé et la décision sur opposition de la Suva du 30 mai 2022 confirmée.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "case": "8C_686/2025",
+   "lang": "de",
+   "seconds": 25.1,
+   "flags": [
+    {
+     "sentence": "Die Suva verneinte ihre Leistungspflicht für ein Ereignis vom 6. Mai 2024, bei dem die Versicherte beim Anheben eines Baumes Rückenschmerzen erlitt.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Suva verneinte ihre Leistungspflicht für ein Ereignis vom 6. Mai 2024, bei dem die Versicherte beim Anheben eines Baumes Rückenschmerzen erlitt.",
+     "figures": []
+    },
+    {
+     "sentence": "Das kantonale Gericht hob den Einspracheentscheid auf und wies die Sache zur Prüfung des Leistungsanspruchs zurück, da es von einem Sturz nach Ausgleiten ausging.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Das kantonale Gericht hob den Einspracheentscheid auf und wies die Sache zur Prüfung des Leistungsanspruchs zurück, da es von einem Sturz nach Ausgleiten ausging.",
+     "figures": []
+    },
+    {
+     "sentence": "Für die Bejahung des Unfallbegriffs nach Art. 4 ATSG ist der Sachverhalt mit dem Beweisgrad der überwiegenden Wahrscheinlichkeit zu erstellen (E. 5.3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Für die Bejahung des Unfallbegriffs nach Art. 4 ATSG ist der Sachverhalt mit dem Beweisgrad der überwiegenden Wahrscheinlichkeit zu erstellen (E. 5.3).",
+     "figures": []
+    },
+    {
+     "sentence": "Im Sozialversicherungsrecht kommt den initialen Schilderungen der versicherten Person höherer Beweiswert zu, da spätere Darstellungen bewusst oder unbewusst von nachträglichen versicherungsrechtlichen Überlegungen beeinflusst sein können (E. 3.3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Im Sozialversicherungsrecht kommt den initialen Schilderungen der versicherten Person höherer Beweiswert zu, da spätere Darstellungen bewusst oder unbewusst von nachträglichen versicherungsrechtlichen Überlegungen beeinflusst sein können (E. 3.3).",
+     "figures": []
+    },
+    {
+     "sentence": "Echtzeitliche medizinische Akten und die ersten Angaben haben bei widersprüchlichen späteren Schilderungen grundsätzlich mehr Gewicht (E. 5.3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Echtzeitliche medizinische Akten und die ersten Angaben haben bei widersprüchlichen späteren Schilderungen grundsätzlich mehr Gewicht (E. 5.3).",
+     "figures": []
+    },
+    {
+     "sentence": "Im vorliegenden Fall erwähnte die Versicherte in der Schadenmeldung UVG und im echtzeitlichen Spitalbericht vom 7. Mai 2024 keinen Sturz, sondern ein Verhebetrauma.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Im vorliegenden Fall erwähnte die Versicherte in der Schadenmeldung UVG und im echtzeitlichen Spitalbericht vom 7. Mai 2024 keinen Sturz, sondern ein Verhebetrauma.",
+     "figures": []
+    },
+    {
+     "sentence": "Die späteren Behauptungen eines Ausrutschens und Sturzes sowie die entsprechenden Angaben des Hausarztes wurden erst nach der leistungsablehnenden Verfügung vom 30. Mai 2024 gemacht.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die späteren Behauptungen eines Ausrutschens und Sturzes sowie die entsprechenden Angaben des Hausarztes wurden erst nach der leistungsablehnenden Verfügung vom 30. Mai 2024 gemacht.",
+     "figures": []
+    },
+    {
+     "sentence": "Das Bundesgericht misst diesen späteren Darstellungen keinen erhöhten Beweiswert zu und erachtet die initialen Angaben als zuverlässiger.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Das Bundesgericht misst diesen späteren Darstellungen keinen erhöhten Beweiswert zu und erachtet die initialen Angaben als zuverlässiger.",
+     "figures": []
+    },
+    {
+     "sentence": "Da sich der behauptete Sturz aufgrund der widersprüchlichen und nachträglichen Schilderungen nicht mit dem erforderlichen Beweisgrad der überwiegenden Wahrscheinlichkeit erstellen lässt, ist der Unfallbegriff nicht erfüllt.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Da sich der behauptete Sturz aufgrund der widersprüchlichen und nachträglichen Schilderungen nicht mit dem erforderlichen Beweisgrad der überwiegenden Wahrscheinlichkeit erstellen lässt, ist der Unfallbegriff nicht erfüllt.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "case": "8C_686/2025",
+   "lang": "fr",
+   "seconds": 58.8,
+   "flags": [
+    {
+     "sentence": "Ce n’est que plus tard qu’elle a allégué s’être dérobée et être tombée sur le dos.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Dieses nicht zu erwähnen, ist, auch bei schlechten Deutschkenntnissen, nicht nachvollziehbar.",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal fédéral rappelle que l’existence d’un accident au sens de l’art. 4 LPGA doit être établie au degré de la vraisemblance prépondérante (consid. 5.3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Der Unfallbegriff setzt voraus, dass ein Ereignis die einzelnen Merkmale des Unfalls im Sinne von Art. 4 ATSG erfüllt, wobei die einzelnen Voraussetzungen mit dem Beweisgrad der überwiegenden Wahrscheinlichkeit erstellt sein müssen (E. 5.3).",
+     "figures": []
+    },
+    {
+     "sentence": "Partant, il n’existe pas de lien de causalité naturelle au sens de la jurisprudence, de sorte que la Suva n’est pas tenue de prester.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "case": "8C_66/2026",
+   "lang": "fr",
+   "seconds": 43.0,
+   "flags": [
+    {
+     "sentence": "En revanche, l'assureur-accidents doit prouver le retour au statu quo sine vel ante, c'est-à-dire que les causes accidentelles ont perdu leur efficacité (consid. 4.1).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Partant, la présomption légale selon laquelle cette lésion n'est pas due de manière prépondérante à l'usure ou à une maladie s'applique. Pour renverser cette présomption, il faut établir, au degré de la vraisemblance prépondérante, que la lésion est due à plus de 50 % à l'usure ou à une maladie (consid. 5).",
+     "figures": []
+    },
+    {
+     "sentence": "Il retient que la lésion méniscale constatée constitue une lésion corporelle assimilée à un accident au sens de l'art. 6 al. 2 LAA.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Il retient que la lésion méniscale constatée constitue une lésion corporelle assimilée à un accident au sens de l'art. 6 al. 2 LAA.",
+     "figures": []
+    },
+    {
+     "sentence": "Pour renverser cette présomption, il faut établir, au degré de la vraisemblance prépondérante, que la lésion est due à plus de 50 % à l'usure ou à une maladie (consid. 5).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Par conséquent, il est établi que la lésion méniscale est due à plus de 50 % à l'usure ou à une maladie, ce qui écarte l'obligation de l'assureur-accidents au-delà du 30 novembre 2023.",
+     "figures": []
+    },
+    {
+     "sentence": "En l'espèce, le Tribunal fédéral confirme que les avis de la médecin-conseil de l'assureur-accidents sont probants, car ils ne laissent subsister aucun doute même léger quant à leur fiabilité.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Il retient que les avis de la médecin-conseil de l'assureur-accidents sont probants, car ils ne laissent subsister aucun doute même léger quant à leur fiabilité.",
+     "figures": []
+    },
+    {
+     "sentence": "Il souligne que le médecin traitant opérateur a certes évoqué un «mélange» de causes, mais n'a pas pu établir un lien de causalité naturelle entre l'accident et les lésions constatées, notamment le dommage cartilagineux dans la zone de charge principale.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Il souligne que le médecin traitant opérateur a certes évoqué un «mélange» de causes, mais n'a pas pu établir un lien de causalité naturelle entre l'accident et les lésions constatées, notamment le dommage cartilagineux dans la zone de charge principale.",
+     "figures": []
+    },
+    {
+     "sentence": "Les constatations radiologiques indiquent des altérations dégénératives typiques, excluant une origine traumatique prépondérante (consid. 4.2 et 4.3.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Les constatations radiologiques indiquent des altérations dégénératives typiques, excluant une origine traumatique prépondérante.",
+     "figures": []
+    },
+    {
+     "sentence": "Par conséquent, il est établi que la lésion méniscale est due à plus de 50 % à l'usure ou à une maladie, ce qui écarte l'obligation de l'assureur-accidents au-delà du 30 novembre 2023.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 16,
+   "case": "8C_681/2025",
+   "lang": "de",
+   "seconds": 26.3,
+   "flags": [
+    {
+     "sentence": "Da der Anwalt bereits seit Juni 2023 mandatiert war und den Dossierinhalt kannte, war die Ansetzung einer Nachfrist nicht geboten.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 17,
+   "case": "8C_689/2025",
+   "lang": "de",
+   "seconds": 32.4,
+   "flags": [
+    {
+     "sentence": "Der Experte legte nachvollziehbar dar, dass die Überlastung des rechten Armes eine Folge der Schonhaltung und der Kompensation des verletzten linken Armes war und nicht isoliert betrachtet werden kann (E. 5.2).",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "Die Suva vermag keine medizinischen Einwände vorzubringen, welche die Schlussfolgerungen der Gutachter ernsthaft in Frage stellen würden.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "Ebenso wenig ist zu beanstanden, dass die Vorinstanz die Stabilisierung des Gesundheitszustands auf den 8. Oktober 2014 festlegte und den Beginn der Invalidenrente auf den 9. Oktober 2014 ansetzte (E. 7).",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 17,
+   "case": "8C_689/2025",
+   "lang": "fr",
+   "seconds": 57.3,
+   "flags": [
+    {
+     "sentence": "En l'espèce, l'expert judiciaire a expliqué de manière convaincante que l'absence de raideur objective à l'examen clinique du membre supérieur droit ne signifiait pas qu'il pouvait être utilisé dans une activité lucrative, les essais en ce sens ayant échoué lors des mesures d'orientation professionnelle.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "L'expert judiciaire a expliqué de manière convaincante que l'absence de raideur objective à l'examen clinique du membre supérieur droit ne signifiait pas qu'il pouvait être utilisé dans le cadre d'une activité lucrative, les essais en ce sens ayant échoué lors des mesures d'orientation professionnelle.",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal fédéral retient également que la date de stabilisation de l'état de santé fixée par l'expert orthopédique au 8 octobre 2014 fonde le début du droit à la rente d'invalidité au 9 octobre 2014, indépendamment de la fin des indemnités journalières fixée antérieurement par l'assureur.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le Tribunal fédéral retient également que la date de stabilisation de l'état de santé fixée par l'expert orthopédique au 8 octobre 2014 fonde le début du droit à la rente d'invalidité au 9 octobre 2014, indépendamment de la fin des indemnités journalières fixée antérieurement par l'assureur.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 18,
+   "case": "8C_442/2025",
+   "lang": "de",
+   "seconds": 37.4,
+   "flags": [
+    {
+     "sentence": "Vorliegend bestand kein Anlass, von den versicherungsinternen Beurteilungen abzuweichen, da die Privatgutachten keine fundierte Widerlegung boten.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Da eine relevante, zu einer Integritätsentschädigung berechtigende Kniegelenksarthrose derzeit noch nicht vorliegt und deren Entwicklung nicht hinreichend absehbar ist, bleibt eine Berücksichtigung im Rahmen der aktuellen Beurteilung ausgeschlossen.",
+     "figures": []
+    },
+    {
+     "sentence": "Weiter präzisiert das Bundesgericht, dass eine voraussehbare Verschlimmerung des Integritätsschadens berücksichtigt werden muss, eine nicht voraussehbare Verschlechterung jedoch nicht (E. 4.4.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Vorinstanz durfte daher auf die Einschätzung des Suvaarztes Prof. Dr. med. D.________ abstellen und die Beurteilung des Gerichtsgutachters Prof. Dr. med. G.________ als nicht nachvollziehbar begründet und damit im sozialversicherungsrechtlichen Kontext nicht beweiswertig einstufen.",
+     "figures": []
+    },
+    {
+     "sentence": "G. als nicht nachvollziehbar begründet und damit im sozialversicherungsrechtlichen Kontext nicht beweiswertig einstufen (E. 4.3).",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 18,
+   "case": "8C_442/2025",
+   "lang": "fr",
+   "seconds": 37.5,
+   "flags": []
+  },
+  {
+   "rank": 19,
+   "case": "8C_739/2024",
+   "lang": "de",
+   "seconds": 57.0,
+   "flags": [
+    {
+     "sentence": "Im konkreten Fall war der Versicherte im Jahr vor dem Unfall arbeitslos und hatte kein Ausbildungsverhältnis mit reduziertem Lohn.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Im konkreten Fall war der Versicherte im Jahr vor dem Unfall arbeitslos und hatte kein Ausbildungsverhältnis mit reduziertem Lohn.",
+     "figures": []
+    },
+    {
+     "sentence": "Die Vorinstanz hat daher zu Recht auf den letzten Grundlohn vor Eintritt der Arbeitslosigkeit abgestellt und das Selbststudium nicht als Berufslehre im Sinne von Art. 24 Abs. 3 UVV qualifiziert.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Vorinstanz hat daher zu Recht auf den letzten Grundlohn vor Eintritt der Arbeitslosigkeit abgestellt und das Selbststudium nicht als Berufslehre im Sinne von Art. 24 Abs. 3 UVV qualifiziert.",
+     "figures": []
+    },
+    {
+     "sentence": "Das Bundesgericht bestätigt das angefochtene Urteil und weist die Beschwerde ab.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Das Bundesgericht bestätigt das angefochtene Urteil und weist die Beschwerde ab.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "case": "8C_349/2025",
+   "lang": "de",
+   "seconds": 62.3,
+   "flags": []
+  },
+  {
+   "rank": 21,
+   "case": "8C_516/2025",
+   "lang": "de",
+   "seconds": 52.5,
+   "flags": [
+    {
+     "sentence": "Die Vorinstanz hat die Beweiswürdigung korrekt vorgenommen und den Entlastungsbeweis der Suva zu Recht als erbracht erachtet.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Vorinstanz hat die Beweiswürdigung korrekt vorgenommen und den Entlastungsbeweis der Suva zu Recht als erbracht erachtet.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 21,
+   "case": "8C_516/2025",
+   "lang": "fr",
+   "seconds": 41.7,
+   "flags": [
+    {
+     "sentence": "Partant, l'existence d'un facteur extérieur extraordinaire n'est pas démontrée, de sorte que la qualification d'accident doit être niée.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Partant, l'existence d'un facteur extérieur extraordinaire n'est pas démontrée, de sorte que la qualification d'accident doit être niée.",
+     "figures": []
+    },
+    {
+     "sentence": "Concernant la lésion corporelle assimilée à un accident (art. 6 al. 2 LAA), le Tribunal fédéral retient que la Suva a apporté la preuve libératoire.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Il relève que l'assuré présentait déjà une lésion méniscale traitée avant l'exercice du 31 août 2023 et que les constatations radiologiques sont typiquement d'origine dégénérative.",
+     "figures": []
+    },
+    {
+     "sentence": "Il relève que l'assuré présentait déjà une lésion méniscale traitée avant l'exercice du 31 août 2023 et que les constatations radiologiques sont typiquement d'origine dégénérative.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Les médecins de la Suva ont expliqué de manière convaincante que la lésion méniscale était due de manière prépondérante à l'usure ou à une maladie, et non à l'événement en cause (consid. 4.3.3).",
+     "figures": []
+    },
+    {
+     "sentence": "Les médecins de la Suva ont expliqué de manière convaincante que la lésion méniscale était due de manière prépondérante à l'usure ou à une maladie, et non à l'événement en cause (consid. 4.3.3).",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    },
+    {
+     "sentence": "Les arguments du médecin traitant ne permettent pas de remettre en cause cette appréciation, faute d'analyse individualisée du cas.",
+     "reasons": [
+      "no_quote"
+     ],
+     "quote": "",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 22,
+   "case": "8C_63/2026",
+   "lang": "de",
+   "seconds": 64.0,
+   "flags": [
+    {
+     "sentence": "SWICA hat daher die Taggelder für die gesamte Periode vom 1. August 2017 bis 23. Dezember 2019 ohne Unterbrechung zu gewähren und lediglich die währenddessen erzielten Erwerbseinkünfte in Abzug zu bringen.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "citation vide",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 22,
+   "case": "8C_63/2026",
+   "lang": "fr",
+   "seconds": 59.2,
+   "flags": [
+    {
+     "sentence": "Le Tribunal fédéral rejette l'argument de l'assureur selon lequel l'assurée aurait retrouvé une capacité de travail suffisante pour justifier une interruption des prestations.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Il retient que SWICA ne peut pas attaquer l'arrêt du 20 avril 2023, qui lie les parties, et doit donc verser les indemnités journalières sans interruption pour la période du 1 er août 2017 au 23 décembre 2019, sous déduction uniquement des gains effectivement réalisés par l'assurée durant les périodes où elle a travaillé.",
+     "figures": []
+    },
+    {
+     "sentence": "Il confirme également le droit aux intérêts moratoires à 5 % l'an dès le 1er août 2019, conformément à l' art. 26 al. 2 LPGA.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Il confirme également le droit aux intérêts moratoires à 5 % l'an dès le 1er août 2019, conformément à l' art. 26 al. 2 LPGA.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 23,
+   "case": "8C_448/2025",
+   "lang": "fr",
+   "seconds": 38.4,
+   "flags": [
+    {
+     "sentence": "Un assureur-accidents a nié la qualité d'assuré à un homme, associé et gérant de sa propre société à responsabilité limitée, au motif qu'il ne serait pas un travailleur au sens de la LAA.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Un assureur-accidents a nié la qualité d'assuré à un homme, associé et gérant de sa propre société à responsabilité limitée, au motif qu'il ne serait pas un travailleur au sens de la LAA.",
+     "figures": []
+    },
+    {
+     "sentence": "L'assuré a recouru contre cette décision sur opposition, que la juridiction cantonale a annulée en retenant qu'il exerçait une activité dépendante et était donc obligatoirement assuré contre les accidents.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "L'assuré a recouru contre cette décision sur opposition, que la juridiction cantonale a annulée en retenant qu'il exerçait une activité dépendante et était donc obligatoirement assuré contre les accidents.",
+     "figures": []
+    },
+    {
+     "sentence": "L'assureur-accidents a déféré cette décision au Tribunal fédéral, soutenant que l'intéressé ne pouvait être qualifié de salarié.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "L'assureur-accidents a déféré cette décision au Tribunal fédéral, soutenant que l'intéressé ne pouvait être qualifié de salarié.",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal fédéral rappelle que l'assurance obligatoire selon la LAA s'applique à toute personne exerçant une activité lucrative dépendante au sens de la législation sur l'AVS (art. 1a al. 1 let. a LAA en lien avec l'art. 1 et 22 al. 2 OLAA).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le Tribunal fédéral rappelle que l'assurance obligatoire selon la LAA s'applique à toute personne exerçant une activité lucrative dépendante au sens de la législation sur l'AVS (art. 1a al. 1 let. a LAA en lien avec l'art. 1 et 22 al. 2 OLAA).",
+     "figures": []
+    },
+    {
+     "sentence": "La qualité d'assuré ne dépend pas de la forme juridique choisie ni du risque économique encouru par l'individu, mais bien de l'exercice effectif d'une activité contre rémunération dans un rapport de subordination (consid. 4.1 et 4.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "La qualité d'assuré ne dépend pas de la forme juridique choisie ni du risque économique encouru par l'individu, mais bien de l'exercice effectif d'une activité contre rémunération dans un rapport de subordination (consid. 4.1 et 4.2).",
+     "figures": []
+    },
+    {
+     "sentence": "Un gérant de sa propre société est ainsi obligatoirement assuré, même s'il exerce une influence déterminante sur la gestion de l'entreprise (consid. 4.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Un gérant de sa propre société est ainsi obligatoirement assuré, même s'il exerce une influence déterminante sur la gestion de l'entreprise (consid. 4.2).",
+     "figures": []
+    },
+    {
+     "sentence": "En l'espèce, l'assuré était engagé par la société, percevait un salaire de CHF 5'000.- et était déclaré comme salarié auprès de l'AVS et de l'assureur-accidents.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "En l'espèce, l'assuré était engagé par la société, percevait un salaire de CHF 5'000.- et était déclaré comme salarié auprès de l'AVS et de l'assureur-accidents.",
+     "figures": []
+    },
+    {
+     "sentence": "Bien qu'aucun contrat écrit n'ait été produit, la juridiction cantonale a retenu à juste titre que la réalité d'un rapport de travail dépendait des circonstances concrètes, notamment de l'existence d'un salaire et des déclarations aux assurances sociales (consid. 5.1).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Bien qu'aucun contrat écrit n'ait été produit, la juridiction cantonale a retenu à juste titre que la réalité d'un rapport de travail dépendait des circonstances concrètes, notamment de l'existence d'un salaire et des déclarations aux assurances sociales (consid. 5.1).",
+     "figures": []
+    },
+    {
+     "sentence": "Les arguments de l'assureur-accidents, fondés sur des incohérences comptables ou la production postérieure de documents, ne suffisent pas à renverser cette appréciation, d'autant que l'assureur lui-même avait versé des prestations initiales et que des cotisations avaient été prélevées (consid. 5.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Les arguments de l'assureur-accidents, fondés sur des incohérences comptables ou la production postérieure de documents, ne suffisent pas à renverser cette appréciation, d'autant que l'assureur lui-même avait versé des prestations initiales et que des cotisations avaient été prélevées (consid. 5.2).",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal fédéral confirme donc que l'assuré était un travailleur dépendant au moment de l'accident et qu'il était obligatoirement assuré contre les accidents.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le Tribunal fédéral confirme donc que l'assuré était un travailleur dépendant au moment de l'accident et qu'il était obligatoirement assuré contre les accidents.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 24,
+   "case": "8C_607/2025",
+   "lang": "de",
+   "seconds": 49.3,
+   "flags": [
+    {
+     "sentence": "Das Bundesgericht hält fest, dass der Streitgegenstand auf die Frage der Leistungspflicht für die im April 2017 gemeldete Rückfallkausalität beschränkt ist und nicht auf die bereits rechtskräftig beurteilte Periode vor September 2015 ausgedehnt werden darf (E. 3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Pour la beurteilung der Unfallkausalität ist der Beweisgrad der überwiegenden Wahrscheinlichkeit erforderlich (E. 7).",
+     "figures": []
+    },
+    {
+     "sentence": "Für die Beurteilung der Unfallkausalität ist der Beweisgrad der überwiegenden Wahrscheinlichkeit erforderlich (E. 8).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Vorinstanz durfte der zweiten Expertise des Dr. H. den Vorzug geben, da diese eine fundierte Diskussion aller medizinischen Unterlagen enthielt und klare, überzeugende Gründe lieferte, warum die persistierenden Kniebeschwerden degenerativer Natur und nicht unfallkausal waren.",
+     "figures": []
+    },
+    {
+     "sentence": "Die Vorinstanz durfte der zweiten Expertise des Dr. H. den Vorzug geben, da diese eine fundierte Diskussion aller medizinischen Unterlagen enthielt und klare, überzeugende Gründe lieferte, warum die persistierenden Kniebeschwerden degenerativer Natur und nicht unfallkausal waren.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Demgegenüber wies die erste Expertise des Dr. G. erhebliche Mängel auf und vermischte unzulässigerweise degenerative und unfallbedingte Befunde.",
+     "figures": []
+    },
+    {
+     "sentence": "Demgegenüber wies die erste Expertise des Dr. G. erhebliche Mängel auf und vermischte unzulässigerweise degenerative und unfallbedingte Befunde.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Einwände des Versicherten, insbesondere der Hinweis auf eine vermeintlich «unauffällig» Knieverfassung im Januar 2010, werden durch die Feststellungen des Dr. H. relativiert, der bereits damals beginnende degenerative Veränderungen dokumentierte.",
+     "figures": []
+    },
+    {
+     "sentence": "Die Einwände des Versicherten, insbesondere der Hinweis auf eine vermeintlich «unauffällig»",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "leer",
+     "figures": []
+    },
+    {
+     "sentence": "Knieverfassung im Januar 2010, werden durch die Feststellungen des Dr. H. relativiert, der bereits damals beginnende degenerative Veränderungen dokumentierte.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "leer",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 24,
+   "case": "8C_607/2025",
+   "lang": "fr",
+   "seconds": 45.1,
+   "flags": [
+    {
+     "sentence": "Le recourant soutenait que les lésions de son genou gauche étaient d'origine accidentelle et non dégénérative.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le recourant soutenait que les lésions de son genou gauche étaient d'origine accidentelle et non dégénérative.",
+     "figures": []
+    },
+    {
+     "sentence": "Il précise que pour admettre un lien de causalité naturelle, il faut que l'accident constitue une cause au moins partielle de l'atteinte selon le degré de la vraisemblance prépondérante (consid. 8).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Pour admettre un lien de causalité naturelle, il faut que l'accident constitue une cause au moins partielle de l'atteinte selon le degré de la vraisemblance prépondérante.",
+     "figures": []
+    },
+    {
+     "sentence": "En matière d'appréciation des preuves, une expertise doit être complète, motivée et exempte de contradictions pour se voir reconnaître une pleine valeur probante (consid. 8).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "En matière d'appréciation des rapports médicaux, une expertise doit être complète, motivée et exempte de contradictions pour se voir reconnaître une pleine valeur probante.",
+     "figures": []
+    },
+    {
+     "sentence": "Les faiblesses du rapport du docteur G. — notamment ses conclusions indifférenciées et contradictoires — ne permettent pas de lui attribuer une pleine valeur probante.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Les faiblesses du rapport du docteur G.________ — notamment ses conclusions indifférenciées et contradictoires — ne permettent pas de lui attribuer une pleine valeur probante.",
+     "figures": []
+    },
+    {
+     "sentence": "Partant, le Tribunal fédéral confirme le refus de la Suva de prendre en charge la rechute annoncée en avril 2017.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Partant, le Tribunal fédéral confirme le refus de la Suva de prendre en charge la rechute annoncée en avril 2017.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 25,
+   "case": "8C_119/2025",
+   "lang": "de",
+   "seconds": 30.6,
+   "flags": [
+    {
+     "sentence": "Da die Versicherte in einer angepassten Tätigkeit vollzeitlich arbeitsfähig ist und die leidensbedingten Einschränkungen bereits im Zumutbarkeitsprofil berücksichtigt wurden, besteht kein Anlass für eine zusätzliche Kürzung des Invalideneinkommens.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Da die Versicherte in einer angepassten Tätigkeit vollzeitlich arbeitsfähig ist und die leidensbedingten Einschränkungen bereits im Zumutbarkeitsprofil berücksichtigt wurden, besteht kein Anlass für eine zusätzliche Kürzung des Invalideneinkommens.",
+     "figures": []
+    },
+    {
+     "sentence": "Der Teilzeitabzug gemäss aArt. 26bis Abs. 3 IVV fällt ausser Betracht, weil keine Teilzeitbeschäftigung zumutbar ist (E. 5.3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Der Teilzeitabzug gemäss aArt. 26bis Abs. 3 IVV fällt ausser Betracht, weil keine Teilzeitbeschäftigung zumutbar ist (E. 5.3).",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 25,
+   "case": "8C_119/2025",
+   "lang": "fr",
+   "seconds": 65.7,
+   "flags": [
+    {
+     "sentence": "Le fait qu'elle ne puisse plus exercer son métier antérieur ne suffit pas à lui seul à justifier une déduction supplémentaire.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Or, le profil d'exigibilité retenu ne réduit pas l'assurée à une activité si spécifique qu'elle ne pourrait plus être employée dans un poste adapté à plein temps.",
+     "figures": []
+    },
+    {
+     "sentence": "Par ailleurs, le « abattement de 10 % » prévu par l'ancien art. 26bis al. 3 RAI ne s'applique pas ici, car l'assurée conserve une capacité de travail entière dans une activité adaptée (consid. 5.3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Par ailleurs, le « abattement de 10 % » prévu par l'ancien art. 26bis al. 3 RAI ne s'applique pas ici, car l'assurée conserve une capacité de travail entière dans une activité adaptée (consid. 5.3).",
+     "figures": []
+    },
+    {
+     "sentence": "Enfin, l'absence d'expérience professionnelle ou l'âge de l'assurée ne constituent pas des facteurs ouvrant un droit à un abattement supplémentaire (consid. 5.4.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Enfin, l'absence d'expérience professionnelle ou l'âge de l'assurée ne constituent pas des facteurs ouvrant un droit à un abattement supplémentaire (consid. 5.4.2).",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal fédéral rejette le recours de l'assurée.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le Tribunal fédéral rejette le recours de l'assurée.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 26,
+   "case": "8C_703/2025",
+   "lang": "de",
+   "seconds": 45.1,
+   "flags": [
+    {
+     "sentence": "Die Suva verneinte mit Einspracheentscheid vom 4. Juni 2025 eine Leistungspflicht, weil die Einsprache der Versicherten vom 17. März 2025 keine rechtsgenügliche Begründung enthielt.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Suva verneinte mit Einspracheentscheid vom 4. Juni 2025 eine Leistungspflicht, weil die Einsprache der Versicherten vom 17. März 2025 keine rechtsgenügliche Begründung enthielt.",
+     "figures": []
+    },
+    {
+     "sentence": "Das Verwaltungsgericht des Kantons Bern hob diesen Entscheid auf und wies die Sache zur materiellen Prüfung zurück.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Das Verwaltungsgericht des Kantons Bern hob diesen Entscheid auf und wies die Sache zur materiellen Prüfung zurück.",
+     "figures": []
+    },
+    {
+     "sentence": "Das Bundesgericht bejahte die Zulässigkeit seiner Beschwerde, da die Suva bei Bestätigung des Nichteintretensentscheids gezwungen wäre, eine ihres Erachtens rechtswidrige Verfügung zu erlassen, die sie später nicht mehr anfechten könnte (E. 1.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Das Bundesgericht bejahte die Zulässigkeit seiner Beschwerde, da die Suva bei Bestätigung des Nichteintretensentscheids gezwungen wäre, eine ihres Erachtens rechtswidrige Verfügung zu erlassen, die sie später nicht mehr anfechten könnte (E. 1.2).",
+     "figures": []
+    },
+    {
+     "sentence": "Es hielt fest, dass eine Einsprache ein Rechtsbegehren und eine Begründung enthalten muss (Art. 10 Abs. 1 ATSV; E. 4.2) und die gesetzliche Einsprachefrist von 30 Tagen nicht erstreckt werden kann (Art. 40 Abs. 1 ATSG; E. 4.1).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Es hielt fest, dass eine Einsprache ein Rechtsbegehren und eine Begründung enthalten muss (Art. 10 Abs. 1 ATSV; E. 4.2) und die gesetzliche Einsprachefrist von 30 Tagen nicht erstreckt werden kann (Art. 40 Abs. 1 ATSG; E. 4.1).",
+     "figures": []
+    },
+    {
+     "sentence": "Eine Nachfrist nach Art. 10 Abs. 5 ATSV ist nur bei rechtsunkundigen Versicherten oder bei gutgläubig mangelhaften Eingaben geboten; bei bewusst mangelhaften Rechtsschriften rechtskundiger Vertreter ist sie ausgeschlossen, da sonst das Begründungserfordernis seines Sinnes entleert würde (E. 4.3 und 5.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Eine Nachfrist nach Art. 10 Abs. 5 ATSV ist nur bei rechtsunkundigen Versicherten oder bei gutgläubig mangelhaften Eingaben geboten; bei bewusst mangelhaften Rechtsschriften rechtskundiger Vertreter ist sie ausgeschlossen, da sonst das Begründungserfordernis seines Sinnes entleert würde (E. 4.3 und 5.2).",
+     "figures": []
+    },
+    {
+     "sentence": "Im konkreten Fall war die Rechtsvertreterin bereits vor Verfügungserlass mandatiert und hatte am 18. Februar 2025 Akteneinsicht erhalten, sodass ihr eine fristgerechte Verbesserung der Einsprache möglich gewesen wäre (E. 5.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Im konkreten Fall war die Rechtsvertreterin bereits vor Verfügungserlass mandatiert und hatte am 18. Februar 2025 Akteneinsicht erhalten, sodass ihr eine fristgerechte Verbesserung der Einsprache möglich gewesen wäre (E. 5.2).",
+     "figures": []
+    },
+    {
+     "sentence": "Die Eingabe vom 17. März 2025 enthielt keine konkreten Einwände und genügte damit nicht den Anforderungen (E. 5.1).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Eingabe vom 17. März 2025 enthielt keine konkreten Einwände und genügte damit nicht den Anforderungen (E. 5.1).",
+     "figures": []
+    },
+    {
+     "sentence": "Die Suva war daher nicht gehalten, eine Nachfrist anzusetzen.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Die Suva war daher nicht gehalten, eine Nachfrist anzusetzen.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 26,
+   "case": "8C_703/2025",
+   "lang": "fr",
+   "seconds": 40.5,
+   "flags": [
+    {
+     "sentence": "Une assurée, représentée par une avocate, a formé opposition le 17 mars 2025 contre une décision de la Suva du 11 février 2025, en indiquant simplement ne pas être d’accord avec la décision et estimer que le dossier médical n’était pas suffisamment instruit, sans formuler le moindre grief précis.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Son seul contenu est qu'elle n'est «ni avec la hauteur de la rente, ni de l'IP [indemnité pour atteinte à l'intégrité] d'accord» et que «le dossier médical est absolument pas suffisamment instruit",
+     "figures": []
+    },
+    {
+     "sentence": "La Suva lui a accordé une prolongation de délai au 8 mai 2025, qui est restée inutilisée.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Sur ce courrier, la Suva lui a accordé la «faute demandée» jusqu'au 8 mai 2025",
+     "figures": []
+    },
+    {
+     "sentence": "Par décision du 4 juin 2025, la Suva n’est pas entrée en matière sur l’opposition, estimant l’acte insuffisamment motivé.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Cette échéance est restée inutilisée",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal cantonal bernois a annulé cette décision et renvoyé la cause à la Suva pour examen au fond.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Par décision du 4 juin 2025, la Suva n'est pas entrée en matière sur l'opposition",
+     "figures": []
+    },
+    {
+     "sentence": "La Suva a recouru au Tribunal fédéral.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "La recourante a interjeté un recours contre cette décision",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal fédéral rappelle que l’opposition doit contenir un exposé des motifs (art. 10 al. 1 OPGA) et que la durée du délai d’opposition de trente jours ne peut pas être prolongée (art. 40 al. 1 LPGA).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Selon l'art. 52 al. 1, 1re phrase, LPGA, une opposition peut être formée contre les décisions dans les trente jours",
+     "figures": []
+    },
+    {
+     "sentence": "Il précise que la jurisprudence n’impose une prolongation de délai que lorsque l’assuré est non juriste et que la mandataire a été consultée tardivement, sans avoir eu le temps de prendre connaissance du dossier ou de préparer une motivation suffisante (consid. 4.3).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "L'art. 10 al. 1 OPGA exige que l'opposition contienne un exposé des motifs",
+     "figures": []
+    },
+    {
+     "sentence": "En l’espèce, la mandataire avait été constituée avant la décision et avait obtenu l’accès au dossier le 18 février 2025, de sorte qu’elle disposait de suffisamment de temps pour déposer une opposition motivée avant l’échéance du délai.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Selon la jurisprudence, une prolongation de délai n'est justifiée que lorsque l'assuré est non juriste et que la mandataire a été consultée tardivement, sans avoir eu le temps de prendre connaissance du dossier ou de préparer une motivation suffisante",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal fédéral retient que l’opposition du 17 mars 2025 ne satisfait pas aux exigences minimales de motivation et que la mandataire a sciemment déposé un acte incomplet afin d’obtenir une prolongation de délai, ce qui constitue un abus de droit (consid. 5.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "En l'espèce, la mandataire avait été constituée avant la décision et avait obtenu l'accès au dossier le 18 février 2025, de sorte qu'elle disposait de suffisamment de temps pour déposer une opposition motivée avant l'échéance du délai",
+     "figures": []
+    },
+    {
+     "sentence": "Partant, la Suva n’était pas tenue d’impartir une nouvelle échéance.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le Tribunal fédéral retient que l'opposition du 17 mars 2025 ne satisfait pas aux exigences minimales de motivation et que la mandataire a sciemment déposé un acte incomplet afin d'obtenir une prolongation de délai, ce qui constitue un abus de droit",
+     "figures": []
+    },
+    {
+     "sentence": "En conséquence, le Tribunal fédéral admet le recours de la Suva, annule l’arrêt cantonal et confirme la décision sur opposition du 4 juin 2025.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "En conséquence, la Suva n'était pas tenue d'impartir une nouvelle échéance. Le recours de la Suva est admis, l'arrêt cantonal est annulé et la décision sur opposition du 4 juin 2025 est confirmée",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 27,
+   "case": "8C_17/2026",
+   "lang": "de",
+   "seconds": 44.3,
+   "flags": []
+  },
+  {
+   "rank": 27,
+   "case": "8C_17/2026",
+   "lang": "fr",
+   "seconds": 47.7,
+   "flags": [
+    {
+     "sentence": "Aucun élément médical ne permet par ailleurs d'affirmer que la déchirure musculaire serait survenue sans l'accident.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Aucun élément médical ne permet par ailleurs d'affirmer que la déchirure musculaire serait survenue sans l'accident.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 28,
+   "case": "8C_365/2025",
+   "lang": "de",
+   "seconds": 41.4,
+   "flags": []
+  },
+  {
+   "rank": 28,
+   "case": "8C_365/2025",
+   "lang": "fr",
+   "seconds": 43.3,
+   "flags": []
+  },
+  {
+   "rank": 29,
+   "case": "8C_441/2025",
+   "lang": "de",
+   "seconds": 53.6,
+   "flags": [
+    {
+     "sentence": "Zur möglichst konkreten Bestimmung des Valideneinkommens ist in solchen Konstellationen die Verwendung der gesamtarbeitsvertraglich geschuldeten Mindestlöhne der Branche angezeigt, da diese die branchenspezifischen Verhältnisse präziser abbilden als statistische Werte (E. 5.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Zur möglichst konkreten Bestimmung des Valideneinkommens ist in solchen Konstellationen die Verwendung der gesamtarbeitsvertraglich geschuldeten Mindestlöhne der Branche angezeigt, da diese die branchenspezifischen Verhältnisse präziser abbilden als statistische Werte (E. 5.2).",
+     "figures": []
+    },
+    {
+     "sentence": "Im vorliegenden Fall war der Versicherte im Unfallzeitpunkt in gekündigter Stellung, weshalb die Vorinstanz Bundesrecht verletzte, indem sie den dort erzielten Verdienst heranzog.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Im vorliegenden Fall war der Versicherte im Unfallzeitpunkt in gekündigter Stellung, weshalb die Vorinstanz Bundesrecht verletzte, indem sie den dort erzielten Verdienst heranzog.",
+     "figures": []
+    },
+    {
+     "sentence": "Das Bundesgericht bestätigt die von der Suva vertretene Auffassung, wonach die GAV-Mindestlöhne eines Elektromonteurs EFZ mit fünf Jahren Berufs- oder Branchenerfahrung als Valideneinkommen massgeblich sind.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Das Bundesgericht bestätigt die von der Suva vertretene Auffassung, wonach die GAV-Mindestlöhne eines Elektromonteurs EFZ mit fünf Jahren Berufs- oder Branchenerfahrung als Valideneinkommen massgeblich sind.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 29,
+   "case": "8C_441/2025",
+   "lang": "fr",
+   "seconds": 29.9,
+   "flags": [
+    {
+     "sentence": "A., monteur de panneaux photovoltaïques, a été victime d’un accident le 7 novembre 2017. Son contrat de travail auprès de la société B. GmbH avait été résilié pour fin novembre 2017. Après l’arrêt des indemnités journalières, la Suva a nié tout droit à une rente d’invalidité et à une indemnité pour atteinte à l’intégrité par décision du 18 décembre 2019, confirmée sur opposition le 7 octobre 2024. Le Tribunal cantonal de Lucerne a partiellement admis le recours de l’assuré, lui allouant une rente limitée dans le temps de 13 % du 1er juillet 2019 au 30 septembre 2022. La Suva a recouru au Tribunal fédéral.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le 7 novembre 2017, A.________ a été victime d’un accident. Son contrat de travail auprès de la B.________ GmbH avait été résilié pour fin novembre 2017.",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal fédéral rappelle que le revenu sans invalidité doit être déterminé selon la vraisemblance prépondérante, en se fondant en principe sur le salaire que la personne assurée aurait effectivement réalisé sans l’accident (consid. 3.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Pour déterminer le revenu sans invalidité, il faut se fonder sur ce que la personne assurée aurait, au degré de la vraisemblance prépondérante, réellement pu obtenir au moment déterminant si elle était restée en bonne santé (consid. 3.2).",
+     "figures": []
+    },
+    {
+     "sentence": "Lorsque l’assuré se trouvait en situation de résiliation au moment de l’accident et qu’il ne serait pas resté à son poste en bonne santé, il n’est pas admissible de se référer au salaire perçu dans cet emploi (consid. 5.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Lorsque l’assuré se trouvait en situation de résiliation au moment de l’accident et qu’il ne serait pas resté à son poste en bonne santé, il n’est pas admissible de se référer au salaire perçu dans cet emploi (consid. 5.2).",
+     "figures": []
+    },
+    {
+     "sentence": "Dans un tel cas, il convient de recourir aux salaires minimaux prévus par la convention collective de travail de la branche, dès lors que ceux-ci reflètent plus précisément les conditions salariales spécifiques que les données statistiques de l’ESS (consid. 5.2).",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Dans un tel cas, il convient de recourir aux salaires minimaux prévus par la convention collective de travail de la branche, dès lors que ceux-ci reflètent plus précisément les conditions salariales spécifiques que les données statistiques de l’ESS (consid. 5.2).",
+     "figures": []
+    },
+    {
+     "sentence": "En l’espèce, l’assuré n’aurait pas conservé son poste chez B. GmbH, de sorte que le revenu effectivement réalisé avant la résiliation ne peut servir de base au revenu sans invalidité.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "En l’espèce, l’assuré n’aurait pas conservé son poste chez B.________ GmbH, de sorte que le revenu effectivement réalisé avant la résiliation ne peut servir de base au revenu sans invalidité.",
+     "figures": []
+    },
+    {
+     "sentence": "Le Tribunal fédéral confirme ainsi l’application des salaires minimaux d’un électromonteur CFC avec cinq ans d’expérience, soit un salaire horaire de CHF 28.74 plus CHF 2.39 au titre du treizième mois.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le Tribunal fédéral confirme ainsi l’application des salaires minimaux d’un électromonteur CFC avec cinq ans d’expérience, soit un salaire horaire de CHF 28.74 plus CHF 2.39 au titre du treizième mois.",
+     "figures": []
+    },
+    {
+     "sentence": "En conséquence, le recours de la Suva est admis.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le recours de la Suva est admis.",
+     "figures": []
+    },
+    {
+     "sentence": "Le jugement cantonal du 10 juin 2025 est annulé et la décision sur opposition du 7 octobre 2024 confirmée.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Le jugement cantonal du 10 juin 2025 est annulé et la décision sur opposition du 7 octobre 2024 confirmée.",
+     "figures": []
+    }
+   ]
+  },
+  {
+   "rank": 30,
+   "case": "8C_580/2025",
+   "lang": "de",
+   "seconds": 41.3,
+   "flags": []
+  },
+  {
+   "rank": 30,
+   "case": "8C_580/2025",
+   "lang": "fr",
+   "seconds": 43.3,
+   "flags": [
+    {
+     "sentence": "En l'espèce, l'entreprise n'a pas apporté d'éléments concrets permettant de douter du bon fonctionnement du système de suivi postal.",
+     "reasons": [
+      "quote_not_in_judgement"
+     ],
+     "quote": "Les griefs relatifs à l'absence de notification à l'entreprise elle-même ou à une application analogique de l'art. 30 LPGA sont irrecevables ou mal fondés.",
+     "figures": []
+    }
+   ]
+  }
+ ]
+}

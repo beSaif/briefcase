@@ -1,0 +1,470 @@
+{
+ "generated": "2026-11-27T21:08:08+00:00",
+ "pool_question": {
+  "question": "Does a label's quarter refer to the decision date or the publication date?",
+  "matched_labels": 59,
+  "label_quarter_equals_decision_date_quarter": 59,
+  "label_quarter_equals_published_date_quarter": 39,
+  "published_in_following_quarter": [
+   "8C_149/2025",
+   "8C_177/2025",
+   "8C_179/2025",
+   "8C_234/2025",
+   "8C_275/2025",
+   "8C_356/2025",
+   "8C_366/2024",
+   "8C_399/2025",
+   "8C_418/2025",
+   "8C_508/2025",
+   "8C_525/2025",
+   "8C_605/2025",
+   "8C_613/2025",
+   "8C_644/2025",
+   "8C_656/2024",
+   "8C_72/2025",
+   "8C_78/2025",
+   "8C_802/2023",
+   "9C_145/2025",
+   "9C_311/2025"
+  ],
+  "conclusion": "Labels are grouped by decision date: all 59 matched labels were decided inside their quarter, while the publication date falls in the following quarter for many of them. We therefore rank the q2-2026-decided pool (decided 1 Apr - 30 Jun 2026) -> predictions_q2_2026.csv. The 533 q2-2026 decisions published in Q2 but decided in Q1 belong to the Q1 list by this convention; the publication-date pool is ranked separately (predictions_q2_2026_published.csv) with the same model."
+ },
+ "shipped_configuration": {
+  "description": "Apertus 70B decides (decide.py, decide-v1): for every candidate (social-/accident-insurance ruling on the merits or concrete UVG link) it reads the judgement, the structural facts, Suva's base rate for that kind of ruling and the statistical estimate (L2 logistic regression, C=0.1, over 12 structural features: area_uv, area_iv, area_other_si, area_priv_ins, substantive_si, uv_party, nee, single, moot, starred, five, log_chars) as a hint, and returns its probability that Suva writes the ruling up. Score = that probability; ties ordered by the estimate; non-candidates keep the estimate, capped below the cut. List = score >= 10 (the F2-optimal cut on Apertus' probability, chosen on one quarter and applied to the other, in both directions); bands high >= 50, medium >= 10.",
+  "held_out": {
+   "2025 Q4": {
+    "n": 1930,
+    "positives": 28,
+    "recall@10": 0.286,
+    "recall@30": 0.714,
+    "recall@50": 0.857,
+    "recall@100": 1.0,
+    "precision@10": 0.8,
+    "precision@30": 0.667,
+    "f2@30": 0.704,
+    "threshold": 10.0,
+    "selected": 29,
+    "precision@thr": 0.69,
+    "recall@thr": 0.714,
+    "f2@thr": 0.709,
+    "apertus_decided": 105,
+    "estimate_fallback": 0
+   },
+   "2026 Q1": {
+    "n": 2005,
+    "positives": 31,
+    "recall@10": 0.258,
+    "recall@30": 0.548,
+    "recall@50": 0.774,
+    "recall@100": 0.935,
+    "precision@10": 0.8,
+    "precision@30": 0.567,
+    "f2@30": 0.552,
+    "threshold": 10.0,
+    "selected": 57,
+    "precision@thr": 0.439,
+    "recall@thr": 0.806,
+    "f2@thr": 0.691,
+    "apertus_decided": 133,
+    "estimate_fallback": 0
+   },
+   "pooled": {
+    "recall@10": 0.271,
+    "recall@30": 0.627,
+    "recall@50": 0.813,
+    "recall@100": 0.966,
+    "precision@10": 0.8,
+    "precision@30": 0.617,
+    "f2@30": 0.628,
+    "f2@thr": 0.7
+   },
+   "note": "each labelled quarter scored with the estimate and base rates of the model fitted on the other quarter (exactly the triage rows written for the train pool); F2@thr at score 10"
+  },
+  "q2_2026_decided": {
+   "n": 2096,
+   "score_at_rank_10": 75.0,
+   "score_at_rank_30": 20.0,
+   "n_high": 29,
+   "n_medium": 12
+  },
+  "coefficients_standardised": {
+   "substantive_si": 0.792,
+   "area_uv": 0.56,
+   "area_iv": 0.552,
+   "five": 0.268,
+   "uv_party": 0.223,
+   "area_other_si": -0.22,
+   "log_chars": 0.203,
+   "nee": -0.18,
+   "single": -0.18,
+   "starred": 0.103,
+   "moot": -0.056,
+   "area_priv_ins": -0.012
+  }
+ },
+ "cross_quarter_comparison": {
+  "protocol": "Fit on one labelled quarter (every train decision decided in it; label = on Suva's complete list) plus the 23 Q3 2025 example summaries as extra positives; rank all ~2,000 train-pool decisions decided in the other quarter; both directions. F2@thr uses the F2-optimal cut of the training quarter. 'pooled' = recall weighted by positives, precision/F2 averaged.",
+  "variants": {
+   "baseline: keyword 'Suva' in the text (most mentions first)": {
+    "2026 Q1": {
+     "n": 2005,
+     "positives": 31,
+     "recall@10": 0.194,
+     "recall@30": 0.484,
+     "recall@50": 0.516,
+     "recall@100": 0.548,
+     "precision@10": 0.6,
+     "precision@30": 0.5,
+     "f2@30": 0.487,
+     "threshold": "set membership",
+     "selected": 61,
+     "precision@thr": 0.279,
+     "recall@thr": 0.548,
+     "f2@thr": 0.459
+    },
+    "2025 Q4": {
+     "n": 1930,
+     "positives": 28,
+     "recall@10": 0.286,
+     "recall@30": 0.5,
+     "recall@50": 0.5,
+     "recall@100": 0.5,
+     "precision@10": 0.8,
+     "precision@30": 0.467,
+     "f2@30": 0.493,
+     "threshold": "set membership",
+     "selected": 46,
+     "precision@thr": 0.304,
+     "recall@thr": 0.5,
+     "f2@thr": 0.443
+    },
+    "pooled": {
+     "recall@10": 0.238,
+     "recall@30": 0.492,
+     "recall@50": 0.508,
+     "recall@100": 0.525,
+     "precision@10": 0.7,
+     "precision@30": 0.484,
+     "f2@30": 0.49,
+     "f2@thr": 0.451
+    }
+   },
+   "baseline: subject area accident insurance (most UVG citations first)": {
+    "2026 Q1": {
+     "n": 2005,
+     "positives": 31,
+     "recall@10": 0.194,
+     "recall@30": 0.484,
+     "recall@50": 0.742,
+     "recall@100": 0.742,
+     "precision@10": 0.6,
+     "precision@30": 0.5,
+     "f2@30": 0.487,
+     "threshold": "set membership",
+     "selected": 56,
+     "precision@thr": 0.411,
+     "recall@thr": 0.742,
+     "f2@thr": 0.639
+    },
+    "2025 Q4": {
+     "n": 1930,
+     "positives": 28,
+     "recall@10": 0.286,
+     "recall@30": 0.714,
+     "recall@50": 0.714,
+     "recall@100": 0.714,
+     "precision@10": 0.8,
+     "precision@30": 0.667,
+     "f2@30": 0.704,
+     "threshold": "set membership",
+     "selected": 38,
+     "precision@thr": 0.526,
+     "recall@thr": 0.714,
+     "f2@thr": 0.667
+    },
+    "pooled": {
+     "recall@10": 0.238,
+     "recall@30": 0.593,
+     "recall@50": 0.729,
+     "recall@100": 0.729,
+     "precision@10": 0.7,
+     "precision@30": 0.584,
+     "f2@30": 0.595,
+     "f2@thr": 0.653
+    }
+   },
+   "previous configuration: 21-feature evidence vector, C=0.3": {
+    "2026 Q1": {
+     "n": 2005,
+     "positives": 31,
+     "recall@10": 0.226,
+     "recall@30": 0.516,
+     "recall@50": 0.839,
+     "recall@100": 0.903,
+     "precision@10": 0.7,
+     "precision@30": 0.533,
+     "f2@30": 0.519,
+     "threshold": -2.164,
+     "selected": 93,
+     "precision@thr": 0.301,
+     "recall@thr": 0.903,
+     "f2@thr": 0.645
+    },
+    "2025 Q4": {
+     "n": 1930,
+     "positives": 28,
+     "recall@10": 0.357,
+     "recall@30": 0.714,
+     "recall@50": 0.714,
+     "recall@100": 1.0,
+     "precision@10": 1.0,
+     "precision@30": 0.667,
+     "f2@30": 0.704,
+     "threshold": -1.324,
+     "selected": 35,
+     "precision@thr": 0.571,
+     "recall@thr": 0.714,
+     "f2@thr": 0.68
+    },
+    "pooled": {
+     "recall@10": 0.288,
+     "recall@30": 0.61,
+     "recall@50": 0.78,
+     "recall@100": 0.949,
+     "precision@10": 0.85,
+     "precision@30": 0.6,
+     "f2@30": 0.611,
+     "f2@thr": 0.663
+    }
+   },
+   "previous + Apertus 70B reading (relevance, principle, UV link) as features": {
+    "2026 Q1": {
+     "n": 2005,
+     "positives": 31,
+     "recall@10": 0.226,
+     "recall@30": 0.516,
+     "recall@50": 0.806,
+     "recall@100": 0.903,
+     "precision@10": 0.7,
+     "precision@30": 0.533,
+     "f2@30": 0.519,
+     "threshold": -1.826,
+     "selected": 67,
+     "precision@thr": 0.373,
+     "recall@thr": 0.806,
+     "f2@thr": 0.654
+    },
+    "2025 Q4": {
+     "n": 1930,
+     "positives": 28,
+     "recall@10": 0.357,
+     "recall@30": 0.679,
+     "recall@50": 0.714,
+     "recall@100": 1.0,
+     "precision@10": 1.0,
+     "precision@30": 0.633,
+     "f2@30": 0.669,
+     "threshold": -1.71,
+     "selected": 32,
+     "precision@thr": 0.625,
+     "recall@thr": 0.714,
+     "f2@thr": 0.694
+    },
+    "pooled": {
+     "recall@10": 0.288,
+     "recall@30": 0.593,
+     "recall@50": 0.762,
+     "recall@100": 0.949,
+     "precision@10": 0.85,
+     "precision@30": 0.583,
+     "f2@30": 0.594,
+     "f2@thr": 0.674
+    }
+   },
+   "statistical estimate alone (12 structural features, C=0.1; Apertus' hint)": {
+    "2026 Q1": {
+     "n": 2005,
+     "positives": 31,
+     "recall@10": 0.226,
+     "recall@30": 0.613,
+     "recall@50": 0.839,
+     "recall@100": 0.935,
+     "precision@10": 0.7,
+     "precision@30": 0.633,
+     "f2@30": 0.617,
+     "threshold": -2.146,
+     "selected": 79,
+     "precision@thr": 0.342,
+     "recall@thr": 0.871,
+     "f2@thr": 0.665
+    },
+    "2025 Q4": {
+     "n": 1930,
+     "positives": 28,
+     "recall@10": 0.321,
+     "recall@30": 0.679,
+     "recall@50": 0.821,
+     "recall@100": 1.0,
+     "precision@10": 0.9,
+     "precision@30": 0.633,
+     "f2@30": 0.669,
+     "threshold": -1.211,
+     "selected": 27,
+     "precision@thr": 0.704,
+     "recall@thr": 0.679,
+     "f2@thr": 0.683
+    },
+    "pooled": {
+     "recall@10": 0.271,
+     "recall@30": 0.644,
+     "recall@50": 0.83,
+     "recall@100": 0.966,
+     "precision@10": 0.8,
+     "precision@30": 0.633,
+     "f2@30": 0.643,
+     "f2@thr": 0.674
+    }
+   },
+   "estimate + Apertus 70B reading as features": {
+    "2026 Q1": {
+     "n": 2005,
+     "positives": 31,
+     "recall@10": 0.226,
+     "recall@30": 0.581,
+     "recall@50": 0.774,
+     "recall@100": 0.968,
+     "precision@10": 0.7,
+     "precision@30": 0.6,
+     "f2@30": 0.584,
+     "threshold": -1.816,
+     "selected": 64,
+     "precision@thr": 0.391,
+     "recall@thr": 0.806,
+     "f2@thr": 0.665
+    },
+    "2025 Q4": {
+     "n": 1930,
+     "positives": 28,
+     "recall@10": 0.357,
+     "recall@30": 0.679,
+     "recall@50": 0.786,
+     "recall@100": 1.0,
+     "precision@10": 1.0,
+     "precision@30": 0.633,
+     "f2@30": 0.669,
+     "threshold": -1.82,
+     "selected": 31,
+     "precision@thr": 0.613,
+     "recall@thr": 0.679,
+     "f2@thr": 0.664
+    },
+    "pooled": {
+     "recall@10": 0.288,
+     "recall@30": 0.628,
+     "recall@50": 0.78,
+     "recall@100": 0.983,
+     "precision@10": 0.85,
+     "precision@30": 0.617,
+     "f2@30": 0.627,
+     "f2@thr": 0.665
+    }
+   }
+  },
+  "tried_offline_not_shipped": [
+   {
+    "idea": "Rubric v3 (Suva lawyer's write-up criteria + 10 Q3 key statements), 70B, full text, probability 0-100",
+    "auc_within_uv_merits": [
+     0.65,
+     0.53
+    ],
+    "auc_within_iv_merits": [
+     0.54,
+     0.65
+    ],
+    "verdict": "no gain over v2 / length"
+   },
+   {
+    "idea": "Same rubric, apertus-v1-5-70b-thinking with real reasoning (~720 tokens per call)",
+    "auc_within_uv_merits": [
+     0.48,
+     0.54
+    ],
+    "verdict": "worse; thinking only engages when the instruction is in the user turn, answer follows <|inner_suffix|>"
+   },
+   {
+    "idea": "Listwise in-context rating: the other quarter's decisions with Suva's actual choice as context, 70B rates batches of 10 (2 shuffles)",
+    "auc_within_uv_merits": [
+     0.35,
+     0.57
+    ],
+    "auc_within_iv_merits": [
+     0.41,
+     0.68
+    ],
+    "verdict": "unstable between shuffles (0.51 vs 0.30 on the same set): noise"
+   },
+   {
+    "idea": "TF-IDF similarity of the judgement to Suva's human summaries from other quarters (mean / max)",
+    "auc_within_uv_merits": [
+     0.73,
+     0.52
+    ],
+    "auc_within_iv_merits": [
+     0.55,
+     0.35
+    ],
+    "verdict": "inconsistent sign: noise"
+   },
+   {
+    "idea": "Judgement length alone (for comparison)",
+    "auc_within_uv_merits": [
+     0.65,
+     0.73
+    ],
+    "auc_within_iv_merits": [
+     0.56,
+     0.45
+    ],
+    "verdict": "kept (log_chars feature)"
+   },
+   {
+    "idea": "Apertus decides WITHOUT the statistical estimate in the prompt (facts + base rates only), decide-v1",
+    "pooled": {
+     "recall@30": 0.61,
+     "recall@50": 0.847,
+     "recall@100": 0.966,
+     "precision@10": 0.85
+    },
+    "f2_at_transferred_cut": 0.647,
+    "verdict": "worse than with the estimate (F2 0.70): the estimate is kept as a hint"
+   },
+   {
+    "idea": "Apertus' own yes/no ('entscheid') as the list, decide-v1 with the estimate",
+    "selected": [
+     21,
+     32
+    ],
+    "f2": [
+     0.639,
+     0.545
+    ],
+    "verdict": "too strict: rejects 15 of the 16 invalidity-insurance picks; the list uses its probability >= 10 instead"
+   }
+  ]
+ },
+ "q3_sanity_check": {
+  "note": "Q3 2025: only Suva's 23 example summaries are known positives (list incomplete), so only their recall is meaningful; Apertus decisions with the estimate fitted on Q4+Q1.",
+  "n": 1749,
+  "known_positives": 23,
+  "recall@30": 0.609,
+  "recall@50": 0.652,
+  "recall@100": 0.913
+ },
+ "llm_usage_this_run": {
+  "calls": 740,
+  "cache_hits": 238,
+  "prompt_tokens": 3019810,
+  "completion_tokens": 157371
+ },
+ "runtime_s": 1181
+}

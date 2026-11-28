@@ -36,3 +36,13 @@ data/aug-nov-2026/**
 # Embedding caches: large, rebuilt by the scripts
 *.npy
 *.npz
+
+# Runtime state (SQLite DB, LLM cache) — rebuilt from data/ + results/
+var/
+*.zip
+
+# Blender frame sequences (re-render with design/3d/briefcase.py; the encoded videos are committed)
+design/3d/renders/intro*/
+design/3d/renders/anim/
+design/3d/renders/drop*/
+design/3d/renders/launcher*/

@@ -1,0 +1,39 @@
+# Redeploy the Hugging Face Space whenever main changes something the Space ships.
+# Runs deploy/huggingface/deploy.sh, which mirrors HEAD plus one data release into the Space.
+# Needs the repo secret HF_TOKEN: a Hugging Face token with write access to beSaif/briefcase.
+name: Deploy to Hugging Face
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+      - judgements/**
+      - results/**
+      - pyproject.toml
+      - uv.lock
+      - LICENSE
+      - deploy/huggingface/**
+      - .github/workflows/deploy-hf.yml
+  workflow_dispatch:
+
+# a newer push replaces a deploy still running; the Space ends up at the latest main
+concurrency:
+  group: deploy-hf
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the Hugging Face CLI
+        run: pipx install huggingface_hub
+      - name: Deploy
+        run: deploy/huggingface/deploy.sh
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
