@@ -5,6 +5,7 @@
 - **Event:** On-site Zurich
 - **Team:** Ctrl+Free — `member`, `member`, `member`
 - **Demo:** [youtu.be/A920wLVzZnU](https://youtu.be/A920wLVzZnU)
+- **Live app:** [besaif-briefcase.hf.space](https://besaif-briefcase.hf.space/#/start)
 
 ## 1. Summary
 

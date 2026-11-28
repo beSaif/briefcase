@@ -46,7 +46,7 @@ it: 20 of 28 and 17 of 31 of Suva's rulings made our top 30, and 57 of 59 our to
   <img src="docs/screenshots/briefcase-missed.png" width="900" alt="Nothing missed? Suva's rulings found in our top 30, 50 and 100" />
 </p>
 
-**Demo video:** [youtu.be/A920wLVzZnU](https://youtu.be/A920wLVzZnU)
+**Try it live:** [besaif-briefcase.hf.space](https://besaif-briefcase.hf.space/#/start) &nbsp;·&nbsp; **Demo video:** [youtu.be/A920wLVzZnU](https://youtu.be/A920wLVzZnU)
 
 ---
 
