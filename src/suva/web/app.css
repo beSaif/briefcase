@@ -831,6 +831,7 @@ button.chip:hover { border-color: var(--cognac); color: var(--cognac); }
 .bger-doc { font: 16.5px/1.5 "Times New Roman", Times, serif; color: #000; }
 .bger-doc p { margin: 0; }
 .bger-doc .gap { height: .9em; }
+.bger-doc .bger-logo img { display: block; width: 95px; height: auto; }
 .bger-doc .artref { color: #1a4f9c; border-bottom: 1px dotted currentColor; }
 .bger-doc a { color: #1a4f9c; text-decoration: underline; }
 .bger-doc a:hover { color: #0e3570; }
