@@ -46,6 +46,15 @@ it: 20 of 28 and 17 of 31 of Suva's rulings made our top 30, and 57 of 59 our to
   <img src="docs/screenshots/briefcase-missed.png" width="900" alt="Nothing missed? Suva's rulings found in our top 30, 50 and 100" />
 </p>
 
+<p align="center">
+  <a href="https://besaif-briefcase.hf.space/#/start">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/hf-spaces-on-dark.svg" />
+      <img src="docs/brand/hf-spaces.svg" height="40" alt="Open Briefcase on Hugging Face Spaces" />
+    </picture>
+  </a>
+</p>
+
 **Try it live:** [besaif-briefcase.hf.space](https://besaif-briefcase.hf.space/#/start) &nbsp;·&nbsp; **Demo video:** [youtu.be/A920wLVzZnU](https://youtu.be/A920wLVzZnU)
 
 ---
