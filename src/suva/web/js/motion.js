@@ -2,7 +2,7 @@
 // Animations API. No view-transition snapshots: Firefox places and scales those wrong under the
 // page's CSS zoom (app.css), and a snapshot freezes the page while the next one loads.
 //
-//   list -> ruling   the rest of the list fades; the clicked card opens into the "why it matters" box,
+//   list -> ruling   the rest of the list fades; the clicked card opens into the "Assessment" box,
 //                    its title, question and score fly to the heading, the box text and the importance
 //                    pill; the page rises in around them
 //   ruling -> list   the ruling fades; the box closes back into its card and the three fly home
@@ -49,7 +49,7 @@ export function stop() {
 // [in the card, on the ruling page, how it scales]. Each flies from one to the other, cross-fading on the way.
 const PARTS = [
   [".rc-title", ".hero-title", "text"],      // the title grows into the heading
-  [".rc-reason", ".rel-why .expl", "text"],  // the question moves into "Why it matters"
+  [".rc-reason", ".rel-why .expl", "text"],  // the question moves into "Assessment"
   [".score", ".imp-pill", "shape"],          // the score circle becomes the importance pill
 ];
 const CARD = 0, PAGE = 1;
@@ -64,7 +64,7 @@ function openRuling(id) {
     enter: (from) => {
       const hero = v.querySelector(".hero-body");
       if (!from || !hero || !onScreen(hero)) return rise(others(v, []));
-      // the card opens into "Why it matters"; title, question and score fly to their places
+      // the card opens into "Assessment"; title, question and score fly to their places
       const flying = land(from, hero, v, PAGE);
       // the rest of the page rises in around it; what sits next to the heading waits until it has landed
       const head = v.querySelector(".hero-head");
@@ -86,7 +86,7 @@ function backToList(id) {
     enter: (from) => {
       const card = v.querySelector(`.rcard[data-id="${CSS.escape(id)}"]`);
       if (!from || !card || !onScreen(card)) return fade(others(v, []));
-      // "Why it matters" closes back into the card; heading, question and pill fly home
+      // "Assessment" closes back into the card; heading, question and pill fly home
       land(from, card, card, CARD);
       fade(others(v, [card]));
     },

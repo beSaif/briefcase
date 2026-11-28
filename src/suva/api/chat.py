@@ -171,7 +171,7 @@ def _line(d: dict, t: dict | None, lang: str, why_chars: int = 260) -> str:
         out.append(res)
     why = _why(t, d["case_number"], lang)
     if why:
-        out.append(f"Why it matters: {why[:why_chars]}")
+        out.append(f"Assessment: {why[:why_chars]}")
     return " ".join(out)
 
 
@@ -377,7 +377,7 @@ def prepare(c: sqlite3.Connection, messages: list[dict], decision_id: str | None
         "rulings on a topic, explain one, say who appealed and who won, and why it matters to Suva.\n"
         "- Only if the question is plainly unrelated to rulings or Swiss accident and social insurance law, say "
         "in one sentence that you only answer questions about the rulings in Briefcase.\n"
-        "- Why a ruling matters to Suva: use its 'Why it matters' and Facts. A ruling between another accident "
+        "- Why a ruling matters to Suva: use its 'Assessment' and Facts. A ruling between another accident "
         "insurer and an insured person still matters to Suva when it decides a UVG question, all the more when it "
         "is set for publication: it binds Suva's practice too. Never say a ruling on the Important list has no "
         "relevance for Suva.\n"
