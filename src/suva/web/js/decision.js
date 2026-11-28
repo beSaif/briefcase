@@ -498,6 +498,11 @@ export function mount(root, params, ready = () => {}) {
     const seen = new Set();
     for (const p of paras) {
       if (p.gap) { body.append(h("div", { class: "gap" })); continue; }
+      if (p.logo) {   // the court's logo where bger.ch has it, from our own copy; hidden if the file is missing
+        body.append(h("div", { class: "bger-logo" }, h("img", { src: "/static/assets/bger-logo.png", alt: "Bundesgericht", width: 95, height: 74,
+          onerror: (e) => { e.target.parentNode.hidden = true; } })));
+        continue;
+      }
       const el = h("p", { class: `blk ${p.head ? "head" : ""}`, dataset: p.n ? { n: p.n } : {} }, p.runs.map(runEl));
       const anchor = p.head ? p.sec : (!seen.size ? "header" : null);
       if (anchor && !seen.has(anchor)) { seen.add(anchor); el.id = "sec-" + anchor; }

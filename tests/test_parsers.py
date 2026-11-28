@@ -65,6 +65,7 @@ def test_original_ruling_markup_becomes_plain_runs():
     html = """<html><body><div class="content">
       <div class="para"><b>8C_1/2026</b></div><div class="para"> </div><div class="para"> </div>
       <div class="para"><img src="https://search.bger.ch/logo.png"></div>
+      <div class="para"> <img src="https://search.bger.ch/ext/eurospider/live/de/php/aza/http/img/bger_logo.png" width="95"> </div>
       <div class="para"><b>Sachverhalt:</b></div>
       <div class="para"><b>A.a.</b> Die Versicherte <script>alert(1)</script>stürzte.</div>
       <div class="para"><b>Erwägungen:</b></div>
@@ -80,6 +81,7 @@ def test_original_ruling_markup_becomes_plain_runs():
     assert [p["sec"] for p in ps if p.get("head")] == ["facts", "considerations", "dispositive"]
     assert next(p for p in ps if p.get("fact"))["fact"] == "A.a"
     assert "alert" not in str(ps) and "img" not in str(ps)             # no scripts, no images, no javascript: links
+    assert [p["sec"] for p in ps if p.get("logo")] == ["header"]       # only the court's own logo is kept, as a mark
     assert [p["n"] for p in ps if "n" in p] == ["2", "2.1"]           # the dispositive's "1." is not a consideration
     runs = next(p for p in ps if p.get("n") == "2.1")["runs"]
     assert {"t": "Art. 6 UVG", "ref": "art"} in runs

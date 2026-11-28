@@ -97,7 +97,7 @@ def _runs(node: Tag) -> list[dict]:
 
 
 def parse(html: str) -> list[dict]:
-    """Paragraphs of the ruling: {"sec", "runs", optional "n" | "fact" | "head" | "gap"}."""
+    """Paragraphs of the ruling: {"sec", "runs", optional "n" | "fact" | "head" | "gap" | "logo"}."""
     soup = BeautifulSoup(html, "lxml")
     content = soup.select_one("#highlight_content .content") or soup.select_one("div.content")
     if content is None:
@@ -105,6 +105,10 @@ def parse(html: str) -> list[dict]:
     paras: list[dict] = []
     sec = "header"
     for div in content.select("div.para"):
+        # the court's logo under the rubrum: kept as a mark, the UI draws its own copy (no outside image)
+        if any((img.get("src") or "").endswith("/bger_logo.png") for img in div.find_all("img")):
+            paras.append({"sec": sec, "logo": 1, "runs": []})
+            continue
         runs = _runs(div)
         text = "".join(r["t"] for r in runs).strip()
         if not text:
