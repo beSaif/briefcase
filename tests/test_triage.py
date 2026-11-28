@@ -140,3 +140,19 @@ def test_explanation_names_apertus_as_the_decider():
     assert "Entscheid von Apertus: hohe Relevanz (Score 75; statistische Schätzung 41 %)." in de
     assert "Verallgemeinerbare Aussage zum Unfallbegriff." in de
     assert "Décision d'Apertus: pertinence élevée" in fr
+
+
+def test_outcome_merits_with_moot_or_inadmissible_remainder():
+    from suva.triage.features import outcome
+    d = lambda first: f"Par ces motifs, le Tribunal fédéral prononce :\n\n1.\n{first}\n\n2.\nFrais"
+    assert outcome(d("Le recours est partiellement admis dans la mesure où il n'est pas sans objet. L'arrêt est annulé.")) == "partial"
+    assert outcome(d("Die Beschwerde wird abgewiesen, soweit sie nicht gegenstandslos geworden ist.")) == "rejected"
+    assert outcome(d("Nella misura in cui è ammissibile il ricorso è respinto.")) == "rejected"
+    assert outcome(d("Die Beschwerde wird abgewiesen, soweit darauf einzutreten ist.")) == "rejected"
+    assert outcome(d("Das Verfahren wird als gegenstandslos abgeschrieben.")) == "moot"
+    assert outcome(d("Auf die Beschwerde wird nicht eingetreten.")) == "nee"
+
+
+def test_krankentaggeld_is_private_insurance():
+    from suva.triage.features import area_of
+    assert area_of({"subject_area": "Krankentaggeld", "title": "", "header": ""}) == "priv_ins"

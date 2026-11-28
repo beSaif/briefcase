@@ -36,7 +36,8 @@ AREAS: list[tuple[str, str, str, re.Pattern]] = [
                 r"assurance sociale|assicurazione sociale", re.I)),
     ("priv_ins", "Privatversicherung (VVG)", "assurance privée (LCA)",
      re.compile(r"Versicherungsvertrag|contrat d'assurance|contratto d'assicurazione|Taggeldversicherung|"
-                r"assurance perte de gain|Haftpflicht|responsabilité civile|responsabilità civile", re.I)),
+                r"assurance perte de gain|Krankentaggeld|indemnités? journalières? (?:en cas de )?maladie|"
+                r"Haftpflicht|responsabilité civile|responsabilità civile", re.I)),
 ]
 SOCIAL = {"uv", "mv", "iv", "bv", "kv", "ahv", "alv", "el", "other_si"}
 
@@ -133,6 +134,16 @@ def outcome(dispositive: str) -> str:
     t = dispositive or ""
     # first operative point decides (later points are costs)
     first = re.split(r"\n\s*2\.\s*\n", t, maxsplit=1)[0]
+    # "partiellement admis dans la mesure où il n'est pas sans objet", "abgewiesen, soweit es nicht
+    # gegenstandslos geworden ist": a ruling on the merits with a moot remainder. The verdict on the appeal
+    # is the first sentence's main clause, so read the merits verb there before the moot / not-entered words.
+    lead = re.split(r"(?<=[a-zà-ü\)])\.\s", re.sub(r"^\s*\D{0,80}?1\.\s*", "", first, count=1), maxsplit=1)[0]
+    if re.search(r"(?:wird|werden|est|sont|è|sono)\s+(?:\S+\s+){0,2}?(?:teilweise gutgeheissen|partiellement admis|"
+                 r"parzialmente accolt|gutgeheissen|admis|accolt|abgewiesen|rejetée?s?|respint)", lead, re.I) and \
+            re.search(r"soweit|dans la mesure|nella misura", lead, re.I):
+        first = re.sub(r"(?:soweit|dans la mesure|nella misura)[^,.]*", lambda m: re.sub(
+            r"gegenstandslos|sans objet|eingetreten|einzutreten|irrecevable|inammissibile|stralciat", "", m.group(0),
+            flags=re.I), lead, flags=re.I)
     if re.search(r"nicht eingetreten|n'est pas entré|irrecevable|inammissibile|non entra", first, re.I):
         return "nee"
     if re.search(r"abgeschrieben|rayée du rôle|stralciat|gegenstandslos|sans objet", first, re.I):
