@@ -235,6 +235,7 @@ export function mount(root, params, ready = () => {}) {
         if (e.target.closest("input,button,label")) return;
         openRow(r, e);
       },
+      onauxclick: (e) => { if (e.button === 1 && !e.target.closest("a,input,button,label")) openRow(r, { metaKey: true }); },
       // load the ruling while the pointer rests on its row: the click then opens it without a wait
       onpointerenter: () => { clearTimeout(card._pre); card._pre = setTimeout(() => prefetchDecision(r.id), 80); },
       onpointerleave: () => clearTimeout(card._pre),

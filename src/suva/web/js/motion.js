@@ -155,11 +155,11 @@ function nextRuling(fromId, toId) {
   // the toolbar (back, export, prev/next) and the action bar are the same on both pages
   const moving = () => others(v, [...v.querySelectorAll(":scope > .dec-top, :scope > .action-bar")]);
   return {
-    out: () => fadeOut(moving(), { transform: `translateX(${-dir * 28}px)` }),
+    out: () => fadeOut(moving(), { transform: `translateX(${-dir * 22}px)` }),
     capture: () => null,
     enter: () => {
       for (const el of moving()) {
-        play(el, [{ opacity: 0, transform: `translateX(${dir * 36}px)` }, { opacity: 1, transform: "none" }],
+        play(el, [{ opacity: 0, transform: `translateX(${dir * 29}px)` }, { opacity: 1, transform: "none" }],
           { duration: RISE, fill: "backwards" });
       }
     },
@@ -184,7 +184,7 @@ function fadeOut(els, to = {}) {
 
 function rise(els, delay = 0) {
   els.filter(onScreen).forEach((el, i) =>
-    play(el, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
+    play(el, [{ opacity: 0, transform: "translateY(13px)" }, { opacity: 1, transform: "none" }],
       { duration: RISE, delay: delay + Math.min(i, 5) * 25, fill: "backwards" }));
 }
 

@@ -35,6 +35,7 @@ export function mount(root) {
         const o = (p.now && p.now.old) || l.old, n = (p.now && p.now.new) || l.new;
         return o || n ? swap(o, n) : (p.lang ? t("ls_scope_" + p.lang) : "");
       }
+      if (f.kind === "summary_replaced" && p.before) return `${(p.lang || "").toUpperCase()} · «${p.before.text.slice(0, 90)}…»`;
       if (p.lang) return p.lang.toUpperCase();
       if (p.how) return t("how_" + p.how);
       return "";
@@ -48,6 +49,8 @@ export function mount(root) {
             f.id ? h("a", { class: "case", href: `#/d/${encodeURIComponent(f.id)}`, text: f.case_number || f.id }) : null,
             h("span", { text: fmtDateTime(f.created_at) }))));
     };
+    // nothing learned yet: say where rules come from, and where to start (#8)
+    const empty = (key) => h("p", { class: "learn-empty" }, t(key), " ", h("a", { href: "#/", text: t("go_inbox") + "\u00a0→" }));
     const head = h("section", { class: "learn-head" });
     const tabs = h("div", { class: "seg learn-tabs", role: "tablist", "aria-label": t("log_title") });
     const panel = h("div", { role: "tabpanel" });
@@ -75,7 +78,7 @@ export function mount(root) {
     function drawPanel() {
       const saved = () => { drawHead(); drawTabs(); drawPanel(); };
       if (tab === "activity") {
-        if (!r.items.length) return panel.replaceChildren(h("p", { class: "learn-empty", text: t("log_empty") }));
+        if (!r.items.length) return panel.replaceChildren(empty("log_empty_hint"));
         const left = r.items.length - shown;
         return panel.replaceChildren(h("div", { class: "ev-list" }, ...r.items.slice(0, shown).map(evRow)),
           left > 0 ? h("div", { class: "ev-more" }, h("button", { type: "button", class: "btn-pill small soft",
@@ -84,7 +87,7 @@ export function mount(root) {
       const items = tab === "rules" ? rules() : waiting();
       panel.replaceChildren(items.length
         ? h("div", { class: "ls-list" }, ...items.map((l) => lessonRow(l, { onSaved: saved })))
-        : h("p", { class: "learn-empty", text: t(tab === "rules" ? "ls_empty_active" : "ls_empty_candidate") }));
+        : tab === "rules" ? empty("ls_empty_hint") : h("p", { class: "learn-empty", text: t("ls_empty_candidate") }));
     }
 
     drawHead(); drawTabs(); drawPanel();

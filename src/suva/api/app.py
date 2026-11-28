@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 from .. import config, examples, store
 from . import exports, original
 from .jobs import Jobs, available
+from ..messages import annotate
 
 WEB_DIR = Path(__file__).resolve().parents[1] / "web"
 DEFAULT_POOL = "q2-2026-decided"   # Suva groups its quarterly lists by decision date
@@ -173,7 +174,7 @@ def decision_or_404(c: sqlite3.Connection, did: str) -> dict:
 def summaries_of(c: sqlite3.Connection, did: str) -> dict[str, dict]:
     out = {}
     for s in store.rows(c, "SELECT * FROM summaries WHERE id=?", (did,)):
-        s["meta"] = _json(s.get("meta"), {})
+        s["meta"] = annotate(_json(s.get("meta"), {}))   # check messages get keys the UI translates
         out[s["lang"]] = s
     return out
 
@@ -455,9 +456,17 @@ def create_app(job_workers: int = 2) -> FastAPI:
         return {"override": store.row(c, "SELECT * FROM overrides WHERE id=?", (did,))}
 
     # ------------------------------------------------------------ background jobs
+    def approved_langs(c, did: str, langs) -> list[str]:
+        return [r["lang"] for r in c.execute("SELECT lang FROM summaries WHERE id=? AND status='approved'", (did,))
+                if r["lang"] in langs]
+
     @app.post("/api/decisions/{did}/jobs")
     def start_job(did: str, body: JobIn) -> dict:
-        d = decision_or_404(db(), did)
+        c = db()
+        d = decision_or_404(c, did)
+        # an approved summary is the lawyer's final text: it is never replaced by a new draft until reopened
+        if body.kind == "summarize" and body.force and (locked := approved_langs(c, did, body.langs)):
+            raise HTTPException(409, "approved_locked:" + ",".join(locked))
         return jobs.submit(body.kind, did, d["case_number"], force=body.force, langs=list(body.langs))
 
     @app.post("/api/jobs")
@@ -466,8 +475,14 @@ def create_app(job_workers: int = 2) -> FastAPI:
         out = []
         for did in body.ids[:200]:
             d = store.row(c, "SELECT case_number FROM decisions WHERE id=?", (did,))
-            if d:
-                out.append(jobs.submit(body.kind, did, d["case_number"], force=body.force, langs=list(body.langs)))
+            if not d:
+                continue
+            langs = list(body.langs)
+            if body.kind == "summarize" and body.force:   # bulk regenerate skips approved summaries
+                langs = [l for l in langs if l not in approved_langs(c, did, langs)]
+                if not langs:
+                    continue
+            out.append(jobs.submit(body.kind, did, d["case_number"], force=body.force, langs=langs))
         return out
 
     @app.get("/api/jobs")

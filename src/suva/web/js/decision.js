@@ -196,6 +196,7 @@ export function mount(root, params, ready = () => {}) {
 
   // ---------------------------------------------------------------- relevance + verdict
   function renderRelevance() {
+    if (!els.rel) return;   // a job update can arrive before the page is drawn
     const tr = data.triage, ov = data.override, lang = getLang();
     const box = clear(els.rel);
     const scoreJob = activeJobs(id).find((j) => j.kind === "score");
@@ -485,8 +486,8 @@ export function mount(root, params, ready = () => {}) {
   }
 
   // scroll the document (not the page) so el sits near its top
-  // (layout offsets, not screen boxes: the app runs zoomed, and those two disagree under zoom)
-  function scrollDoc(el, gap = 18, smooth = true) {
+  // (layout offsets, not screen boxes: they stay right under browser zoom too)
+  function scrollDoc(el, gap = 14, smooth = true) {
     const box = els.scroll;
     let top = 0;
     for (let n = el; n && n !== box; n = n.offsetParent) top += n.offsetTop;
@@ -544,7 +545,7 @@ export function mount(root, params, ready = () => {}) {
       const q = passage(link.dataset.n);
       if (q && q.n === p.n) link.classList.add("on");
     }
-    scrollDoc(p.els[0], 18, smooth);
+    scrollDoc(p.els[0], 14, smooth);
   }
   function stepCite(dir) {
     if (!cited.length) return;
@@ -603,7 +604,7 @@ export function mount(root, params, ready = () => {}) {
     if (hitIdx >= 0) hits[hitIdx].classList.remove("cur");
     hitIdx = (hitIdx + dir + hits.length) % hits.length;
     hits[hitIdx].classList.add("cur");
-    scrollDoc(hits[hitIdx], 80);
+    scrollDoc(hits[hitIdx], 64);
     els.findCount.textContent = t("hits", { i: hitIdx + 1, n: hits.length });
   }
 
@@ -616,14 +617,40 @@ export function mount(root, params, ready = () => {}) {
       await startJob(id, kind, { force: !!force, ...(langs ? { langs } : {}) });
       if (!alive()) return;
       renderSummary("de"); renderSummary("fr"); renderRelevance();
-    } catch (e) { toast(errText(e), "err"); }
+    } catch (e) { toast(String(e.detail || "").startsWith("approved_locked") ? t("err_approved_locked") : errText(e), "err"); }
   }
 
+  // A new draft never silently replaces a lawyer's text (#7). Approved: the server refuses, so the dialog
+  // offers to undo the approval first. Edited: the dialog says what is replaced (the old text stays in the log).
   function regenerate(lang) {
     const langs = lang ? [lang] : ["de", "fr"];
-    const protectedOnes = langs.filter((l) => data.summaries[l] && data.summaries[l].status !== "generated");
-    if (protectedOnes.length && !window.confirm(t("regenerate_confirm"))) return;
-    runJob("summarize", true, langs);
+    const st = (l) => data.summaries[l] && data.summaries[l].status;
+    const approved = langs.filter((l) => st(l) === "approved"), edited = langs.filter((l) => st(l) === "edited");
+    if (!approved.length && !edited.length) { runJob("summarize", true, langs); return; }
+    const names = (ls) => ls.map((l) => t("lang_" + l + "_name")).join(" / ");
+    const free = langs.filter((l) => !approved.includes(l));
+    const btns = h("div", { class: "confirm-btns" });
+    const dlg = h("dialog", { class: "how-dlg confirm-dlg", "aria-labelledby": "regen-title" },
+      h("div", { class: "how-top" },
+        h("h2", { id: "regen-title", text: t("regen_title") }),
+        h("button", { type: "button", class: "how-x", "aria-label": t("cancel"), onclick: () => dlg.close() }, icon("x", "ic"))),
+      h("div", { class: "how-body" },
+        approved.length ? h("p", { class: "confirm-line locked" }, icon("check", "ic tiny"), t("regen_approved", { l: names(approved) })) : null,
+        edited.length ? h("p", { class: "confirm-line" }, icon("edit", "ic tiny"), t("regen_edited", { l: names(edited) })) : null,
+        btns));
+    btns.append(...[
+      h("button", { type: "button", class: "btn-pill small ghost", text: t("cancel"), onclick: () => dlg.close() }),
+      approved.length ? h("button", { type: "button", class: "btn-pill small", text: t("regen_reopen"),
+        onclick: async () => { dlg.close(); for (const l of approved) await setStatus(l, "edited"); } }) : null,
+      free.length ? h("button", { type: "button", class: "btn-pill small primary", text: t("regen_go"),
+        onclick: () => { dlg.close(); runJob("summarize", true, free); } }) : null].filter(Boolean));
+    const onHash = () => dlg.close();
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", () => { window.removeEventListener("hashchange", onHash); dlg.remove(); });
+    window.addEventListener("hashchange", onHash);
+    document.body.append(dlg);
+    dlg.showModal();
+    (btns.querySelector(".primary") || btns.lastChild).focus();
   }
 
   function renderSummary(lang) {
@@ -722,7 +749,7 @@ export function mount(root, params, ready = () => {}) {
     return h("div", { class: "job-box", role: "status" },
       h("div", { class: "row gap" }, h("i", { class: "spin" }), h("b", { text: job.status === "queued" ? t("job_waiting") : t("working") }),
         h("span", { class: "muted small", text: job.status === "queued" ? "" : t("elapsed", { s: Math.round(job.elapsed || 0) }) })),
-      log.length ? h("ol", { class: "job-log small" }, log.map((l) => h("li", {}, l.msg))) : null,
+      log.length ? h("ol", { class: "job-log small" }, log.map((l) => h("li", {}, l.key ? t(l.key, l.args) : l.msg))) : null,
       h("div", { class: "small muted", text: t("job_keep_working") }));
   }
 
@@ -780,7 +807,11 @@ export function mount(root, params, ready = () => {}) {
     if (!v || typeof v !== "object") return null;
     const list = h("ul", { class: "verif" });
     const item = (ok, ...kids) => list.append(h("li", { class: ok ? "good" : "bad" }, icon(ok ? "check" : "alert", "ic tiny"), h("span", {}, ...kids)));
-    for (const p of v.problems || []) item(false, typeof p === "string" ? p : JSON.stringify(p));
+    // the server sends a key per message it knows (suva/messages.py), so the check reads in the UI's language
+    (v.problems || []).forEach((p, i) => {
+      const k = (v.problem_keys || [])[i];
+      item(false, k && t("chk_" + k.key) !== "chk_" + k.key ? t("chk_" + k.key, k.args) : typeof p === "string" ? p : JSON.stringify(p));
+    });
     const cons = v.considerations;
     if (cons && (cons.confirmed || []).length) {
       item(true, t("v_cons_ok") + " ", ...cons.confirmed.map((n) => [citeLink(n), " "]));
@@ -818,7 +849,7 @@ export function mount(root, params, ready = () => {}) {
       oninput: () => { ed.text = text.value; grow(); counter(); } });
     const cnt = h("span", { class: "small muted" });
     const counter = () => { cnt.textContent = t("words", { n: (text.value.match(/\S+/g) || []).length }); };
-    const grow = () => { text.style.height = "auto"; text.style.height = Math.max(260, text.scrollHeight + 4) + "px"; };
+    const grow = () => { text.style.height = "auto"; text.style.height = Math.max(208, text.scrollHeight + 4) + "px"; };
     const save = async (approve) => {
       try {
         const r = await api(`/api/decisions/${encodeURIComponent(id)}/summaries/${lang}`, { method: "PUT",

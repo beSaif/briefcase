@@ -22,6 +22,7 @@ from typing import Callable
 from .. import config, llm, store
 from . import analysis, fewshot, grounding, lessons, prompts, review
 from . import source as S
+from ..messages import Step
 from . import style, verify
 
 PIPELINE_VERSION = "sum-v4"   # v4: facts without dates or procedure, narrative or headnote shape, length by judgement size
@@ -137,7 +138,8 @@ def write_one(c, src: S.Source, lang: str, *, exclude_case: str | None = None, a
                 {"role": "user", "content": prompts.user_prompt(lang, src, anchor=anchor, anchor_lang=anchor_lang,
                                                                  notes=notes, n_words=n_words, shape=shape)}]
     if progress:
-        progress(f"{lang.upper()}: Entwurf wird geschrieben" if lang == "de" else f"{lang.upper()}: rédaction du projet")
+        progress(Step(f"{lang.upper()}: Entwurf wird geschrieben" if lang == "de" else f"{lang.upper()}: rédaction du projet",
+                      "step_draft", lang=lang.upper()))
     raw = llm.chat(messages, model=model, max_tokens=WRITER_MAX_TOKENS); calls += 1
     if _degenerate(raw):
         raw = llm.chat(messages, model=model, max_tokens=WRITER_MAX_TOKENS, temperature=0.3); calls += 1
@@ -155,8 +157,9 @@ def write_one(c, src: S.Source, lang: str, *, exclude_case: str | None = None, a
     repaired = False
     if rep["problems"]:
         if progress:
-            progress(f"{lang.upper()}: Korrektur ({len(rep['problems'])} Befunde)" if lang == "de"
-                     else f"{lang.upper()}: correction ({len(rep['problems'])} constats)")
+            progress(Step(f"{lang.upper()}: Korrektur ({len(rep['problems'])} Befunde)" if lang == "de"
+                          else f"{lang.upper()}: correction ({len(rep['problems'])} constats)",
+                          "step_repair", lang=lang.upper(), n=len(rep["problems"])))
         try:
             obj = llm.chat_json(prompts.edit_prompt(lang, src, text, rep["problems"]), model=model, max_tokens=900)
             calls += 1
@@ -172,7 +175,8 @@ def write_one(c, src: S.Source, lang: str, *, exclude_case: str | None = None, a
     review_rep = None
     if REVIEW:
         if progress:
-            progress(f"{lang.upper()}: Selbstprüfung am Urteil" if lang == "de" else f"{lang.upper()}: autocontrôle sur l'arrêt")
+            progress(Step(f"{lang.upper()}: Selbstprüfung am Urteil" if lang == "de" else f"{lang.upper()}: autocontrôle sur l'arrêt",
+                          "step_review", lang=lang.upper()))
         hints = [f"«{x[:200]}»" for x in rep.get("copied_from_examples", [])]
         reviewed, review_rep = review.review(text, src, lang, hints=hints, model=model)
         calls += 1
@@ -254,13 +258,13 @@ def generate(c, decision_id: str, langs=("de", "fr"), *, mode: str = DEFAULT_MOD
     if mode == "plan":
         t0 = time.time()
         if on_progress:
-            on_progress("Analyse des Urteils / analyse de l'arrêt")
+            on_progress(Step("Analyse des Urteils / analyse de l'arrêt", "step_analyse"))
         notes = None
         try:
             notes = analysis.analyse(src, model=model)
         except (llm.LLMError, ValueError) as e:   # degrade gracefully to direct writing
             if on_progress:
-                on_progress(f"Analyse fehlgeschlagen, direkte Redaktion / analyse impossible ({e})")
+                on_progress(Step(f"Analyse fehlgeschlagen, direkte Redaktion / analyse impossible ({e})", "step_analyse_failed"))
         t_notes = round(time.time() - t0, 1)
 
         def run_plan(l):
@@ -374,8 +378,9 @@ def passage_check(c, decision_id: str, langs=("de", "fr"), force: bool = False,
             ask = [s for s in todo if s not in cache]
             if ask:
                 if on_progress:
-                    on_progress(f"{lang.upper()}: {len(ask)} Satz/Sätze am Urteil prüfen" if lang == "de"
-                                else f"{lang.upper()}: {len(ask)} phrase(s) vérifiée(s) dans l'arrêt")
+                    on_progress(Step(f"{lang.upper()}: {len(ask)} Satz/Sätze am Urteil prüfen" if lang == "de"
+                                     else f"{lang.upper()}: {len(ask)} phrase(s) vérifiée(s) dans l'arrêt",
+                                     "step_passages", lang=lang.upper(), n=len(ask)))
                 for r in grounding.locate(text, src, lang, sents=ask):
                     cache[r["sentence"]] = {k: r.get(k) for k in ("quote", "where", "quote_score")}
             flags = [s for s in todo if (cache.get(s) or {}).get("quote_score", 0) < grounding.MIN_QUOTE]
@@ -432,10 +437,14 @@ def summarize_decision(c, decision_id: str, langs=("de", "fr"), force: bool = Fa
     for r in gen.values():
         r["meta"]["total_seconds"] = round(time.time() - t0, 1)
     for l, r in gen.items():
+        if l in protected:   # a lawyer's text is replaced: keep it in the feedback log
+            old = stored[l]
+            store.add_feedback(c, decision_id, "summary_replaced", {
+                "lang": l, "status": old["meta"].get("status"), "before": {"title": old["title"], "text": old["text"]}})
         store.upsert_summary(c, decision_id, l, title=r["title"], text=r["text"], model=r["meta"]["model"],
                              meta=r["meta"])
     if on_progress:
-        on_progress("fertig / terminé")
+        on_progress(Step("fertig / terminé", "step_done"))
     res = {**{l: stored[l] for l in langs if l in stored and l not in gen}, **gen}
     for l in res:
         res[l]["meta"].setdefault("status", "generated")

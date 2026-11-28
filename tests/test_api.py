@@ -99,7 +99,7 @@ def test_exports(client):
 
 def test_summarize_job_without_key_fails_cleanly(client):
     """Without LLM_API_KEY a summarise job must end as a visible error, not hang or crash the server."""
-    j = client.post(f"/api/decisions/{TOP}/jobs", json={"kind": "summarize", "force": True}).json()
+    j = client.post(f"/api/decisions/{TOP}/jobs", json={"kind": "summarize", "force": True, "langs": ["fr"]}).json()
     for _ in range(300):
         j = next(x for x in client.get("/api/jobs").json() if x["id"] == j["id"])
         if j["status"] in ("done", "error"):
@@ -107,6 +107,22 @@ def test_summarize_job_without_key_fails_cleanly(client):
         time.sleep(0.1)
     assert j["status"] == "error" and j["error_code"] == "llm_error", j
     assert client.get("/api/meta").status_code == 200
+
+
+def test_approved_summary_is_not_regenerated(client):
+    """A forced regenerate must not replace an approved summary: the lawyer reopens it first."""
+    r = client.put(f"/api/decisions/{TOP}/summaries/de",
+                   json={"title": "BGer-Urteil 8C_137/2025", "text": "Freigegebener Text.", "approve": True})
+    assert r.status_code == 200 and r.json()["status"] == "approved"
+    r = client.post(f"/api/decisions/{TOP}/jobs", json={"kind": "summarize", "force": True, "langs": ["de"]})
+    assert r.status_code == 409 and r.json()["detail"] == "approved_locked:de"
+    # bulk regenerate skips it instead of failing the whole batch
+    assert client.post("/api/jobs", json={"ids": [TOP], "kind": "summarize", "force": True, "langs": ["de"]}).json() == []
+    assert client.get(f"/api/decisions/{TOP}").json()["summaries"]["de"]["text"] == "Freigegebener Text."
+    # reopened, it may be regenerated again
+    client.post(f"/api/decisions/{TOP}/summaries/de/status", json={"status": "edited"})
+    r = client.post(f"/api/decisions/{TOP}/jobs", json={"kind": "summarize", "force": True, "langs": ["de"]})
+    assert r.status_code == 200
 
 
 def test_chat_without_key_fails_cleanly(client):

@@ -1,6 +1,6 @@
-// Ask Apertus: the briefcase in the bottom right corner. On hover the lid cracks open and the red
-// Apertus A peeks out (30 Blender frames in one strip, played by a CSS transition, backwards on leave).
-// A click opens a chat about the rulings: on a ruling page it answers from that ruling first, on the
+// Ask Briefcase: a labelled button in the header, with the little briefcase whose lid cracks open on hover
+// and the red Apertus A peeks out (30 Blender frames in one strip, played by a CSS transition, backwards on
+// leave). A click opens a chat about the rulings: on a ruling page it answers from that ruling first, on the
 // list it searches the period. Answers stream in; case numbers become links to the rulings.
 import { h, clear, icon } from "./util.js";
 import { t, getLang, num } from "./i18n.js";
@@ -39,9 +39,15 @@ function markA(size = 22) {
   return s;
 }
 
+// The header is drawn again on every page change (main.js), so it asks for a fresh button each time.
+export function askButton() {
+  const open = !!panel && !panel.hidden;
+  fab = h("button", { class: `ask-btn ${open ? "on" : ""}`, type: "button", "aria-haspopup": "dialog", "aria-expanded": String(open),
+    onclick: (e) => { e.stopPropagation(); toggle(); } }, h("span", { class: "ask-case", "aria-hidden": "true" }), h("span", { class: "ask-label", text: t("ask_btn") }));
+  return fab;
+}
+
 export function init() {
-  fab = h("button", { class: "chat-fab", type: "button", "aria-haspopup": "dialog", "aria-expanded": "false",
-    onclick: () => toggle() });
   titleEl = h("span", { class: "chat-title" });
   sub = h("span", { class: "chat-sub" });
   newBtn = h("button", { class: "chat-new", type: "button", onclick: () => { msgs = []; save(); render(); input.focus(); } });
@@ -63,7 +69,7 @@ export function init() {
     h("form", { class: "chat-form", onsubmit: (e) => { e.preventDefault(); send(); } },
       h("label", { class: "sr-only", for: "chat-input", id: "chat-input-label" }), input, sendBtn),
     note);
-  document.body.append(panel, fab);
+  document.body.append(panel);
   // Escape closes the chat from anywhere, also when the input is off and focus never got into the panel
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) toggle(false); });
   labels();
@@ -81,8 +87,8 @@ function sendIcon() {
 }
 
 function labels() {
-  fab.setAttribute("aria-label", t("chat_open"));
-  titleEl.textContent = t("chat_open");
+  if (fab) fab.setAttribute("aria-label", t("ask_btn"));
+  titleEl.textContent = t("ask_btn");
   sub.textContent = ctx.id ? t("chat_sub_ruling", { c: caseOf(ctx.id) }) : t("chat_sub_list");
   newBtn.textContent = t("chat_new");
   closeBtn.setAttribute("aria-label", t("chat_close"));
@@ -96,12 +102,9 @@ function labels() {
 
 // Called on every route change (and on a language switch, which re-routes).
 export function setRoute(r) {
-  if (!fab) return;
+  if (!panel) return;
   ctx = { name: r.name, id: r.name === "decision" ? r.params.id : null };
-  const hide = r.name === "start" || r.name === "reading";
-  fab.hidden = hide;
-  if (hide) toggle(false);
-  document.body.classList.toggle("has-chat", !hide);
+  if (r.name === "start" || r.name === "reading") toggle(false);   // no header there, so no button
   labels();
   render();
 }
@@ -110,19 +113,18 @@ function toggle(force) {
   const open = force === undefined ? panel.hidden : force;
   if (open === !panel.hidden) return;
   panel.hidden = !open;
-  fab.classList.toggle("on", open);
-  fab.setAttribute("aria-expanded", String(open));
+  if (fab) { fab.classList.toggle("on", open); fab.setAttribute("aria-expanded", String(open)); }
   if (open) { render(); input.focus(); log.scrollTop = log.scrollHeight; }
-  else if (panel.contains(document.activeElement) || document.activeElement === document.body) fab.focus();
+  else if (fab && fab.isConnected && (panel.contains(document.activeElement) || document.activeElement === document.body)) fab.focus();
 }
 
 function grow() {
   input.style.height = "auto";
-  input.style.height = Math.min(input.scrollHeight, 120) + "px";
+  input.style.height = Math.min(input.scrollHeight, 96) + "px";
 }
 
 function suggestions() {
-  return ctx.id ? [t("chat_q_sum"), t("chat_q_why")] : [t("chat_q_party"), t("chat_q_causal")];
+  return ctx.id ? [t("chat_q_sum"), t("chat_q_why"), t("chat_q_cons")] : [t("chat_q_party"), t("chat_q_causal"), t("chat_q_remand")];
 }
 
 // Answer text -> paragraphs and "- " lists, with case numbers as links when the server confirmed them.

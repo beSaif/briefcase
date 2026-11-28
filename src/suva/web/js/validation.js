@@ -56,15 +56,22 @@ export function mount(root, params) {
       h("div", { class: "bar" }, h("i", { style: `width:${pct}%` })));
   }
 
+  function openRuling(id, ev) {
+    const href = `#/d/${encodeURIComponent(id)}`;
+    if (ev && (ev.ctrlKey || ev.metaKey)) window.open(href, "_blank"); else location.hash = href;
+  }
+
   function table(q) {
     const rows = view === "top" ? q.top : q.labelled;
     const tb = h("tbody", {}, rows.map((e) => h("tr", { class: view === "top" ? (e.listed ? "hit" : "") : (!e.rank || e.rank <= 50 ? "" : "miss"),
-      onclick: () => { location.hash = `#/d/${encodeURIComponent(e.id)}`; } },
+      // the case and title are real links (keyboard, new tab); a click anywhere else on the row opens it too
+      onclick: (ev) => { if (ev.target.closest("a")) return; openRuling(e.id, ev); },
+      onauxclick: (ev) => { if (ev.button === 1 && !ev.target.closest("a")) openRuling(e.id, { metaKey: true }); } },
       h("td", { class: "num-cell" }, e.rank ? h("b", { text: e.rank }) : h("span", { class: "muted", text: t("not_ranked") })),
       h("td", {}, scoreBadge(e.score, e.band)),
       h("td", {}, h("a", { class: "case", href: `#/d/${encodeURIComponent(e.id)}`, text: e.case_number }),
         h("div", { class: "muted small", text: fmtDate(e.decision_date) })),
-      h("td", { class: "val-title", text: e.title || "" }),
+      h("td", { class: "val-title" }, h("a", { class: "row-link", href: `#/d/${encodeURIComponent(e.id)}`, text: e.title || e.case_number })),
       h("td", {}, view === "top" ? (e.listed ? h("span", { class: "tag tag-lab", text: t("tag_labelled") }) : h("span", { class: "muted small", text: t("val_not_listed") }))
         : !e.rank || e.rank <= 50 ? null : h("span", { class: "tag tag-miss", text: t("missed") }),
       verdictBadge(e.override)))));

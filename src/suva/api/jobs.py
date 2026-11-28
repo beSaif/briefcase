@@ -77,7 +77,7 @@ class Jobs:
             jid = f"j{next(self._ids)}"
             self._jobs[jid] = {
                 "id": jid, "kind": kind, "decision_id": decision_id, "case_number": case_number,
-                "kwargs": kwargs, "status": "queued", "step": "", "log": [], "error": None, "error_code": None,
+                "kwargs": kwargs, "status": "queued", "step": "", "step_key": None, "step_args": None, "log": [], "error": None, "error_code": None,
                 "queued_at": time.time(), "started_at": None, "finished_at": None,
             }
             self._trim()
@@ -113,8 +113,9 @@ class Jobs:
         with self._lock:
             j = self._jobs[jid]
             j.update(kw)
-            if kw.get("step"):
-                j["log"].append({"t": round(time.time() - (j["started_at"] or time.time()), 1), "msg": kw["step"]})
+            if kw.get("step"):   # key and args let the UI show the step in its own language (i18n.js "step_*")
+                j["log"].append({"t": round(time.time() - (j["started_at"] or time.time()), 1), "msg": kw["step"],
+                                 "key": kw.get("step_key"), "args": kw.get("step_args")})
 
     def _worker(self) -> None:
         c = None
@@ -133,7 +134,9 @@ class Jobs:
                 if kind in ("summarize", "passages"):
                     result = fn(c, did, langs=tuple(kwargs.get("langs") or ("de", "fr")),
                                 force=bool(kwargs.get("force")),
-                                on_progress=lambda msg, _jid=jid: self._update(_jid, step=str(msg)[:300]))
+                                on_progress=lambda msg, _jid=jid: self._update(
+                                    _jid, step=str(msg)[:300], step_key=getattr(msg, "key", None),
+                                    step_args=getattr(msg, "args", None)))
                 else:
                     result = fn(c, did, force=bool(kwargs.get("force")))
                 self._update(jid, status="done", finished_at=time.time(), result=_brief(result))

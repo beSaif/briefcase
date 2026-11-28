@@ -108,9 +108,9 @@ function swap(prev, r) {
 
 function renderHeader() {
   clear(header);
-  const jobsBtn = h("button", { class: "jobs-btn", type: "button", "aria-haspopup": "true", title: t("jobs"),
-    onclick: (e) => { e.stopPropagation(); toggleJobs(); } }, icon("clock"), h("span", { class: "jobs-label", text: t("jobs") }),
-    h("span", { class: "badge", id: "jobs-count", hidden: true }));
+  // the label says what runs right now ("Idle", "Summarising 8C_256/2025", "2 jobs · …"), see renderJobs
+  const jobsBtn = h("button", { class: "jobs-btn", type: "button", "aria-haspopup": "true", title: t("jobs_title"),
+    onclick: (e) => { e.stopPropagation(); toggleJobs(); } }, icon("clock"), h("span", { class: "jobs-label", id: "jobs-label", text: t("jobs_idle") }));
   const nav = h("nav", { class: "nav", "aria-label": "Navigation" },
     NAV.map(([name, href, key, ic]) => h("a", { href, class: current.name === name ? "on" : "", title: t(key),
       "aria-current": current.name === name ? "page" : null }, icon(ic), h("span", { text: t(key) }))));
@@ -125,7 +125,7 @@ function renderHeader() {
   header.append(
     h("a", { class: "brand", href: "#/start", "aria-label": "Briefcase" }, h("img", { class: "brand-logo", src: "/static/assets/brand-case.webp", alt: "Briefcase", width: 185, height: 160 })),
     nav,
-    h("div", { class: "top-right" }, jobsBtn, langSeg),
+    h("div", { class: "top-right" }, chat.askButton(), jobsBtn, langSeg),
     h("div", { class: "jobs-panel", id: "jobs-panel", hidden: true }),
     h("div", { class: "banner", id: "banner", hidden: true }),
   );
@@ -152,24 +152,28 @@ document.addEventListener("click", (e) => {
 });
 
 function renderJobs() {
-  const badge = document.getElementById("jobs-count");
   const active = S.jobs.filter((j) => j.status === "queued" || j.status === "running");
-  if (badge) { badge.hidden = !active.length; badge.textContent = active.length; }
+  const label = document.getElementById("jobs-label");
+  if (label) {
+    const lead = active.find((j) => j.status === "running") || active[0];
+    const doing = lead ? t("job_doing_" + lead.kind, { c: lead.case_number || lead.decision_id }) : "";
+    label.textContent = !active.length ? t("jobs_idle") : active.length === 1 ? doing : t("jobs_n", { n: active.length }) + " · " + doing;
+  }
   const btn = header.querySelector(".jobs-btn");
   if (btn) btn.classList.toggle("busy", active.length > 0);
   const p = document.getElementById("jobs-panel");
   if (!p || p.hidden) return;
   clear(p);
-  p.append(h("div", { class: "jobs-head", text: t("jobs") }));
+  p.append(h("div", { class: "jobs-head", text: t("jobs_title") }));
   if (!S.jobs.length) { p.append(h("div", { class: "muted pad", text: t("jobs_none") })); return; }
   for (const j of S.jobs.slice(0, 15)) {
     p.append(h("a", { class: `job job-${j.status}`, href: `#/d/${encodeURIComponent(j.decision_id)}` },
       h("div", { class: "job-row" },
         h("b", { class: "case", text: j.case_number || j.decision_id }),
-        h("span", { text: t(j.kind === "summarize" ? "job_summarize" : "job_score") }),
+        h("span", { text: t({ summarize: "job_summarize", score: "job_score", passages: "job_passages" }[j.kind] || "log_title") }),
         h("span", { class: `pill st-${j.status}`, text: t("job_" + j.status) }),
         j.elapsed != null ? h("span", { class: "muted", text: t("elapsed", { s: Math.round(j.elapsed) }) }) : null),
-      j.status === "running" && j.step ? h("div", { class: "job-step", text: j.step }) : null,
+      j.status === "running" && j.step ? h("div", { class: "job-step", text: j.step_key ? t(j.step_key, j.step_args) : j.step }) : null,
       j.status === "error" ? h("div", { class: "job-err", text: t("err_" + (j.error_code || "failed")) + (j.error ? " — " + j.error : "") }) : null,
       j.finished_at ? h("div", { class: "muted small", text: fmtDateTime(new Date(j.finished_at * 1000).toISOString()) }) : null));
   }
