@@ -1,0 +1,104 @@
+{
+ "seeds": [
+  "Wendet das Gericht nur gefestigte Rechtsprechung auf den medizinischen Sachverhalt einer einzelnen Person an?",
+  "Prüft das Gericht den Sachverhalt nur auf Willkür bzw. offensichtliche Unrichtigkeit?",
+  "Beruht der entscheidende Punkt auf einem Grundsatz, der über das ATSG oder gleichlaufende Regeln auch in der Unfallversicherung gilt?",
+  "Enthält das Urteil eine Lehre für die Praxis (z. B. eine Fristen- oder Verfahrensfalle), die über den Fall hinaus gilt?",
+  "Formuliert das Gericht einen allgemeinen Rechtssatz in eigenen Worten?"
+ ],
+ "UV/MV": {
+  "observations": "Die aufgenommenen Urteile behandeln entweder die Abgrenzung von unfallähnlichen Körperschädigungen (Art. 6 Abs. 2 UVG), die Prüfung der Adäquanz bei psychischen Beschwerden nach mittelschwerem Unfall (Psycho-Praxis), die Frage der Unfallqualifikation bei unkoordinierten Bewegungen (Ausgleiten/Stolpern) oder die Bemessung der Integritätsentschädigung bei Vorzuständen. Die nicht aufgenommenen Urteile befassen sich hingegen mit der Einstellung der Leistungen mangels natürlicher Kausalität (Status quo sine), der Bestimmung des Valideneinkommens bei Konkurs des Arbeitgebers oder der Bemessung der Integritätsentschädigung bei nicht voraussehbarer Verschlimmerung. Ein Muster zeigt sich: Urteile werden aufgenommen, wenn sie eine spezifische Abgrenzungsfrage (unfallähnliche Körperschädigung, Unfallbegriff bei Ausgleiten) oder eine präjudizielle Adäquanzprüfung bei psychischen Beschwerden nach mittelschwerem Unfall klären, während reine Einstellungsentscheide aufgrund fehlender Kausalität oder reine Bemessungsfragen ohne neue Rechtsprechung eher nicht aufgenommen werden.",
+  "questions": [
+   {
+    "de": "Bezieht sich die Rechtsfrage auf die Abgrenzung einer unfallähnlichen Körperschädigung nach Art. 6 Abs. 2 UVG?",
+    "direction": "for",
+    "why": "Das Urteil 8C_366/2024 wurde aufgenommen, weil es die Frage klärt, ob eine VKB-Plastik-Ruptur als Bandläsion gilt und wann der Entlastungsbeweis für Abnützung/Erkrankung erbracht ist."
+   },
+   {
+    "de": "Fragt die Rechtsfrage nach der Qualifikation eines Ereignisses als Unfall im Sinne von Art. 4 ATSG (z. B. Stolpern, Ausgleiten, Anstossen)?",
+    "direction": "for",
+    "why": "Das Urteil 8C_536/2024 wurde aufgenommen, weil es die Frage der Unfallqualifikation bei einem Ausrutschen auf gepflasterter Strasse mit Ausfallschritt klärt."
+   },
+   {
+    "de": "Handelt es sich um eine Adäquanzprüfung bei psychischen Beschwerden nach einem Unfall, der als mittelschwer im engeren Sinne qualifiziert wurde?",
+    "direction": "for",
+    "why": "Das Urteil 8C_356/2025 wurde aufgenommen, weil es die Adäquanzkriterien bei psychischen Störungen nach einem mittelschweren Unfall prüft."
+   },
+   {
+    "de": "Fragt die Rechtsfrage nach der Bemessung der Integritätsentschädigung bei Vorzuständen, insbesondere wenn eine Verschlimmerung im Zeitpunkt der Festsetzung nicht voraussehbar war?",
+    "direction": "against",
+    "why": "Das Urteil 8C_151/2025 wurde nicht aufgenommen, da es sich um eine reine Bemessungsfrage ohne neue Rechtsprechung zur Voraussehbarkeit handelt."
+   },
+   {
+    "de": "Bezieht sich die Rechtsfrage auf die Einstellung der Leistungen per se wegen fehlender natürlicher Kausalität (Status quo sine vel ante)?",
+    "direction": "against",
+    "why": "Die Urteile 8C_679/2024 und 8C_34/2025 wurden nicht aufgenommen, weil sie reine Einstellungsentscheide aufgrund fehlender Kausalität ohne neue Abgrenzungsfragen sind."
+   },
+   {
+    "de": "Fragt die Rechtsfrage nach der Bestimmung des Valideneinkommens bei einem Konkurs des letzten Arbeitgebers unter Verwendung branchenspezifischer Mindestlöhne?",
+    "direction": "against",
+    "why": "Das Urteil 8C_720/2024 wurde nicht aufgenommen, da es sich um eine konkrete Bemessungsfrage ohne allgemeine präjudizielle Bedeutung für die Sammlung handelt."
+   },
+   {
+    "de": "Bezieht sich die Rechtsfrage auf die Notwendigkeit einer ergänzenden medizinischen Abklärung nach Art. 44 ATSG wegen ungenügender Begründung des versicherungsinternen Berichts?",
+    "direction": "for",
+    "why": "Das Urteil 8C_177/2025 wurde aufgenommen, weil es die Pflicht zur ergänzenden Abklärung bei widersprüchlichen medizinischen Einschätzungen zur unfallähnlichen Körperschädigung betrifft."
+   },
+   {
+    "de": "Fragt die Rechtsfrage nach der Zulässigkeit von Kostenübernahme für eine private Expertise, wenn der Unfallversicherer seine Abklärungspflicht verletzt hat?",
+    "direction": "for",
+    "why": "Das Urteil 8C_221/2025 wurde aufgenommen, weil es die Voraussetzungen für die Erstattung von Kosten einer privaten Expertise bei ungenügender Abklärung durch den Versicherer klärt."
+   }
+  ]
+ },
+ "IV": {
+  "observations": "Die aufgenommenen Urteile behandeln spezifische, präzise Rechtsfragen zur Bemessung des Invaliditätsgrades (insbesondere zur Berechnung des Invalideneinkommens anhand tatsächlich erzielter Löhne, zur Verwertbarkeit der Restarbeitsfähigkeit auf dem ausgeglichenen Arbeitsmarkt oder zur revisionsweisen Anpassung von Leistungen), während die nicht aufgenommenen Urteile entweder die Beweiskraft von Gutachten bestätigen, die Verwertbarkeit der Arbeitsfähigkeit verneinen, die Statusfrage oder die Meldepflicht betreffen oder rein verfahrensrechtliche Fragen aufwerfen, die keine spezifische, fallübergreifende Leitfrage zur Invaliditätsbemessung aufwerfen.",
+  "questions": [
+   {
+    "de": "Bezieht sich die Rechtsfrage auf die konkrete Bemessung des Invaliditätsgrades (insbesondere Invalideneinkommen, Valideneinkommen oder Verwertbarkeit der Restarbeitsfähigkeit)?",
+    "direction": "for",
+    "why": "Die aufgenommenen Urteile fokussieren auf die Berechnung des Invaliditätsgrades, während die nicht aufgenommenen Urteile eher die Beweiskraft von Gutachten oder verfahrensrechtliche Aspekte bestätigen."
+   },
+   {
+    "de": "Ist das tatsächlich erzielte Einkommen als Invalideneinkommen anzurechnen, sofern es der erbrachten Arbeitsleistung entspricht und kein Soziallohn vorliegt?",
+    "direction": "for",
+    "why": "Dies war die Kernfrage in den aufgenommenen Urteilen 9C_699/2024 und 9C_382/2025, während die nicht aufgenommenen Urteile diese Frage nicht aufwerfen."
+   },
+   {
+    "de": "Bejaht das Urteil die Verwertbarkeit der medizinisch-theoretischen Restarbeitsfähigkeit auf dem ausgeglichenen Arbeitsmarkt?",
+    "direction": "for",
+    "why": "Die aufgenommenen Urteile 8C_185/2025 und 8C_313/2024 bestätigen die Verwertbarkeit unter bestimmten Voraussetzungen, während die nicht aufgenommenen Urteile diese Frage entweder verneinen oder nicht spezifisch prüfen."
+   },
+   {
+    "de": "Handelt es sich um eine Frage der revisionsweisen Anpassung einer laufenden Invalidenrente (Herabsetzung oder Aufhebung)?",
+    "direction": "for",
+    "why": "Die aufgenommenen Urteile 8C_313/2024 und 9C_690/2024 behandeln die Revision, während die nicht aufgenommenen Urteile eher die erstmalige Leistungsablehnung oder die Beweiskraft von Gutachten bestätigen."
+   },
+   {
+    "de": "Fragt das Urteil nach der Zulässigkeit der Drittauszahlung von Leistungen an eine unterhaltsberechtigte Person?",
+    "direction": "against",
+    "why": "Dies war die Frage im aufgenommenen Urteil 8C_61/2025, während die anderen Urteile andere Themen behandeln."
+   },
+   {
+    "de": "Betrifft die Rechtsfrage die Bestimmung des Valideneinkommens anhand hypothetischer Tätigkeiten statt des zuletzt erzielten Lohns?",
+    "direction": "against",
+    "why": "Dies war die Frage im nicht aufgenommenen Urteil 8C_302/2025, während die aufgenommenen Urteile das Valideneinkommen nicht in Frage stellten."
+   },
+   {
+    "de": "Fokussiert das Urteil auf die Frage, ob psychosoziale Belastungsfaktoren allein einen invalidisierenden Gesundheitsschaden begründen?",
+    "direction": "against",
+    "why": "Dies war die Frage im nicht aufgenommenen Urteil 8C_663/2024, während die aufgenommenen Urteile andere Aspekte der Invaliditätsbemessung prüften."
+   },
+   {
+    "de": "Bezieht sich die Frage auf die Fristwahrung bei elektronischer Eingabe und die Notwendigkeit einer Abgabequittung?",
+    "direction": "against",
+    "why": "Dies war die Frage im nicht aufgenommenen Urteil 8C_174/2025, während die aufgenommenen Urteile materielle Rechtsfragen zur Invaliditätsbemessung behandeln."
+   },
+   {
+    "de": "Handelt es sich um eine rein verfahrensrechtliche Frage zur Meldepflicht oder zum Eintreten auf eine Beschwerde?",
+    "direction": "against",
+    "why": "Die nicht aufgenommenen Urteile 8C_174/2025 und 8C_315/2025 betrafen verfahrensrechtliche Aspekte, während die aufgenommenen Urteile materielle Rechtsfragen zur Invaliditätsbemessung aufwarfen."
+   }
+  ]
+ }
+}

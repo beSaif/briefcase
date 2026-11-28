@@ -1,0 +1,162 @@
+[
+ {
+  "id": "q01_general_rule",
+  "en": "Does the court apply only established jurisprudence to the medical facts of an individual case?",
+  "de": "Wendet das Gericht nur gefestigte Rechtsprechung auf den medizinischen Sachverhalt einer einzelnen Person an?",
+  "fr": "Le tribunal applique-t-il uniquement la jurisprudence établie aux faits médicaux d'un cas individuel?",
+  "direction": "against",
+  "scope": "all"
+ },
+ {
+  "id": "q02_verification_level",
+  "en": "Does the court examine the facts only for arbitrariness or obvious inaccuracy?",
+  "de": "Prüft das Gericht den Sachverhalt nur auf Willkür bzw. offensichtliche Unrichtigkeit?",
+  "fr": "Le tribunal examine-t-il les faits uniquement sous l'angle de l'arbitraire ou de l'inexactitude manifeste?",
+  "direction": "against",
+  "scope": "all"
+ },
+ {
+  "id": "q03_atsg_principle",
+  "en": "Is the decisive point based on a principle that also applies in accident insurance under the ATSG or equivalent rules?",
+  "de": "Beruht der entscheidende Punkt auf einem Grundsatz, der über das ATSG oder gleichlaufende Regeln auch in der Unfallversicherung gilt?",
+  "fr": "Le point décisif repose-t-il sur un principe qui s'applique également dans l'assurance-accidents en vertu de la LPGA ou de règles équivalentes?",
+  "direction": "for",
+  "scope": "uv"
+ },
+ {
+  "id": "q04_practice_guidance",
+  "en": "Does the judgment contain a lesson for practice (e.g., a procedural or deadline trap) that applies beyond the case?",
+  "de": "Enthält das Urteil eine Lehre für die Praxis (z. B. eine Fristen- oder Verfahrensfalle), die über den Fall hinaus gilt?",
+  "fr": "Le jugement contient-il une leçon pour la pratique (par ex. un piège procédural ou relatif aux délais) qui s'applique au-delà du cas concret?",
+  "direction": "for",
+  "scope": "all"
+ },
+ {
+  "id": "q05_general_statement",
+  "en": "Does the court formulate a general legal rule in its own words?",
+  "de": "Formuliert das Gericht einen allgemeinen Rechtssatz in eigenen Worten?",
+  "fr": "Le tribunal formule-t-il une règle juridique générale dans ses propres termes?",
+  "direction": "for",
+  "scope": "all"
+ },
+ {
+  "id": "q06_unfallqualifikation",
+  "en": "Does the question concern the qualification of an event as an accident within the meaning of Art. 4 ATSG (e.g., tripping, slipping, bumping)?",
+  "de": "Fragt die Rechtsfrage nach der Qualifikation eines Ereignisses als Unfall im Sinne von Art. 4 ATSG (z. B. Stolpern, Ausgleiten, Anstossen)?",
+  "fr": "La question juridique porte-t-elle sur la qualification d'un événement comme accident au sens de l'art. 4 LPGA (par ex. trébuchement, glissade, heurt)?",
+  "direction": "for",
+  "scope": "uv"
+ },
+ {
+  "id": "q07_adquanz_pruefung",
+  "en": "Does the question concern an adäquanz test for psychological complaints following an accident classified as medium severity in the narrow sense?",
+  "de": "Handelt es sich um eine Adäquanzprüfung bei psychischen Beschwerden nach einem Unfall, der als mittelschwer im engeren Sinne qualifiziert wurde?",
+  "fr": "La question porte-t-elle sur un examen de l'adéquation en cas de troubles psychiques suite à un accident qualifié de gravité moyenne au sens strict?",
+  "direction": "for",
+  "scope": "uv"
+ },
+ {
+  "id": "q08_abgrenzung_unfallaequivalente",
+  "en": "Does the question concern the distinction of an unnatural bodily injury under Art. 6 Abs. 2 UVG (e.g., ACL reconstruction rupture as a ligament injury)?",
+  "de": "Bezieht sich die Rechtsfrage auf die Abgrenzung einer unfallähnlichen Körperschädigung nach Art. 6 Abs. 2 UVG (z. B. VKB-Plastik-Ruptur als Bandläsion)?",
+  "fr": "La question juridique porte-t-elle sur la délimitation d'une lésion corporelle assimilée à un accident selon l'art. 6 al. 2 LAA (par ex. rupture de plastie du LCA comme lésion ligamentaire)?",
+  "direction": "for",
+  "scope": "uv"
+ },
+ {
+  "id": "q09_invalideneinkommen",
+  "en": "Does the question concern the determination of the invalid income (e.g., calculation, social wage, actual performance)?",
+  "de": "Fragt die Rechtsfrage nach der Bestimmung des Invalideneinkommens (z. B. Berechnung, Soziallohn, tatsächliche Leistung)?",
+  "fr": "La question juridique porte-t-elle sur la détermination du revenu d'invalide (par ex. calcul, salaire social, prestation effective)?",
+  "direction": "for",
+  "scope": "iv"
+ },
+ {
+  "id": "q10_valideneinkommen",
+  "en": "Does the question concern the determination of the valid income (e.g., based on last earned salary or hypothetical activities)?",
+  "de": "Fragt die Rechtsfrage nach der Bestimmung des Valideneinkommens (z. B. anhand des zuletzt erzielten Lohns oder hypothetischer Tätigkeiten)?",
+  "fr": "La question juridique porte-t-elle sur la détermination du revenu sans invalidité (par ex. basé sur le dernier salaire perçu ou sur des activités hypothétiques)?",
+  "direction": "for",
+  "scope": "iv"
+ },
+ {
+  "id": "q11_verwertbarkeit_restarbeitsfaehigkeit",
+  "en": "Does the question concern the admissibility of utilizing the medically-theoretical residual capacity on the balanced labor market?",
+  "de": "Handelt es sich um eine Frage der Verwertbarkeit der medizinisch-theoretischen Restarbeitsfähigkeit auf dem ausgeglichenen Arbeitsmarkt?",
+  "fr": "La question porte-t-elle sur l'exigibilité de mettre en valeur la capacité résiduelle de travail médico-théorique sur le marché du travail équilibré?",
+  "direction": "for",
+  "scope": "iv"
+ },
+ {
+  "id": "q12_revision_rente",
+  "en": "Does the question concern the revisionary adjustment (reduction or cancellation) of an ongoing invalidity pension?",
+  "de": "Handelt es sich um eine Frage der revisionsweisen Anpassung einer laufenden Invalidenrente (Herabsetzung oder Aufhebung)?",
+  "fr": "La question porte-t-elle sur l'adaptation révisionnaire (réduction ou suppression) d'une rente d'invalidité en cours?",
+  "direction": "for",
+  "scope": "iv"
+ },
+ {
+  "id": "q13_kosten_privatgutachten",
+  "en": "Does the question concern the reimbursement of costs for a private expert opinion when the insurer violated its duty to investigate?",
+  "de": "Fragt die Rechtsfrage nach der Zulässigkeit von Kostenübernahme für eine private Expertise, wenn der Unfallversicherer seine Abklärungspflicht verletzt hat?",
+  "fr": "La question juridique porte-t-elle sur la prise en charge des frais d'une expertise privée lorsque l'assureur a violé son devoir d'instruction?",
+  "direction": "for",
+  "scope": "uv"
+ },
+ {
+  "id": "q14_ergaenzende_abklaerung",
+  "en": "Does the question concern the necessity of supplementary medical investigation under Art. 44 ATSG due to insufficient justification of the insurer's report?",
+  "de": "Bezieht sich die Rechtsfrage auf die Notwendigkeit einer ergänzenden medizinischen Abklärung nach Art. 44 ATSG wegen ungenügender Begründung des versicherungsinternen Berichts?",
+  "fr": "La question juridique porte-t-elle sur la nécessité d'une instruction médicale complémentaire selon l'art. 44 LPGA en raison d'une justification insuffisante du rapport de l'assureur?",
+  "direction": "for",
+  "scope": "uv"
+ },
+ {
+  "id": "q15_zulassung_drittauszahlung",
+  "en": "Does the question concern the admissibility of third-party payment of benefits to a person entitled to maintenance?",
+  "de": "Bezieht sich die Rechtsfrage auf die Zulässigkeit der Drittauszahlung von Leistungen an eine unterhaltsberechtigte Person?",
+  "fr": "La question juridique porte-t-elle sur l'admissibilité du paiement à un tiers de prestations en faveur d'une personne ayant droit à une contribution d'entretien?",
+  "direction": "for",
+  "scope": "iv"
+ },
+ {
+  "id": "q16_bemessung_vorzustand",
+  "en": "Does the question concern the assessment of the compensation for impairment in the presence of pre-existing conditions, particularly if deterioration was not foreseeable at the time of fixing?",
+  "de": "Fragt die Rechtsfrage nach der Bemessung der Integritätsentschädigung bei Vorzuständen, insbesondere wenn eine Verschlimmerung im Zeitpunkt der Festsetzung nicht voraussehbar war?",
+  "fr": "La question porte-t-elle sur la fixation de l'indemnité pour atteinte à l'intégrité en présence d'un état antérieur, notamment si une aggravation n'était pas prévisible au moment de la fixation?",
+  "direction": "against",
+  "scope": "uv"
+ },
+ {
+  "id": "q17_einstellung_natuerliche_kausalitaet",
+  "en": "Does the question concern the termination of benefits solely due to lack of natural causation (status quo sine vel ante)?",
+  "de": "Bezieht sich die Rechtsfrage auf die Einstellung der Leistungen per se wegen fehlender natürlicher Kausalität (Status quo sine vel ante)?",
+  "fr": "La question porte-t-elle sur la cessation des prestations uniquement en raison de l'absence de causalité naturelle (status quo sine vel ante)?",
+  "direction": "against",
+  "scope": "uv"
+ },
+ {
+  "id": "q18_valideneinkommen_hypothetisch",
+  "en": "Does the question concern the determination of the valid income based on hypothetical activities rather than the last earned salary?",
+  "de": "Betrifft die Rechtsfrage die Bestimmung des Valideneinkommens anhand hypothetischer Tätigkeiten statt des zuletzt erzielten Lohns?",
+  "fr": "La question porte-t-elle sur la détermination du revenu sans invalidité sur la base d'activités hypothétiques plutôt que du dernier salaire perçu?",
+  "direction": "against",
+  "scope": "iv"
+ },
+ {
+  "id": "q19_soziallohn",
+  "en": "Does the question concern the admissibility of actual earned income as invalid income if it corresponds to the performance and no social wage is present?",
+  "de": "Ist das tatsächlich erzielte Einkommen als Invalideneinkommen anzurechnen, sofern es der erbrachten Arbeitsleistung entspricht und kein Soziallohn vorliegt?",
+  "fr": "Le revenu effectivement réalisé doit-il être pris en compte comme revenu d'invalide s'il correspond à la prestation fournie et qu'il n'y a pas de salaire social?",
+  "direction": "for",
+  "scope": "iv"
+ },
+ {
+  "id": "q20_verfahrensrechtliche_frist",
+  "en": "Does the question concern procedural aspects such as deadline observance for electronic submissions or the necessity of a receipt?",
+  "de": "Handelt es sich um eine rein verfahrensrechtliche Frage zur Fristwahrung bei elektronischer Eingabe und der Notwendigkeit einer Abgabequittung?",
+  "fr": "La question porte-t-elle sur des aspects procéduraux tels que le respect du délai pour des envois électroniques ou la nécessité d'une quittance de remise?",
+  "direction": "against",
+  "scope": "all"
+ }
+]

@@ -17,6 +17,10 @@ os.makedirs(PROBE_OUT, exist_ok=True)
 DATASET = "suva-triage-train-h2"
 PROMPT_NAMES = {"de": "suva-triage-relevance-de", "fr": "suva-triage-relevance-fr"}
 CLASSIFY_PROMPT_NAMES = {"de": "suva-triage-classify-de", "fr": "suva-triage-classify-fr"}
+JUDGE_PROMPT_NAMES = {"de": "suva-triage-judge-de", "fr": "suva-triage-judge-fr"}
+IV_PROMPT_NAMES = {"de": "suva-triage-iv-filter-de", "fr": "suva-triage-iv-filter-fr"}  # classify v2-p4, IV only
+IV_YN_PROMPT_NAMES = {"de": "suva-triage-iv-yesno-de", "fr": "suva-triage-iv-yesno-fr"}  # v2-p4-logprob
+JUDGE_INPUTS = os.path.join(OUT, "nn_train", "judge_inputs.json")  # built by analysis/nn/judge_prepare.py
 PROMPT_LABEL = "latest"
 
 

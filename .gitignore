@@ -32,3 +32,7 @@ data/**
 !data/*/index.jsonl
 !data/*/raw/news/*.html
 data/aug-nov-2026/**
+
+# Embedding caches: large, rebuilt by the scripts
+*.npy
+*.npz

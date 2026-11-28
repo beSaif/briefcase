@@ -1,0 +1,2856 @@
+{
+ "model": "BAAI/bge-m3",
+ "device": "mps",
+ "train": {
+  "rows": [
+   {
+    "case_number": "8C_174/2025",
+    "language": "de",
+    "decision_date": "2025-11-27",
+    "json_file": "27-11-2025-8C_174-2025.json"
+   },
+   {
+    "case_number": "8C_679/2024",
+    "language": "de",
+    "decision_date": "2025-10-03",
+    "json_file": "03-10-2025-8C_679-2024.json"
+   },
+   {
+    "case_number": "8C_356/2025",
+    "language": "fr",
+    "decision_date": "2025-12-17",
+    "json_file": "17-12-2025-8C_356-2025.json"
+   },
+   {
+    "case_number": "8C_328/2025",
+    "language": "de",
+    "decision_date": "2026-01-14",
+    "json_file": "14-01-2026-8C_328-2025.json"
+   },
+   {
+    "case_number": "8C_200/2025",
+    "language": "fr",
+    "decision_date": "2026-03-02",
+    "json_file": "02-03-2026-8C_200-2025.json"
+   },
+   {
+    "case_number": "8C_401/2025",
+    "language": "fr",
+    "decision_date": "2026-01-27",
+    "json_file": "27-01-2026-8C_401-2025.json"
+   },
+   {
+    "case_number": "8C_126/2025",
+    "language": "fr",
+    "decision_date": "2025-10-06",
+    "json_file": "06-10-2025-8C_126-2025.json"
+   },
+   {
+    "case_number": "8C_224/2025",
+    "language": "de",
+    "decision_date": "2025-12-04",
+    "json_file": "04-12-2025-8C_224-2025.json"
+   },
+   {
+    "case_number": "8C_583/2025",
+    "language": "de",
+    "decision_date": "2025-11-20",
+    "json_file": "20-11-2025-8C_583-2025.json"
+   },
+   {
+    "case_number": "8C_311/2025",
+    "language": "fr",
+    "decision_date": "2025-11-04",
+    "json_file": "04-11-2025-8C_311-2025.json"
+   },
+   {
+    "case_number": "8C_182/2025",
+    "language": "de",
+    "decision_date": "2026-02-11",
+    "json_file": "11-02-2026-8C_182-2025.json"
+   },
+   {
+    "case_number": "8C_69/2025",
+    "language": "de",
+    "decision_date": "2025-12-22",
+    "json_file": "22-12-2025-8C_69-2025.json"
+   },
+   {
+    "case_number": "8C_364/2025",
+    "language": "de",
+    "decision_date": "2026-02-19",
+    "json_file": "19-02-2026-8C_364-2025.json"
+   },
+   {
+    "case_number": "8C_308/2025",
+    "language": "de",
+    "decision_date": "2026-02-04",
+    "json_file": "04-02-2026-8C_308-2025.json"
+   },
+   {
+    "case_number": "8C_605/2025",
+    "language": "de",
+    "decision_date": "2026-03-30",
+    "json_file": "30-03-2026-8C_605-2025.json"
+   },
+   {
+    "case_number": "8C_725/2024",
+    "language": "de",
+    "decision_date": "2026-01-20",
+    "json_file": "20-01-2026-8C_725-2024.json"
+   },
+   {
+    "case_number": "8C_143/2024",
+    "language": "de",
+    "decision_date": "2026-01-27",
+    "json_file": "27-01-2026-8C_143-2024.json"
+   },
+   {
+    "case_number": "8C_335/2025",
+    "language": "de",
+    "decision_date": "2026-02-18",
+    "json_file": "18-02-2026-8C_335-2025.json"
+   },
+   {
+    "case_number": "8C_275/2025",
+    "language": "de",
+    "decision_date": "2025-12-01",
+    "json_file": "01-12-2025-8C_275-2025.json"
+   },
+   {
+    "case_number": "8C_149/2025",
+    "language": "de",
+    "decision_date": "2026-03-26",
+    "json_file": "26-03-2026-8C_149-2025.json"
+   },
+   {
+    "case_number": "8C_489/2025",
+    "language": "de",
+    "decision_date": "2025-11-11",
+    "json_file": "11-11-2025-8C_489-2025.json"
+   },
+   {
+    "case_number": "8C_477/2024",
+    "language": "de",
+    "decision_date": "2026-01-19",
+    "json_file": "19-01-2026-8C_477-2024.json"
+   },
+   {
+    "case_number": "8C_186/2025",
+    "language": "fr",
+    "decision_date": "2026-02-25",
+    "json_file": "25-02-2026-8C_186-2025.json"
+   },
+   {
+    "case_number": "8C_411/2025",
+    "language": "de",
+    "decision_date": "2026-02-27",
+    "json_file": "27-02-2026-8C_411-2025.json"
+   },
+   {
+    "case_number": "8C_564/2025",
+    "language": "fr",
+    "decision_date": "2026-03-13",
+    "json_file": "13-03-2026-8C_564-2025.json"
+   },
+   {
+    "case_number": "8C_52/2025",
+    "language": "de",
+    "decision_date": "2026-02-09",
+    "json_file": "09-02-2026-8C_52-2025.json"
+   },
+   {
+    "case_number": "8C_177/2025",
+    "language": "fr",
+    "decision_date": "2025-12-11",
+    "json_file": "11-12-2025-8C_177-2025.json"
+   },
+   {
+    "case_number": "8C_748/2024",
+    "language": "de",
+    "decision_date": "2025-12-11",
+    "json_file": "11-12-2025-8C_748-2024.json"
+   },
+   {
+    "case_number": "8C_162/2025",
+    "language": "de",
+    "decision_date": "2026-01-27",
+    "json_file": "27-01-2026-8C_162-2025.json"
+   },
+   {
+    "case_number": "8C_223/2025",
+    "language": "fr",
+    "decision_date": "2026-01-28",
+    "json_file": "28-01-2026-8C_223-2025.json"
+   },
+   {
+    "case_number": "8C_645/2025",
+    "language": "de",
+    "decision_date": "2026-01-16",
+    "json_file": "16-01-2026-8C_645-2025.json"
+   },
+   {
+    "case_number": "8C_97/2025",
+    "language": "de",
+    "decision_date": "2025-11-14",
+    "json_file": "14-11-2025-8C_97-2025.json"
+   },
+   {
+    "case_number": "8C_353/2025",
+    "language": "de",
+    "decision_date": "2026-03-30",
+    "json_file": "30-03-2026-8C_353-2025.json"
+   },
+   {
+    "case_number": "8C_684/2024",
+    "language": "de",
+    "decision_date": "2025-10-31",
+    "json_file": "31-10-2025-8C_684-2024.json"
+   },
+   {
+    "case_number": "8C_319/2025",
+    "language": "de",
+    "decision_date": "2025-10-24",
+    "json_file": "24-10-2025-8C_319-2025.json"
+   },
+   {
+    "case_number": "8C_179/2025",
+    "language": "fr",
+    "decision_date": "2025-12-09",
+    "json_file": "09-12-2025-8C_179-2025.json"
+   },
+   {
+    "case_number": "8C_125/2025",
+    "language": "de",
+    "decision_date": "2026-02-03",
+    "json_file": "03-02-2026-8C_125-2025.json"
+   },
+   {
+    "case_number": "8C_272/2025",
+    "language": "de",
+    "decision_date": "2026-02-11",
+    "json_file": "11-02-2026-8C_272-2025.json"
+   },
+   {
+    "case_number": "8C_105/2025",
+    "language": "fr",
+    "decision_date": "2026-02-10",
+    "json_file": "10-02-2026-8C_105-2025.json"
+   },
+   {
+    "case_number": "8C_310/2025",
+    "language": "de",
+    "decision_date": "2026-02-09",
+    "json_file": "09-02-2026-8C_310-2025.json"
+   },
+   {
+    "case_number": "8C_210/2025",
+    "language": "de",
+    "decision_date": "2025-12-01",
+    "json_file": "01-12-2025-8C_210-2025.json"
+   },
+   {
+    "case_number": "9C_428/2025",
+    "language": "de",
+    "decision_date": "2025-11-07",
+    "json_file": "07-11-2025-9C_428-2025.json"
+   },
+   {
+    "case_number": "9C_644/2024",
+    "language": "fr",
+    "decision_date": "2026-02-02",
+    "json_file": "02-02-2026-9C_644-2024.json"
+   },
+   {
+    "case_number": "8C_450/2025",
+    "language": "de",
+    "decision_date": "2026-01-07",
+    "json_file": "07-01-2026-8C_450-2025.json"
+   },
+   {
+    "case_number": "8C_400/2025",
+    "language": "fr",
+    "decision_date": "2025-12-15",
+    "json_file": "15-12-2025-8C_400-2025.json"
+   },
+   {
+    "case_number": "8C_29/2025",
+    "language": "de",
+    "decision_date": "2025-10-22",
+    "json_file": "22-10-2025-8C_29-2025.json"
+   },
+   {
+    "case_number": "8C_252/2025",
+    "language": "de",
+    "decision_date": "2025-12-01",
+    "json_file": "01-12-2025-8C_252-2025.json"
+   },
+   {
+    "case_number": "8C_54/2025",
+    "language": "de",
+    "decision_date": "2025-11-04",
+    "json_file": "04-11-2025-8C_54-2025.json"
+   },
+   {
+    "case_number": "8C_24/2025",
+    "language": "de",
+    "decision_date": "2025-12-23",
+    "json_file": "23-12-2025-8C_24-2025.json"
+   },
+   {
+    "case_number": "9C_43/2025",
+    "language": "de",
+    "decision_date": "2026-01-29",
+    "json_file": "29-01-2026-9C_43-2025.json"
+   },
+   {
+    "case_number": "9C_699/2024",
+    "language": "de",
+    "decision_date": "2025-10-24",
+    "json_file": "24-10-2025-9C_699-2024.json"
+   },
+   {
+    "case_number": "8C_458/2025",
+    "language": "de",
+    "decision_date": "2025-11-18",
+    "json_file": "18-11-2025-8C_458-2025.json"
+   },
+   {
+    "case_number": "8C_387/2025",
+    "language": "de",
+    "decision_date": "2026-02-19",
+    "json_file": "19-02-2026-8C_387-2025.json"
+   },
+   {
+    "case_number": "8C_660/2025",
+    "language": "de",
+    "decision_date": "2026-01-15",
+    "json_file": "15-01-2026-8C_660-2025.json"
+   },
+   {
+    "case_number": "8C_418/2025",
+    "language": "de",
+    "decision_date": "2026-03-19",
+    "json_file": "19-03-2026-8C_418-2025.json"
+   },
+   {
+    "case_number": "8C_351/2025",
+    "language": "fr",
+    "decision_date": "2026-01-09",
+    "json_file": "09-01-2026-8C_351-2025.json"
+   },
+   {
+    "case_number": "9C_678/2024",
+    "language": "fr",
+    "decision_date": "2026-02-04",
+    "json_file": "04-02-2026-9C_678-2024.json"
+   },
+   {
+    "case_number": "9C_512/2024",
+    "language": "de",
+    "decision_date": "2026-02-06",
+    "json_file": "06-02-2026-9C_512-2024.json"
+   },
+   {
+    "case_number": "8C_644/2025",
+    "language": "de",
+    "decision_date": "2026-03-25",
+    "json_file": "25-03-2026-8C_644-2025.json"
+   },
+   {
+    "case_number": "9C_19/2025",
+    "language": "fr",
+    "decision_date": "2025-11-18",
+    "json_file": "18-11-2025-9C_19-2025.json"
+   },
+   {
+    "case_number": "8C_397/2025",
+    "language": "fr",
+    "decision_date": "2025-10-06",
+    "json_file": "06-10-2025-8C_397-2025.json"
+   },
+   {
+    "case_number": "8C_129/2025",
+    "language": "fr",
+    "decision_date": "2025-11-11",
+    "json_file": "11-11-2025-8C_129-2025.json"
+   },
+   {
+    "case_number": "8C_170/2025",
+    "language": "fr",
+    "decision_date": "2026-01-30",
+    "json_file": "30-01-2026-8C_170-2025.json"
+   },
+   {
+    "case_number": "9C_619/2024",
+    "language": "fr",
+    "decision_date": "2026-01-12",
+    "json_file": "12-01-2026-9C_619-2024.json"
+   },
+   {
+    "case_number": "8C_399/2025",
+    "language": "fr",
+    "decision_date": "2025-11-19",
+    "json_file": "19-11-2025-8C_399-2025.json"
+   },
+   {
+    "case_number": "9C_65/2025",
+    "language": "it",
+    "decision_date": "2026-01-29",
+    "json_file": "29-01-2026-9C_65-2025.json"
+   },
+   {
+    "case_number": "9C_382/2025",
+    "language": "de",
+    "decision_date": "2025-11-25",
+    "json_file": "25-11-2025-9C_382-2025.json"
+   },
+   {
+    "case_number": "8C_72/2025",
+    "language": "fr",
+    "decision_date": "2025-12-11",
+    "json_file": "11-12-2025-8C_72-2025.json"
+   },
+   {
+    "case_number": "8C_266/2025",
+    "language": "de",
+    "decision_date": "2026-01-28",
+    "json_file": "28-01-2026-8C_266-2025.json"
+   },
+   {
+    "case_number": "8C_663/2024",
+    "language": "de",
+    "decision_date": "2025-10-29",
+    "json_file": "29-10-2025-8C_663-2024.json"
+   },
+   {
+    "case_number": "8C_185/2025",
+    "language": "de",
+    "decision_date": "2025-12-04",
+    "json_file": "04-12-2025-8C_185-2025.json"
+   },
+   {
+    "case_number": "8C_456/2025",
+    "language": "fr",
+    "decision_date": "2026-02-24",
+    "json_file": "24-02-2026-8C_456-2025.json"
+   },
+   {
+    "case_number": "8C_334/2025",
+    "language": "fr",
+    "decision_date": "2025-11-10",
+    "json_file": "10-11-2025-8C_334-2025.json"
+   },
+   {
+    "case_number": "9C_311/2025",
+    "language": "de",
+    "decision_date": "2026-03-18",
+    "json_file": "18-03-2026-9C_311-2025.json"
+   },
+   {
+    "case_number": "8C_279/2025",
+    "language": "fr",
+    "decision_date": "2026-03-24",
+    "json_file": "24-03-2026-8C_279-2025.json"
+   },
+   {
+    "case_number": "8C_464/2025",
+    "language": "de",
+    "decision_date": "2026-02-25",
+    "json_file": "25-02-2026-8C_464-2025.json"
+   },
+   {
+    "case_number": "8C_638/2025",
+    "language": "de",
+    "decision_date": "2025-12-16",
+    "json_file": "16-12-2025-8C_638-2025.json"
+   },
+   {
+    "case_number": "8C_71/2026",
+    "language": "de",
+    "decision_date": "2026-03-16",
+    "json_file": "16-03-2026-8C_71-2026.json"
+   },
+   {
+    "case_number": "8C_508/2025",
+    "language": "fr",
+    "decision_date": "2026-03-19",
+    "json_file": "19-03-2026-8C_508-2025.json"
+   },
+   {
+    "case_number": "8C_366/2024",
+    "language": "de",
+    "decision_date": "2025-12-23",
+    "json_file": "23-12-2025-8C_366-2024.json"
+   },
+   {
+    "case_number": "8C_514/2025",
+    "language": "de",
+    "decision_date": "2026-03-24",
+    "json_file": "24-03-2026-8C_514-2025.json"
+   },
+   {
+    "case_number": "8C_258/2025",
+    "language": "de",
+    "decision_date": "2026-02-18",
+    "json_file": "18-02-2026-8C_258-2025.json"
+   },
+   {
+    "case_number": "9C_45/2025",
+    "language": "fr",
+    "decision_date": "2025-12-16",
+    "json_file": "16-12-2025-9C_45-2025.json"
+   },
+   {
+    "case_number": "8C_699/2024",
+    "language": "fr",
+    "decision_date": "2026-01-08",
+    "json_file": "08-01-2026-8C_699-2024.json"
+   },
+   {
+    "case_number": "9C_629/2024",
+    "language": "fr",
+    "decision_date": "2025-11-13",
+    "json_file": "13-11-2025-9C_629-2024.json"
+   },
+   {
+    "case_number": "8C_231/2025",
+    "language": "de",
+    "decision_date": "2026-01-29",
+    "json_file": "29-01-2026-8C_231-2025.json"
+   },
+   {
+    "case_number": "8C_348/2025",
+    "language": "fr",
+    "decision_date": "2026-01-13",
+    "json_file": "13-01-2026-8C_348-2025.json"
+   },
+   {
+    "case_number": "8C_259/2024",
+    "language": "de",
+    "decision_date": "2025-10-08",
+    "json_file": "08-10-2025-8C_259-2024.json"
+   },
+   {
+    "case_number": "8C_535/2024",
+    "language": "de",
+    "decision_date": "2025-11-10",
+    "json_file": "10-11-2025-8C_535-2024.json"
+   },
+   {
+    "case_number": "9C_14/2026",
+    "language": "de",
+    "decision_date": "2026-02-18",
+    "json_file": "18-02-2026-9C_14-2026.json"
+   },
+   {
+    "case_number": "9C_214/2025",
+    "language": "de",
+    "decision_date": "2025-10-15",
+    "json_file": "15-10-2025-9C_214-2025.json"
+   },
+   {
+    "case_number": "8C_361/2025",
+    "language": "de",
+    "decision_date": "2026-03-11",
+    "json_file": "11-03-2026-8C_361-2025.json"
+   },
+   {
+    "case_number": "9C_358/2025",
+    "language": "fr",
+    "decision_date": "2026-02-05",
+    "json_file": "05-02-2026-9C_358-2025.json"
+   },
+   {
+    "case_number": "8C_112/2025",
+    "language": "de",
+    "decision_date": "2025-11-05",
+    "json_file": "05-11-2025-8C_112-2025.json"
+   },
+   {
+    "case_number": "8C_181/2025",
+    "language": "de",
+    "decision_date": "2026-01-15",
+    "json_file": "15-01-2026-8C_181-2025.json"
+   },
+   {
+    "case_number": "9C_86/2025",
+    "language": "fr",
+    "decision_date": "2026-03-16",
+    "json_file": "16-03-2026-9C_86-2025.json"
+   },
+   {
+    "case_number": "8C_18/2026",
+    "language": "de",
+    "decision_date": "2026-03-02",
+    "json_file": "02-03-2026-8C_18-2026.json"
+   },
+   {
+    "case_number": "9C_369/2024",
+    "language": "fr",
+    "decision_date": "2025-12-17",
+    "json_file": "17-12-2025-9C_369-2024.json"
+   },
+   {
+    "case_number": "8C_499/2025",
+    "language": "de",
+    "decision_date": "2025-12-18",
+    "json_file": "18-12-2025-8C_499-2025.json"
+   },
+   {
+    "case_number": "8C_78/2025",
+    "language": "de",
+    "decision_date": "2025-12-16",
+    "json_file": "16-12-2025-8C_78-2025.json"
+   },
+   {
+    "case_number": "8C_384/2025",
+    "language": "fr",
+    "decision_date": "2026-01-07",
+    "json_file": "07-01-2026-8C_384-2025.json"
+   },
+   {
+    "case_number": "9C_719/2025",
+    "language": "fr",
+    "decision_date": "2026-03-03",
+    "json_file": "03-03-2026-9C_719-2025.json"
+   },
+   {
+    "case_number": "8C_379/2025",
+    "language": "it",
+    "decision_date": "2026-02-24",
+    "json_file": "24-02-2026-8C_379-2025.json"
+   },
+   {
+    "case_number": "8C_263/2025",
+    "language": "de",
+    "decision_date": "2025-12-19",
+    "json_file": "19-12-2025-8C_263-2025.json"
+   },
+   {
+    "case_number": "9C_348/2025",
+    "language": "fr",
+    "decision_date": "2026-03-20",
+    "json_file": "20-03-2026-9C_348-2025.json"
+   },
+   {
+    "case_number": "8C_512/2025",
+    "language": "de",
+    "decision_date": "2025-12-17",
+    "json_file": "17-12-2025-8C_512-2025.json"
+   },
+   {
+    "case_number": "8C_40/2025",
+    "language": "de",
+    "decision_date": "2026-02-12",
+    "json_file": "12-02-2026-8C_40-2025.json"
+   },
+   {
+    "case_number": "8C_626/2024",
+    "language": "de",
+    "decision_date": "2025-11-14",
+    "json_file": "14-11-2025-8C_626-2024.json"
+   },
+   {
+    "case_number": "9C_546/2025",
+    "language": "fr",
+    "decision_date": "2025-12-18",
+    "json_file": "18-12-2025-9C_546-2025.json"
+   },
+   {
+    "case_number": "8C_302/2025",
+    "language": "de",
+    "decision_date": "2025-10-09",
+    "json_file": "09-10-2025-8C_302-2025.json"
+   },
+   {
+    "case_number": "8C_34/2025",
+    "language": "de",
+    "decision_date": "2025-11-14",
+    "json_file": "14-11-2025-8C_34-2025.json"
+   },
+   {
+    "case_number": "8C_601/2025",
+    "language": "de",
+    "decision_date": "2026-03-26",
+    "json_file": "26-03-2026-8C_601-2025.json"
+   },
+   {
+    "case_number": "9C_35/2026",
+    "language": "de",
+    "decision_date": "2026-03-16",
+    "json_file": "16-03-2026-9C_35-2026.json"
+   },
+   {
+    "case_number": "9C_524/2025",
+    "language": "de",
+    "decision_date": "2026-01-28",
+    "json_file": "28-01-2026-9C_524-2025.json"
+   },
+   {
+    "case_number": "8C_681/2024",
+    "language": "de",
+    "decision_date": "2025-10-15",
+    "json_file": "15-10-2025-8C_681-2024.json"
+   },
+   {
+    "case_number": "8C_314/2025",
+    "language": "fr",
+    "decision_date": "2026-02-09",
+    "json_file": "09-02-2026-8C_314-2025.json"
+   },
+   {
+    "case_number": "8C_298/2025",
+    "language": "fr",
+    "decision_date": "2026-03-12",
+    "json_file": "12-03-2026-8C_298-2025.json"
+   },
+   {
+    "case_number": "8C_268/2025",
+    "language": "de",
+    "decision_date": "2025-12-17",
+    "json_file": "17-12-2025-8C_268-2025.json"
+   },
+   {
+    "case_number": "8C_537/2025",
+    "language": "de",
+    "decision_date": "2026-03-12",
+    "json_file": "12-03-2026-8C_537-2025.json"
+   },
+   {
+    "case_number": "9C_63/2025",
+    "language": "fr",
+    "decision_date": "2026-03-10",
+    "json_file": "10-03-2026-9C_63-2025.json"
+   },
+   {
+    "case_number": "8C_320/2025",
+    "language": "de",
+    "decision_date": "2025-11-12",
+    "json_file": "12-11-2025-8C_320-2025.json"
+   },
+   {
+    "case_number": "8C_536/2024",
+    "language": "de",
+    "decision_date": "2025-10-24",
+    "json_file": "24-10-2025-8C_536-2024.json"
+   },
+   {
+    "case_number": "8C_518/2025",
+    "language": "de",
+    "decision_date": "2026-03-23",
+    "json_file": "23-03-2026-8C_518-2025.json"
+   },
+   {
+    "case_number": "8C_557/2025",
+    "language": "fr",
+    "decision_date": "2026-03-10",
+    "json_file": "10-03-2026-8C_557-2025.json"
+   },
+   {
+    "case_number": "9C_59/2025",
+    "language": "de",
+    "decision_date": "2026-01-08",
+    "json_file": "08-01-2026-9C_59-2025.json"
+   },
+   {
+    "case_number": "8C_682/2024",
+    "language": "de",
+    "decision_date": "2026-01-09",
+    "json_file": "09-01-2026-8C_682-2024.json"
+   },
+   {
+    "case_number": "8C_659/2024",
+    "language": "de",
+    "decision_date": "2026-01-28",
+    "json_file": "28-01-2026-8C_659-2024.json"
+   },
+   {
+    "case_number": "8C_802/2023",
+    "language": "de",
+    "decision_date": "2026-03-27",
+    "json_file": "27-03-2026-8C_802-2023.json"
+   },
+   {
+    "case_number": "8C_286/2025",
+    "language": "de",
+    "decision_date": "2025-12-09",
+    "json_file": "09-12-2025-8C_286-2025.json"
+   },
+   {
+    "case_number": "8C_160/2025",
+    "language": "fr",
+    "decision_date": "2025-10-27",
+    "json_file": "27-10-2025-8C_160-2025.json"
+   },
+   {
+    "case_number": "8C_555/2025",
+    "language": "de",
+    "decision_date": "2026-02-10",
+    "json_file": "10-02-2026-8C_555-2025.json"
+   },
+   {
+    "case_number": "8C_434/2025",
+    "language": "de",
+    "decision_date": "2026-03-24",
+    "json_file": "24-03-2026-8C_434-2025.json"
+   },
+   {
+    "case_number": "8C_440/2025",
+    "language": "fr",
+    "decision_date": "2026-01-30",
+    "json_file": "30-01-2026-8C_440-2025.json"
+   },
+   {
+    "case_number": "8C_243/2025",
+    "language": "de",
+    "decision_date": "2026-01-29",
+    "json_file": "29-01-2026-8C_243-2025.json"
+   },
+   {
+    "case_number": "9C_229/2025",
+    "language": "de",
+    "decision_date": "2026-03-19",
+    "json_file": "19-03-2026-9C_229-2025.json"
+   },
+   {
+    "case_number": "8C_398/2025",
+    "language": "de",
+    "decision_date": "2025-11-04",
+    "json_file": "04-11-2025-8C_398-2025.json"
+   },
+   {
+    "case_number": "8C_9/2025",
+    "language": "de",
+    "decision_date": "2026-01-19",
+    "json_file": "19-01-2026-8C_9-2025.json"
+   },
+   {
+    "case_number": "9C_163/2025",
+    "language": "fr",
+    "decision_date": "2026-02-19",
+    "json_file": "19-02-2026-9C_163-2025.json"
+   },
+   {
+    "case_number": "8C_127/2025",
+    "language": "de",
+    "decision_date": "2026-02-03",
+    "json_file": "03-02-2026-8C_127-2025.json"
+   },
+   {
+    "case_number": "8C_488/2025",
+    "language": "de",
+    "decision_date": "2025-10-23",
+    "json_file": "23-10-2025-8C_488-2025.json"
+   },
+   {
+    "case_number": "8C_619/2025",
+    "language": "de",
+    "decision_date": "2025-12-02",
+    "json_file": "02-12-2025-8C_619-2025.json"
+   },
+   {
+    "case_number": "8C_103/2025",
+    "language": "de",
+    "decision_date": "2025-10-02",
+    "json_file": "02-10-2025-8C_103-2025.json"
+   },
+   {
+    "case_number": "8C_377/2025",
+    "language": "de",
+    "decision_date": "2026-02-20",
+    "json_file": "20-02-2026-8C_377-2025.json"
+   },
+   {
+    "case_number": "8C_489/2024",
+    "language": "de",
+    "decision_date": "2026-02-04",
+    "json_file": "04-02-2026-8C_489-2024.json"
+   },
+   {
+    "case_number": "8C_695/2025",
+    "language": "de",
+    "decision_date": "2026-03-11",
+    "json_file": "11-03-2026-8C_695-2025.json"
+   },
+   {
+    "case_number": "8C_572/2025",
+    "language": "de",
+    "decision_date": "2025-11-27",
+    "json_file": "27-11-2025-8C_572-2025.json"
+   },
+   {
+    "case_number": "9C_551/2025",
+    "language": "de",
+    "decision_date": "2025-11-13",
+    "json_file": "13-11-2025-9C_551-2025.json"
+   },
+   {
+    "case_number": "8C_139/2025",
+    "language": "de",
+    "decision_date": "2025-12-01",
+    "json_file": "01-12-2025-8C_139-2025.json"
+   },
+   {
+    "case_number": "8C_61/2025",
+    "language": "de",
+    "decision_date": "2025-10-09",
+    "json_file": "09-10-2025-8C_61-2025.json"
+   },
+   {
+    "case_number": "8C_76/2025",
+    "language": "de",
+    "decision_date": "2025-11-03",
+    "json_file": "03-11-2025-8C_76-2025.json"
+   },
+   {
+    "case_number": "9C_583/2025",
+    "language": "fr",
+    "decision_date": "2025-12-01",
+    "json_file": "01-12-2025-9C_583-2025.json"
+   },
+   {
+    "case_number": "8C_104/2025",
+    "language": "de",
+    "decision_date": "2025-12-11",
+    "json_file": "11-12-2025-8C_104-2025.json"
+   },
+   {
+    "case_number": "8C_719/2024",
+    "language": "de",
+    "decision_date": "2025-11-18",
+    "json_file": "18-11-2025-8C_719-2024.json"
+   },
+   {
+    "case_number": "8C_221/2025",
+    "language": "fr",
+    "decision_date": "2025-11-10",
+    "json_file": "10-11-2025-8C_221-2025.json"
+   },
+   {
+    "case_number": "8C_321/2025",
+    "language": "de",
+    "decision_date": "2025-11-20",
+    "json_file": "20-11-2025-8C_321-2025.json"
+   },
+   {
+    "case_number": "9C_183/2025",
+    "language": "fr",
+    "decision_date": "2025-11-20",
+    "json_file": "20-11-2025-9C_183-2025.json"
+   },
+   {
+    "case_number": "9C_64/2025",
+    "language": "fr",
+    "decision_date": "2025-10-15",
+    "json_file": "15-10-2025-9C_64-2025.json"
+   },
+   {
+    "case_number": "9C_358/2024",
+    "language": "fr",
+    "decision_date": "2025-11-26",
+    "json_file": "26-11-2025-9C_358-2024.json"
+   },
+   {
+    "case_number": "8C_698/2025",
+    "language": "de",
+    "decision_date": "2026-01-30",
+    "json_file": "30-01-2026-8C_698-2025.json"
+   },
+   {
+    "case_number": "8C_274/2025",
+    "language": "de",
+    "decision_date": "2026-02-12",
+    "json_file": "12-02-2026-8C_274-2025.json"
+   },
+   {
+    "case_number": "8C_604/2024",
+    "language": "de",
+    "decision_date": "2025-11-27",
+    "json_file": "27-11-2025-8C_604-2024.json"
+   },
+   {
+    "case_number": "8C_157/2025",
+    "language": "fr",
+    "decision_date": "2026-02-02",
+    "json_file": "02-02-2026-8C_157-2025.json"
+   },
+   {
+    "case_number": "8C_368/2025",
+    "language": "fr",
+    "decision_date": "2026-01-06",
+    "json_file": "06-01-2026-8C_368-2025.json"
+   },
+   {
+    "case_number": "9C_74/2025",
+    "language": "fr",
+    "decision_date": "2026-02-02",
+    "json_file": "02-02-2026-9C_74-2025.json"
+   },
+   {
+    "case_number": "8C_234/2025",
+    "language": "de",
+    "decision_date": "2026-03-12",
+    "json_file": "12-03-2026-8C_234-2025.json"
+   },
+   {
+    "case_number": "8C_141/2025",
+    "language": "de",
+    "decision_date": "2025-11-13",
+    "json_file": "13-11-2025-8C_141-2025.json"
+   },
+   {
+    "case_number": "8C_246/2025",
+    "language": "de",
+    "decision_date": "2026-03-02",
+    "json_file": "02-03-2026-8C_246-2025.json"
+   },
+   {
+    "case_number": "8C_201/2025",
+    "language": "de",
+    "decision_date": "2026-03-25",
+    "json_file": "25-03-2026-8C_201-2025.json"
+   },
+   {
+    "case_number": "8C_56/2025",
+    "language": "de",
+    "decision_date": "2026-02-09",
+    "json_file": "09-02-2026-8C_56-2025.json"
+   },
+   {
+    "case_number": "8C_617/2025",
+    "language": "de",
+    "decision_date": "2026-03-25",
+    "json_file": "25-03-2026-8C_617-2025.json"
+   },
+   {
+    "case_number": "9C_268/2025",
+    "language": "fr",
+    "decision_date": "2026-03-04",
+    "json_file": "04-03-2026-9C_268-2025.json"
+   },
+   {
+    "case_number": "8C_613/2025",
+    "language": "fr",
+    "decision_date": "2026-03-27",
+    "json_file": "27-03-2026-8C_613-2025.json"
+   },
+   {
+    "case_number": "9C_145/2025",
+    "language": "de",
+    "decision_date": "2026-03-16",
+    "json_file": "16-03-2026-9C_145-2025.json"
+   },
+   {
+    "case_number": "8C_525/2025",
+    "language": "fr",
+    "decision_date": "2026-03-17",
+    "json_file": "17-03-2026-8C_525-2025.json"
+   },
+   {
+    "case_number": "8C_704/2024",
+    "language": "de",
+    "decision_date": "2026-01-22",
+    "json_file": "22-01-2026-8C_704-2024.json"
+   },
+   {
+    "case_number": "8C_476/2025",
+    "language": "de",
+    "decision_date": "2026-02-26",
+    "json_file": "26-02-2026-8C_476-2025.json"
+   },
+   {
+    "case_number": "9C_234/2025",
+    "language": "de",
+    "decision_date": "2025-11-18",
+    "json_file": "18-11-2025-9C_234-2025.json"
+   },
+   {
+    "case_number": "9C_406/2025",
+    "language": "it",
+    "decision_date": "2025-10-28",
+    "json_file": "28-10-2025-9C_406-2025.json"
+   },
+   {
+    "case_number": "9C_471/2025",
+    "language": "fr",
+    "decision_date": "2025-11-06",
+    "json_file": "06-11-2025-9C_471-2025.json"
+   },
+   {
+    "case_number": "8C_385/2025",
+    "language": "de",
+    "decision_date": "2026-01-20",
+    "json_file": "20-01-2026-8C_385-2025.json"
+   },
+   {
+    "case_number": "8C_382/2025",
+    "language": "fr",
+    "decision_date": "2026-02-26",
+    "json_file": "26-02-2026-8C_382-2025.json"
+   },
+   {
+    "case_number": "8C_306/2025",
+    "language": "de",
+    "decision_date": "2026-02-04",
+    "json_file": "04-02-2026-8C_306-2025.json"
+   },
+   {
+    "case_number": "8C_237/2025",
+    "language": "de",
+    "decision_date": "2025-10-22",
+    "json_file": "22-10-2025-8C_237-2025.json"
+   },
+   {
+    "case_number": "8C_623/2024",
+    "language": "de",
+    "decision_date": "2025-10-16",
+    "json_file": "16-10-2025-8C_623-2024.json"
+   },
+   {
+    "case_number": "8C_803/2023",
+    "language": "de",
+    "decision_date": "2026-03-27",
+    "json_file": "27-03-2026-8C_803-2023.json"
+   },
+   {
+    "case_number": "8C_331/2025",
+    "language": "de",
+    "decision_date": "2025-12-16",
+    "json_file": "16-12-2025-8C_331-2025.json"
+   },
+   {
+    "case_number": "9C_94/2025",
+    "language": "de",
+    "decision_date": "2026-01-12",
+    "json_file": "12-01-2026-9C_94-2025.json"
+   },
+   {
+    "case_number": "9C_420/2025",
+    "language": "fr",
+    "decision_date": "2025-11-07",
+    "json_file": "07-11-2025-9C_420-2025.json"
+   },
+   {
+    "case_number": "8C_551/2025",
+    "language": "de",
+    "decision_date": "2026-03-19",
+    "json_file": "19-03-2026-8C_551-2025.json"
+   },
+   {
+    "case_number": "8C_67/2025",
+    "language": "de",
+    "decision_date": "2026-01-20",
+    "json_file": "20-01-2026-8C_67-2025.json"
+   },
+   {
+    "case_number": "8C_679/2025",
+    "language": "de",
+    "decision_date": "2026-03-17",
+    "json_file": "17-03-2026-8C_679-2025.json"
+   },
+   {
+    "case_number": "8C_327/2025",
+    "language": "de",
+    "decision_date": "2026-02-04",
+    "json_file": "04-02-2026-8C_327-2025.json"
+   },
+   {
+    "case_number": "9C_584/2025",
+    "language": "fr",
+    "decision_date": "2026-02-02",
+    "json_file": "02-02-2026-9C_584-2025.json"
+   },
+   {
+    "case_number": "8C_322/2025",
+    "language": "fr",
+    "decision_date": "2026-01-28",
+    "json_file": "28-01-2026-8C_322-2025.json"
+   },
+   {
+    "case_number": "8C_592/2025",
+    "language": "de",
+    "decision_date": "2025-12-10",
+    "json_file": "10-12-2025-8C_592-2025.json"
+   },
+   {
+    "case_number": "8C_296/2025",
+    "language": "de",
+    "decision_date": "2026-01-30",
+    "json_file": "30-01-2026-8C_296-2025.json"
+   },
+   {
+    "case_number": "8C_720/2024",
+    "language": "fr",
+    "decision_date": "2025-11-10",
+    "json_file": "10-11-2025-8C_720-2024.json"
+   },
+   {
+    "case_number": "9C_677/2025",
+    "language": "it",
+    "decision_date": "2026-02-04",
+    "json_file": "04-02-2026-9C_677-2025.json"
+   },
+   {
+    "case_number": "8C_151/2025",
+    "language": "de",
+    "decision_date": "2025-11-03",
+    "json_file": "03-11-2025-8C_151-2025.json"
+   },
+   {
+    "case_number": "8C_92/2025",
+    "language": "de",
+    "decision_date": "2025-10-29",
+    "json_file": "29-10-2025-8C_92-2025.json"
+   },
+   {
+    "case_number": "8C_315/2025",
+    "language": "de",
+    "decision_date": "2025-12-10",
+    "json_file": "10-12-2025-8C_315-2025.json"
+   },
+   {
+    "case_number": "9C_270/2024",
+    "language": "fr",
+    "decision_date": "2025-10-28",
+    "json_file": "28-10-2025-9C_270-2024.json"
+   },
+   {
+    "case_number": "8C_287/2025",
+    "language": "de",
+    "decision_date": "2026-01-28",
+    "json_file": "28-01-2026-8C_287-2025.json"
+   },
+   {
+    "case_number": "9C_592/2025",
+    "language": "it",
+    "decision_date": "2026-02-05",
+    "json_file": "05-02-2026-9C_592-2025.json"
+   },
+   {
+    "case_number": "8C_608/2025",
+    "language": "de",
+    "decision_date": "2026-03-24",
+    "json_file": "24-03-2026-8C_608-2025.json"
+   },
+   {
+    "case_number": "9C_546/2024",
+    "language": "fr",
+    "decision_date": "2025-11-10",
+    "json_file": "10-11-2025-9C_546-2024.json"
+   },
+   {
+    "case_number": "9C_497/2024",
+    "language": "fr",
+    "decision_date": "2026-03-26",
+    "json_file": "26-03-2026-9C_497-2024.json"
+   },
+   {
+    "case_number": "8C_239/2025",
+    "language": "fr",
+    "decision_date": "2026-02-27",
+    "json_file": "27-02-2026-8C_239-2025.json"
+   },
+   {
+    "case_number": "8C_86/2025",
+    "language": "fr",
+    "decision_date": "2026-01-08",
+    "json_file": "08-01-2026-8C_86-2025.json"
+   },
+   {
+    "case_number": "9C_593/2025",
+    "language": "fr",
+    "decision_date": "2026-03-03",
+    "json_file": "03-03-2026-9C_593-2025.json"
+   },
+   {
+    "case_number": "8C_500/2025",
+    "language": "de",
+    "decision_date": "2026-03-02",
+    "json_file": "02-03-2026-8C_500-2025.json"
+   },
+   {
+    "case_number": "8C_153/2025",
+    "language": "de",
+    "decision_date": "2025-10-07",
+    "json_file": "07-10-2025-8C_153-2025.json"
+   },
+   {
+    "case_number": "8C_531/2025",
+    "language": "de",
+    "decision_date": "2025-11-14",
+    "json_file": "14-11-2025-8C_531-2025.json"
+   },
+   {
+    "case_number": "8C_743/2024",
+    "language": "de",
+    "decision_date": "2025-11-10",
+    "json_file": "10-11-2025-8C_743-2024.json"
+   },
+   {
+    "case_number": "8C_656/2024",
+    "language": "de",
+    "decision_date": "2025-12-03",
+    "json_file": "03-12-2025-8C_656-2024.json"
+   },
+   {
+    "case_number": "9C_242/2025",
+    "language": "de",
+    "decision_date": "2026-01-16",
+    "json_file": "16-01-2026-9C_242-2025.json"
+   },
+   {
+    "case_number": "9C_263/2025",
+    "language": "fr",
+    "decision_date": "2026-03-04",
+    "json_file": "04-03-2026-9C_263-2025.json"
+   },
+   {
+    "case_number": "8C_313/2024",
+    "language": "de",
+    "decision_date": "2025-11-13",
+    "json_file": "13-11-2025-8C_313-2024.json"
+   },
+   {
+    "case_number": "9C_690/2024",
+    "language": "fr",
+    "decision_date": "2025-10-29",
+    "json_file": "29-10-2025-9C_690-2024.json"
+   },
+   {
+    "case_number": "8C_501/2025",
+    "language": "de",
+    "decision_date": "2026-03-26",
+    "json_file": "26-03-2026-8C_501-2025.json"
+   }
+  ],
+  "issue_marker_found": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "n_chunks": 1219
+ },
+ "q3": {
+  "rows": [
+   {
+    "case_number": "8C_178/2025",
+    "language": "fr",
+    "decision_date": "2025-07-09",
+    "json_file": "09-07-2025-8C_178-2025.json"
+   },
+   {
+    "case_number": "8C_145/2025",
+    "language": "fr",
+    "decision_date": "2025-07-28",
+    "json_file": "28-07-2025-8C_145-2025.json"
+   },
+   {
+    "case_number": "4A_106/2025",
+    "language": "de",
+    "decision_date": "2025-08-04",
+    "json_file": "04-08-2025-4A_106-2025.json"
+   },
+   {
+    "case_number": "8C_154/2025",
+    "language": "fr",
+    "decision_date": "2025-08-11",
+    "json_file": "11-08-2025-8C_154-2025.json"
+   },
+   {
+    "case_number": "8C_498/2024",
+    "language": "de",
+    "decision_date": "2025-08-12",
+    "json_file": "12-08-2025-8C_498-2024.json"
+   },
+   {
+    "case_number": "9C_581/2024",
+    "language": "fr",
+    "decision_date": "2025-08-12",
+    "json_file": "12-08-2025-9C_581-2024.json"
+   },
+   {
+    "case_number": "8C_676/2024",
+    "language": "de",
+    "decision_date": "2025-08-13",
+    "json_file": "13-08-2025-8C_676-2024.json"
+   },
+   {
+    "case_number": "8C_607/2024",
+    "language": "fr",
+    "decision_date": "2025-08-18",
+    "json_file": "18-08-2025-8C_607-2024.json"
+   },
+   {
+    "case_number": "8C_135/2025",
+    "language": "it",
+    "decision_date": "2025-08-21",
+    "json_file": "21-08-2025-8C_135-2025.json"
+   },
+   {
+    "case_number": "8C_687/2024",
+    "language": "de",
+    "decision_date": "2025-08-22",
+    "json_file": "22-08-2025-8C_687-2024.json"
+   },
+   {
+    "case_number": "8C_180/2025",
+    "language": "de",
+    "decision_date": "2025-08-25",
+    "json_file": "25-08-2025-8C_180-2025.json"
+   },
+   {
+    "case_number": "8C_241/2025",
+    "language": "de",
+    "decision_date": "2025-08-26",
+    "json_file": "26-08-2025-8C_241-2025.json"
+   },
+   {
+    "case_number": "8C_455/2025",
+    "language": "de",
+    "decision_date": "2025-08-27",
+    "json_file": "27-08-2025-8C_455-2025.json"
+   },
+   {
+    "case_number": "8C_21/2025",
+    "language": "fr",
+    "decision_date": "2025-08-28",
+    "json_file": "28-08-2025-8C_21-2025.json"
+   },
+   {
+    "case_number": "8C_44/2025",
+    "language": "de",
+    "decision_date": "2025-08-28",
+    "json_file": "28-08-2025-8C_44-2025.json"
+   },
+   {
+    "case_number": "8C_517/2024",
+    "language": "fr",
+    "decision_date": "2025-08-28",
+    "json_file": "28-08-2025-8C_517-2024.json"
+   },
+   {
+    "case_number": "8C_330/2025",
+    "language": "fr",
+    "decision_date": "2025-09-01",
+    "json_file": "01-09-2025-8C_330-2025.json"
+   },
+   {
+    "case_number": "8C_184/2025",
+    "language": "fr",
+    "decision_date": "2025-09-15",
+    "json_file": "15-09-2025-8C_184-2025.json"
+   },
+   {
+    "case_number": "8C_176/2025",
+    "language": "fr",
+    "decision_date": "2025-09-19",
+    "json_file": "19-09-2025-8C_176-2025.json"
+   },
+   {
+    "case_number": "8C_62/2025",
+    "language": "fr",
+    "decision_date": "2025-09-23",
+    "json_file": "23-09-2025-8C_62-2025.json"
+   },
+   {
+    "case_number": "8C_172/2025",
+    "language": "fr",
+    "decision_date": "2025-09-25",
+    "json_file": "25-09-2025-8C_172-2025.json"
+   },
+   {
+    "case_number": "8C_7/2025",
+    "language": "fr",
+    "decision_date": "2025-09-25",
+    "json_file": "25-09-2025-8C_7-2025.json"
+   },
+   {
+    "case_number": "8C_318/2025",
+    "language": "fr",
+    "decision_date": "2025-09-26",
+    "json_file": "26-09-2025-8C_318-2025.json"
+   }
+  ],
+  "issue_marker_found": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "n_chunks": 164
+ },
+ "test": {
+  "rows": [
+   {
+    "case_number": "8C_10/2026",
+    "language": "de",
+    "decision_date": "2026-05-01",
+    "json_file": "01-05-2026-8C_10-2026.json"
+   },
+   {
+    "case_number": "8C_103/2026",
+    "language": "de",
+    "decision_date": "2026-04-10",
+    "json_file": "10-04-2026-8C_103-2026.json"
+   },
+   {
+    "case_number": "8C_107/2026",
+    "language": "de",
+    "decision_date": "2026-04-27",
+    "json_file": "27-04-2026-8C_107-2026.json"
+   },
+   {
+    "case_number": "8C_130/2026",
+    "language": "de",
+    "decision_date": "2026-04-30",
+    "json_file": "30-04-2026-8C_130-2026.json"
+   },
+   {
+    "case_number": "8C_189/2026",
+    "language": "de",
+    "decision_date": "2026-05-28",
+    "json_file": "28-05-2026-8C_189-2026.json"
+   },
+   {
+    "case_number": "8C_201/2026",
+    "language": "de",
+    "decision_date": "2026-05-19",
+    "json_file": "19-05-2026-8C_201-2026.json"
+   },
+   {
+    "case_number": "8C_208/2026",
+    "language": "de",
+    "decision_date": "2026-04-29",
+    "json_file": "29-04-2026-8C_208-2026.json"
+   },
+   {
+    "case_number": "8C_255/2025",
+    "language": "de",
+    "decision_date": "2026-05-19",
+    "json_file": "19-05-2026-8C_255-2025.json"
+   },
+   {
+    "case_number": "8C_261/2025",
+    "language": "de",
+    "decision_date": "2026-04-28",
+    "json_file": "28-04-2026-8C_261-2025.json"
+   },
+   {
+    "case_number": "8C_281/2025",
+    "language": "de",
+    "decision_date": "2026-04-07",
+    "json_file": "07-04-2026-8C_281-2025.json"
+   },
+   {
+    "case_number": "8C_3/2026",
+    "language": "de",
+    "decision_date": "2026-05-07",
+    "json_file": "07-05-2026-8C_3-2026.json"
+   },
+   {
+    "case_number": "8C_347/2025",
+    "language": "fr",
+    "decision_date": "2026-04-07",
+    "json_file": "07-04-2026-8C_347-2025.json"
+   },
+   {
+    "case_number": "8C_395/2025",
+    "language": "de",
+    "decision_date": "2026-04-02",
+    "json_file": "02-04-2026-8C_395-2025.json"
+   },
+   {
+    "case_number": "8C_431/2025",
+    "language": "fr",
+    "decision_date": "2026-04-20",
+    "json_file": "20-04-2026-8C_431-2025.json"
+   },
+   {
+    "case_number": "8C_444/2025",
+    "language": "de",
+    "decision_date": "2026-04-27",
+    "json_file": "27-04-2026-8C_444-2025.json"
+   },
+   {
+    "case_number": "8C_453/2025",
+    "language": "de",
+    "decision_date": "2026-04-27",
+    "json_file": "27-04-2026-8C_453-2025.json"
+   },
+   {
+    "case_number": "8C_454/2025",
+    "language": "fr",
+    "decision_date": "2026-04-16",
+    "json_file": "16-04-2026-8C_454-2025.json"
+   },
+   {
+    "case_number": "8C_460/2025",
+    "language": "de",
+    "decision_date": "2026-05-07",
+    "json_file": "07-05-2026-8C_460-2025.json"
+   },
+   {
+    "case_number": "8C_480/2025",
+    "language": "de",
+    "decision_date": "2026-04-01",
+    "json_file": "01-04-2026-8C_480-2025.json"
+   },
+   {
+    "case_number": "8C_482/2025",
+    "language": "de",
+    "decision_date": "2026-04-01",
+    "json_file": "01-04-2026-8C_482-2025.json"
+   },
+   {
+    "case_number": "8C_484/2025",
+    "language": "de",
+    "decision_date": "2026-05-11",
+    "json_file": "11-05-2026-8C_484-2025.json"
+   },
+   {
+    "case_number": "8C_503/2024",
+    "language": "de",
+    "decision_date": "2026-04-30",
+    "json_file": "30-04-2026-8C_503-2024.json"
+   },
+   {
+    "case_number": "8C_526/2025",
+    "language": "de",
+    "decision_date": "2026-05-26",
+    "json_file": "26-05-2026-8C_526-2025.json"
+   },
+   {
+    "case_number": "8C_554/2025",
+    "language": "de",
+    "decision_date": "2026-05-08",
+    "json_file": "08-05-2026-8C_554-2025.json"
+   },
+   {
+    "case_number": "8C_559/2025",
+    "language": "de",
+    "decision_date": "2026-06-12",
+    "json_file": "12-06-2026-8C_559-2025.json"
+   },
+   {
+    "case_number": "8C_563/2025",
+    "language": "de",
+    "decision_date": "2026-05-20",
+    "json_file": "20-05-2026-8C_563-2025.json"
+   },
+   {
+    "case_number": "8C_590/2025",
+    "language": "de",
+    "decision_date": "2026-05-04",
+    "json_file": "04-05-2026-8C_590-2025.json"
+   },
+   {
+    "case_number": "8C_602/2025",
+    "language": "fr",
+    "decision_date": "2026-05-15",
+    "json_file": "15-05-2026-8C_602-2025.json"
+   },
+   {
+    "case_number": "8C_672/2025",
+    "language": "fr",
+    "decision_date": "2026-05-28",
+    "json_file": "28-05-2026-8C_672-2025.json"
+   },
+   {
+    "case_number": "8C_688/2025",
+    "language": "de",
+    "decision_date": "2026-04-16",
+    "json_file": "16-04-2026-8C_688-2025.json"
+   },
+   {
+    "case_number": "8C_700/2025",
+    "language": "de",
+    "decision_date": "2026-06-02",
+    "json_file": "02-06-2026-8C_700-2025.json"
+   },
+   {
+    "case_number": "8C_705/2025",
+    "language": "de",
+    "decision_date": "2026-05-20",
+    "json_file": "20-05-2026-8C_705-2025.json"
+   },
+   {
+    "case_number": "8C_72/2026",
+    "language": "de",
+    "decision_date": "2026-04-29",
+    "json_file": "29-04-2026-8C_72-2026.json"
+   },
+   {
+    "case_number": "8C_724/2025",
+    "language": "de",
+    "decision_date": "2026-04-16",
+    "json_file": "16-04-2026-8C_724-2025.json"
+   },
+   {
+    "case_number": "8C_727/2024",
+    "language": "de",
+    "decision_date": "2026-05-19",
+    "json_file": "19-05-2026-8C_727-2024.json"
+   },
+   {
+    "case_number": "8C_729/2025",
+    "language": "de",
+    "decision_date": "2026-04-07",
+    "json_file": "07-04-2026-8C_729-2025.json"
+   },
+   {
+    "case_number": "8C_732/2025",
+    "language": "fr",
+    "decision_date": "2026-05-27",
+    "json_file": "27-05-2026-8C_732-2025.json"
+   },
+   {
+    "case_number": "8C_753/2025",
+    "language": "de",
+    "decision_date": "2026-04-14",
+    "json_file": "14-04-2026-8C_753-2025.json"
+   },
+   {
+    "case_number": "9C_104/2026",
+    "language": "fr",
+    "decision_date": "2026-05-13",
+    "json_file": "13-05-2026-9C_104-2026.json"
+   },
+   {
+    "case_number": "9C_110/2026",
+    "language": "de",
+    "decision_date": "2026-04-08",
+    "json_file": "08-04-2026-9C_110-2026.json"
+   },
+   {
+    "case_number": "9C_111/2026",
+    "language": "fr",
+    "decision_date": "2026-06-12",
+    "json_file": "12-06-2026-9C_111-2026.json"
+   },
+   {
+    "case_number": "9C_137/2025",
+    "language": "de",
+    "decision_date": "2026-05-07",
+    "json_file": "07-05-2026-9C_137-2025.json"
+   },
+   {
+    "case_number": "9C_16/2026",
+    "language": "fr",
+    "decision_date": "2026-04-22",
+    "json_file": "22-04-2026-9C_16-2026.json"
+   },
+   {
+    "case_number": "9C_166/2025",
+    "language": "fr",
+    "decision_date": "2026-05-05",
+    "json_file": "05-05-2026-9C_166-2025.json"
+   },
+   {
+    "case_number": "9C_173/2025",
+    "language": "fr",
+    "decision_date": "2026-05-04",
+    "json_file": "04-05-2026-9C_173-2025.json"
+   },
+   {
+    "case_number": "9C_192/2025",
+    "language": "fr",
+    "decision_date": "2026-04-07",
+    "json_file": "07-04-2026-9C_192-2025.json"
+   },
+   {
+    "case_number": "9C_213/2025",
+    "language": "de",
+    "decision_date": "2026-05-12",
+    "json_file": "12-05-2026-9C_213-2025.json"
+   },
+   {
+    "case_number": "9C_219/2025",
+    "language": "de",
+    "decision_date": "2026-04-24",
+    "json_file": "24-04-2026-9C_219-2025.json"
+   },
+   {
+    "case_number": "9C_230/2025",
+    "language": "fr",
+    "decision_date": "2026-04-15",
+    "json_file": "15-04-2026-9C_230-2025.json"
+   },
+   {
+    "case_number": "9C_241/2025",
+    "language": "de",
+    "decision_date": "2026-05-11",
+    "json_file": "11-05-2026-9C_241-2025.json"
+   },
+   {
+    "case_number": "9C_246/2026",
+    "language": "fr",
+    "decision_date": "2026-05-28",
+    "json_file": "28-05-2026-9C_246-2026.json"
+   },
+   {
+    "case_number": "9C_247/2025",
+    "language": "fr",
+    "decision_date": "2026-05-01",
+    "json_file": "01-05-2026-9C_247-2025.json"
+   },
+   {
+    "case_number": "9C_29/2026",
+    "language": "fr",
+    "decision_date": "2026-05-28",
+    "json_file": "28-05-2026-9C_29-2026.json"
+   },
+   {
+    "case_number": "9C_305/2025",
+    "language": "de",
+    "decision_date": "2026-05-01",
+    "json_file": "01-05-2026-9C_305-2025.json"
+   },
+   {
+    "case_number": "9C_309/2025",
+    "language": "de",
+    "decision_date": "2026-05-07",
+    "json_file": "07-05-2026-9C_309-2025.json"
+   },
+   {
+    "case_number": "9C_336/2025",
+    "language": "fr",
+    "decision_date": "2026-05-12",
+    "json_file": "12-05-2026-9C_336-2025.json"
+   },
+   {
+    "case_number": "9C_355/2025",
+    "language": "fr",
+    "decision_date": "2026-04-01",
+    "json_file": "01-04-2026-9C_355-2025.json"
+   },
+   {
+    "case_number": "9C_366/2025",
+    "language": "fr",
+    "decision_date": "2026-05-15",
+    "json_file": "15-05-2026-9C_366-2025.json"
+   },
+   {
+    "case_number": "9C_368/2025",
+    "language": "fr",
+    "decision_date": "2026-05-07",
+    "json_file": "07-05-2026-9C_368-2025.json"
+   },
+   {
+    "case_number": "9C_375/2025",
+    "language": "de",
+    "decision_date": "2026-05-27",
+    "json_file": "27-05-2026-9C_375-2025.json"
+   },
+   {
+    "case_number": "9C_597/2025",
+    "language": "de",
+    "decision_date": "2026-04-09",
+    "json_file": "09-04-2026-9C_597-2025.json"
+   },
+   {
+    "case_number": "9C_619/2025",
+    "language": "de",
+    "decision_date": "2026-04-10",
+    "json_file": "10-04-2026-9C_619-2025.json"
+   },
+   {
+    "case_number": "9C_683/2024",
+    "language": "fr",
+    "decision_date": "2026-06-08",
+    "json_file": "08-06-2026-9C_683-2024.json"
+   },
+   {
+    "case_number": "9C_78/2026",
+    "language": "fr",
+    "decision_date": "2026-06-02",
+    "json_file": "02-06-2026-9C_78-2026.json"
+   },
+   {
+    "case_number": "9C_8/2026",
+    "language": "fr",
+    "decision_date": "2026-05-15",
+    "json_file": "15-05-2026-9C_8-2026.json"
+   },
+   {
+    "case_number": "9C_85/2025",
+    "language": "de",
+    "decision_date": "2026-04-02",
+    "json_file": "02-04-2026-9C_85-2025.json"
+   },
+   {
+    "case_number": "9C_91/2026",
+    "language": "fr",
+    "decision_date": "2026-05-11",
+    "json_file": "11-05-2026-9C_91-2026.json"
+   },
+   {
+    "case_number": "9C_98/2026",
+    "language": "fr",
+    "decision_date": "2026-05-12",
+    "json_file": "12-05-2026-9C_98-2026.json"
+   },
+   {
+    "case_number": "8C_119/2025",
+    "language": "de",
+    "decision_date": "2026-04-02",
+    "json_file": "02-04-2026-8C_119-2025.json"
+   },
+   {
+    "case_number": "8C_137/2025",
+    "language": "fr",
+    "decision_date": "2026-04-08",
+    "json_file": "08-04-2026-8C_137-2025.json"
+   },
+   {
+    "case_number": "8C_184/2026",
+    "language": "de",
+    "decision_date": "2026-06-05",
+    "json_file": "05-06-2026-8C_184-2026.json"
+   },
+   {
+    "case_number": "8C_213/2025",
+    "language": "de",
+    "decision_date": "2026-05-06",
+    "json_file": "06-05-2026-8C_213-2025.json"
+   },
+   {
+    "case_number": "8C_256/2025",
+    "language": "fr",
+    "decision_date": "2026-05-04",
+    "json_file": "04-05-2026-8C_256-2025.json"
+   },
+   {
+    "case_number": "8C_27/2026",
+    "language": "fr",
+    "decision_date": "2026-05-20",
+    "json_file": "20-05-2026-8C_27-2026.json"
+   },
+   {
+    "case_number": "8C_307/2025",
+    "language": "fr",
+    "decision_date": "2026-04-08",
+    "json_file": "08-04-2026-8C_307-2025.json"
+   },
+   {
+    "case_number": "8C_340/2025",
+    "language": "fr",
+    "decision_date": "2026-04-16",
+    "json_file": "16-04-2026-8C_340-2025.json"
+   },
+   {
+    "case_number": "8C_344/2025",
+    "language": "fr",
+    "decision_date": "2026-05-21",
+    "json_file": "21-05-2026-8C_344-2025.json"
+   },
+   {
+    "case_number": "8C_349/2025",
+    "language": "fr",
+    "decision_date": "2026-04-28",
+    "json_file": "28-04-2026-8C_349-2025.json"
+   },
+   {
+    "case_number": "8C_419/2025",
+    "language": "fr",
+    "decision_date": "2026-04-08",
+    "json_file": "08-04-2026-8C_419-2025.json"
+   },
+   {
+    "case_number": "8C_441/2025",
+    "language": "de",
+    "decision_date": "2026-04-22",
+    "json_file": "22-04-2026-8C_441-2025.json"
+   },
+   {
+    "case_number": "8C_442/2025",
+    "language": "de",
+    "decision_date": "2026-04-22",
+    "json_file": "22-04-2026-8C_442-2025.json"
+   },
+   {
+    "case_number": "8C_448/2025",
+    "language": "de",
+    "decision_date": "2026-04-16",
+    "json_file": "16-04-2026-8C_448-2025.json"
+   },
+   {
+    "case_number": "8C_459/2025",
+    "language": "de",
+    "decision_date": "2026-04-15",
+    "json_file": "15-04-2026-8C_459-2025.json"
+   },
+   {
+    "case_number": "8C_470/2025",
+    "language": "de",
+    "decision_date": "2026-04-30",
+    "json_file": "30-04-2026-8C_470-2025.json"
+   },
+   {
+    "case_number": "8C_493/2025",
+    "language": "de",
+    "decision_date": "2026-04-02",
+    "json_file": "02-04-2026-8C_493-2025.json"
+   },
+   {
+    "case_number": "8C_516/2025",
+    "language": "de",
+    "decision_date": "2026-04-27",
+    "json_file": "27-04-2026-8C_516-2025.json"
+   },
+   {
+    "case_number": "8C_552/2025",
+    "language": "fr",
+    "decision_date": "2026-04-08",
+    "json_file": "08-04-2026-8C_552-2025.json"
+   },
+   {
+    "case_number": "8C_571/2025",
+    "language": "de",
+    "decision_date": "2026-05-19",
+    "json_file": "19-05-2026-8C_571-2025.json"
+   },
+   {
+    "case_number": "8C_580/2025",
+    "language": "fr",
+    "decision_date": "2026-05-01",
+    "json_file": "01-05-2026-8C_580-2025.json"
+   },
+   {
+    "case_number": "8C_654/2024",
+    "language": "fr",
+    "decision_date": "2026-05-11",
+    "json_file": "11-05-2026-8C_654-2024.json"
+   },
+   {
+    "case_number": "8C_657/2025",
+    "language": "fr",
+    "decision_date": "2026-04-14",
+    "json_file": "14-04-2026-8C_657-2025.json"
+   },
+   {
+    "case_number": "8C_66/2026",
+    "language": "de",
+    "decision_date": "2026-05-21",
+    "json_file": "21-05-2026-8C_66-2026.json"
+   },
+   {
+    "case_number": "8C_681/2025",
+    "language": "fr",
+    "decision_date": "2026-05-15",
+    "json_file": "15-05-2026-8C_681-2025.json"
+   },
+   {
+    "case_number": "8C_686/2025",
+    "language": "de",
+    "decision_date": "2026-05-20",
+    "json_file": "20-05-2026-8C_686-2025.json"
+   },
+   {
+    "case_number": "8C_689/2025",
+    "language": "fr",
+    "decision_date": "2026-04-30",
+    "json_file": "30-04-2026-8C_689-2025.json"
+   },
+   {
+    "case_number": "8C_703/2025",
+    "language": "de",
+    "decision_date": "2026-05-05",
+    "json_file": "05-05-2026-8C_703-2025.json"
+   },
+   {
+    "case_number": "8C_718/2025",
+    "language": "fr",
+    "decision_date": "2026-05-04",
+    "json_file": "04-05-2026-8C_718-2025.json"
+   },
+   {
+    "case_number": "8C_739/2024",
+    "language": "de",
+    "decision_date": "2026-04-09",
+    "json_file": "09-04-2026-8C_739-2024.json"
+   }
+  ],
+  "issue_marker_found": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   false,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "n_chunks": 535
+ },
+ "summary": {
+  "rows": [
+   {
+    "case_number": "4A_106/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "4A_106/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_129/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_129/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_135/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_135/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_145/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_145/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_154/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_154/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_172/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_172/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_176/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_176/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_177/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_177/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_178/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_178/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_179/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_179/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_180/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_180/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_184/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_184/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_185/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_185/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_21/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_21/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_223/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_223/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_224/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_224/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_241/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_241/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_275/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_275/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_311/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_311/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_313/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_313/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_314/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_314/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_318/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_318/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_330/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_330/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_334/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_334/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_348/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_348/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_351/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_351/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_356/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_356/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_366/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_366/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_368/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_368/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_399/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_399/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_44/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_44/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_450/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_450/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_455/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_455/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_458/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_458/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_498/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_498/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_508/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_508/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_517/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_517/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_525/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_525/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_531/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_531/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_535/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_535/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_607/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_607/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_613/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_613/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_626/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_626/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_62/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_62/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_656/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_656/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_676/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_676/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_687/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_687/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_719/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_719/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_720/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_720/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_72/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_72/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_78/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_78/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "8C_7/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "8C_7/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "9C_382/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "9C_382/2025",
+    "lang": "fr"
+   },
+   {
+    "case_number": "9C_581/2024",
+    "lang": "de"
+   },
+   {
+    "case_number": "9C_581/2024",
+    "lang": "fr"
+   },
+   {
+    "case_number": "9C_65/2025",
+    "lang": "de"
+   },
+   {
+    "case_number": "9C_65/2025",
+    "lang": "fr"
+   }
+  ]
+ }
+}

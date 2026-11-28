@@ -11,11 +11,13 @@ C.load_env()
 
 from langfuse import get_client  # noqa: E402  (after load_env, so the SDK sees the credentials)
 
+from judge_prompts import JUDGE_PROMPTS  # noqa: E402
 from prompts import CLASSIFY_PROMPTS, PROMPTS  # noqa: E402
 
 PROMPT_SETS = [  # (prompt texts, Langfuse names, commit message for a new version)
     (PROMPTS, C.PROMPT_NAMES, "relevance triage v1: zero-shot, legal question vs fact assessment"),
     (CLASSIFY_PROMPTS, C.CLASSIFY_PROMPT_NAMES, "classify v1: yes/no with reasons for/against, if in doubt yes"),
+    (JUDGE_PROMPTS, C.JUDGE_PROMPT_NAMES, "judge v1: grounded in picked rulings + Suva summaries; own_legal_point + verdict"),
 ]
 
 
