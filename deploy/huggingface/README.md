@@ -19,7 +19,11 @@ in the Space last until it restarts or goes to sleep; nothing is written back.
 
 ## Redeploy
 
-After committing new code or a new `results/` snapshot:
+Every push to `main` that touches `src/`, `judgements/`, `results/`, `pyproject.toml`, `uv.lock`,
+`LICENSE` or this folder redeploys the Space through
+[`.github/workflows/deploy-hf.yml`](../../.github/workflows/deploy-hf.yml), which runs `deploy.sh`
+with the repo secret `HF_TOKEN` (a Hugging Face write token). It can also be started by hand from
+the Actions tab. To deploy from your own machine instead:
 
 ```bash
 deploy/huggingface/deploy.sh                       # from the repo root; needs `hf auth login` and `gh`
