@@ -23,7 +23,6 @@ KINDS = {
     "summarize": ("suva.summarize", "summarize_decision"),
     "passages": ("suva.summarize.pipeline", "passage_check"),   # after a lawyer's save (see save_summary)
     "lessons": ("suva.summarize.lessons", "scan_decision"),   # started by the server after a summary edit
-    "intent": ("suva.summarize.intent", "learn"),   # after a save with an instruction or a reason
 }
 
 
@@ -71,8 +70,8 @@ class Jobs:
     def submit(self, kind: str, decision_id: str, case_number: str | None, **kwargs) -> dict:
         with self._lock:
             for j in self._jobs.values():  # one live job per (kind, decision)
-                # a running scan may already have read the edits, so a new edit needs a new scan
-                live = ("queued",) if kind in ("lessons", "intent") else ("queued", "running")
+                # a running lessons scan may already have read the edits, so a new edit needs a new scan
+                live = ("queued",) if kind == "lessons" else ("queued", "running")
                 if j["kind"] == kind and j["decision_id"] == decision_id and j["status"] in live:
                     return dict(j)
             jid = f"j{next(self._ids)}"
