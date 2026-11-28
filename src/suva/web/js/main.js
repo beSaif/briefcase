@@ -25,7 +25,6 @@ const NAV = [
   ["inbox", "#/", "nav_inbox", "list"],
   ["validation", "#/validation", "nav_validation", "chart"],
   ["log", "#/log", "nav_log", "log"],
-  ["search", "#/search", "nav_search", "search"],
   ["game", "#/game", "nav_game", "pair"],
   ["arch", "#/architecture", "nav_arch", "arch"],
 ];

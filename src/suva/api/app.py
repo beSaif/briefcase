@@ -71,8 +71,6 @@ class SummaryIn(BaseModel):
     text: str
     approve: bool = False
     base_updated_at: str | None = None
-    instruction: str = Field("", max_length=1000)   # for Apertus to apply to the saved text ("more formal")
-    reason: str = Field("", max_length=1000)        # why the lawyer changed it
 
 
 class StatusIn(BaseModel):
@@ -414,8 +412,7 @@ def create_app(job_workers: int = 2) -> FastAPI:
         if old and old["status"] == "generated" and "ai_draft" not in meta:
             meta["ai_draft"] = {"title": old["title"], "text": old["text"], "model": old.get("model"),
                                 "created_at": old.get("updated_at")}
-        instruction, reason = body.instruction.strip(), body.reason.strip()
-        status = "approved" if body.approve and not instruction else "edited"   # Apertus's revision is still to read
+        status = "approved" if body.approve else "edited"
         # the stored checks describe the old text: check the lawyer's text again (deterministic, no LLM)
         try:
             from ..summarize.pipeline import recheck
@@ -424,13 +421,12 @@ def create_app(job_workers: int = 2) -> FastAPI:
             meta = {k: v for k, v in meta.items() if k not in ("checks", "verification")}
         store.upsert_summary(c, did, lang, title=body.title.strip(), text=body.text.strip(), status=status,
                              model=(old or {}).get("model") or "", meta=meta)
-        fid = store.add_feedback(c, did, "summary_edit", {
+        store.add_feedback(c, did, "summary_edit", {
             "lang": lang, "status": status,
             "before": {"title": old["title"], "text": old["text"], "status": old["status"]} if old else None,
             "after": {"title": body.title.strip(), "text": body.text.strip()},
-            **({"instruction": instruction} if instruction else {}), **({"reason": reason} if reason else {}),
         })
-        if status == "approved":
+        if body.approve:
             store.add_feedback(c, did, "summary_approve", {"lang": lang})
         reindex(c, [did])
         out = summaries_of(c, did)[lang]
@@ -439,15 +435,8 @@ def create_app(job_workers: int = 2) -> FastAPI:
             out["passage_job"] = jobs.submit("passages", did, store.row(c, "SELECT case_number FROM decisions "
                                                                            "WHERE id=?", (did,))["case_number"],
                                              langs=[lang])
-        changed = bool(old) and old["text"].strip() != body.text.strip()
-        if changed:   # look for lessons in the edit (background)
+        if old and old["text"].strip() != body.text.strip():   # look for lessons in the edit (background)
             out["lessons_job"] = jobs.submit("lessons", did, d["case_number"])
-        out["edit_fid"] = fid
-        # what the lawyer meant: with Apertus also read from the edit alone, without it only from their words
-        if old and (instruction or reason or (changed and modules()["summarize"])):
-            from ..summarize import intent
-            intent.open_intent(c, fid, did, lang, instruction, reason)
-            out["intent_job"] = jobs.submit("intent", did, d["case_number"])
         return out
 
     @app.post("/api/decisions/{did}/summaries/{lang}/status")
@@ -724,51 +713,6 @@ def create_app(job_workers: int = 2) -> FastAPI:
         c.commit()
         store.add_feedback(c, f["id"], "lesson_manual", {"lid": lid, "lang": lang, "now": {"old": lb["old"], "new": lb["new"]}})
         return lesson_rows(c, "WHERE l.lid=?", (lid,))[0]
-
-    def intent_out(c: sqlite3.Connection, it: dict) -> dict:
-        out = {**it, "base": _json(it.get("base"), None), "revised": _json(it.get("revised"), None),
-               "undone": bool(it.get("undone"))}
-        out["lesson"] = lesson_rows(c, "WHERE l.lid=?", (it["lid"],))[0] if it.get("lid") else None
-        cur = summaries_of(c, it["id"]).get(it["lang"])
-        # the revision can be undone while the summary still is Apertus's revision
-        out["can_undo"] = bool(out["revised"] and not out["undone"] and cur
-                               and cur["text"].strip() == out["revised"]["text"].strip())
-        return out
-
-    @app.get("/api/edits/{fid}/intent")
-    def edit_intent(fid: int) -> dict:
-        """What Apertus understood from a save: the intention, the why, its revision, the lesson proposed."""
-        c = db()
-        it = store.row(c, "SELECT * FROM intents WHERE fid=?", (fid,))
-        if not it:
-            raise HTTPException(404, "no intent for this edit")
-        return intent_out(c, it)
-
-    @app.post("/api/edits/{fid}/intent/undo")
-    def edit_intent_undo(fid: int) -> dict:
-        """Back to the text the lawyer saved, before Apertus applied their instruction."""
-        c = db()
-        it = store.row(c, "SELECT * FROM intents WHERE fid=?", (fid,))
-        if not it:
-            raise HTTPException(404, "no intent for this edit")
-        o = intent_out(c, it)
-        if not o["can_undo"]:
-            raise HTTPException(409, "the summary is no longer Apertus's revision")
-        cur = summaries_of(c, it["id"])[it["lang"]]
-        meta = dict(cur["meta"])
-        try:
-            from ..summarize.pipeline import recheck
-            meta = recheck(c, it["id"], it["lang"], o["base"]["text"], meta)
-        except ImportError:
-            meta = {k: v for k, v in meta.items() if k not in ("checks", "verification")}
-        store.upsert_summary(c, it["id"], it["lang"], title=o["base"].get("title") or "", text=o["base"]["text"],
-                             status="edited", model=cur.get("model") or "", meta=meta)
-        c.execute("UPDATE intents SET undone=1, updated_at=? WHERE fid=?", (store.now(), fid))
-        c.commit()
-        store.add_feedback(c, it["id"], "summary_revise_undo", {"lang": it["lang"], "fid": fid})
-        reindex(c, [it["id"]])
-        return {**intent_out(c, store.row(c, "SELECT * FROM intents WHERE fid=?", (fid,))),
-                "summary": summaries_of(c, it["id"])[it["lang"]]}
 
     @app.get("/api/lessons")
     def lessons_list() -> dict:

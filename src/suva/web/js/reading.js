@@ -38,10 +38,9 @@ export function mount(root) {
   counts[2].classList.add("muted"); counts[3].classList.add("muted"); counts[4].classList.add("key");
   const eyebrow = h("p", { class: "rd-eyebrow", text: t("rd_eyebrow") });
   const matter = h("p", { class: "rd-matter" });
-  const showBtn = h("a", { class: "btn-pill primary big", href: "#/" });
+  const showBtn = h("a", { class: "btn-pill primary big", href: "#/validation" });
   const doneBox = h("div", { class: "rd-done", hidden: true, "aria-live": "polite" },
     matter, showBtn, h("button", { type: "button", class: "rd-again", text: t("rd_again"), onclick: () => play() }));
-  const skip = h("a", { class: "rd-skip", href: "#/", text: t("rd_skip") });
 
   add(root, h("div", { class: "rd" },
     h("a", { class: "rd-logo", href: "#/start", "aria-label": "Briefcase" },
@@ -53,7 +52,7 @@ export function mount(root) {
         h("p", { class: "rd-period", text: t("rd_period") }),
         h("div", { class: "rd-bar" }, bar),
         h("ol", { class: "rd-steps" }, steps),
-        doneBox, skip))));
+        doneBox))));
 
   // The real counts, from the same list the inbox shows (and now cached for it).
   const data = loadList(defaultPool()).then((list) => {
@@ -84,10 +83,9 @@ export function mount(root) {
     const done = p >= 6;
     eyebrow.textContent = t(done ? "rd_done" : "rd_eyebrow");
     doneBox.hidden = !done;
-    skip.hidden = done;
     if (done) {
       matter.replaceChildren(h("mark", { text: num(n.high) }), " " + t("rd_matter"));
-      showBtn.textContent = t("rd_show", { k: num(n.high) });
+      showBtn.textContent = t("rd_show");
     }
   }
 

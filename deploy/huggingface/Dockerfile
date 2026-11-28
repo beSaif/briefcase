@@ -1,8 +1,8 @@
 # Briefcase on a Hugging Face Docker Space (deploy/huggingface/deploy.sh stages and uploads it).
 # Self-contained: code, results/ snapshot and the decisions (the two release zips) are in the Space repo.
 # The SQLite DB is built at image build time, so the Space starts instantly.  HF runs the container as
-# uid 1000 and expects the app on port 7860.  No LLM key: the UI serves the committed snapshot; set
-# LLM_NAME / LLM_BASE_URL / LLM_API_KEY as Space secrets only if new triage or summaries should run.
+# uid 1000 and expects the app on port 7860.  The model is set up at runtime through the Space secrets
+# LLM_NAME / LLM_BASE_URL / LLM_API_KEY (see README.md), never baked into the image.
 FROM ghcr.io/astral-sh/uv:0.12.17 AS uv
 
 FROM python:3.13-slim-bookworm
