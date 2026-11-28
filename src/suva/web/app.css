@@ -1255,3 +1255,79 @@ button.rv-n:hover { background: var(--cognac-dark); }
 .tip-row { display: flex; align-items: center; gap: 6px; }
 .tip-sw { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
 .val-stat.key .val-stat-n b { color: var(--ink); }
+
+/* ------------------------------------------------------------ Lawyer or Apertus? (game.js)
+   Two briefs side by side on paper; the floating bar holds the choice. The one loud moment is the
+   reveal: the highlighter runs over the Suva lawyer's name. */
+.game { max-width: 1240px; margin: 0 auto; }
+.gm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.gm-head .view-h { margin: 0; }
+.gm-lead { margin: 10px 0 28px; text-wrap: pretty; }
+.gm-status { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 18px; }
+.gm-marks { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.gm-mk { width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; background: var(--line); transition: background-color .3s, transform .3s cubic-bezier(.3,1.4,.5,1); }
+.gm-mk.gm-now { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); transform: scale(1.15); }
+.gm-mk.gm-right { background: var(--cognac); }
+.gm-mk.gm-wrong { background: transparent; box-shadow: inset 0 0 0 2px #cfc6bb; }
+.gm-count { display: inline-flex; gap: 14px; font-size: 16px; font-weight: 600; }
+.gm-count .muted { font-weight: 500; }
+.gm-case { scroll-margin-top: calc(var(--hdr) + 56px); display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; font-size: 17px; }
+.gm-subject { color: var(--muted); min-width: 0; }
+.gm-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.gm-sheet { background: var(--panel); border: 1.5px solid var(--line); border-radius: 20px; padding: 26px 34px 30px; transition: border-color .25s; }
+.gm-sheet.picked { border-color: var(--ink); }
+.gm-sheet-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin-bottom: 14px; font: 600 15px/1.3 var(--sans); }
+.gm-side { color: var(--muted); }
+.gm-ai { color: var(--ink-2); padding: 3px 0; }
+.gm-mark { color: var(--ink); padding: 3px 8px; margin-left: -8px; border-radius: 4px; background: linear-gradient(var(--marker), var(--marker)) no-repeat left / 100% 100%;
+  animation: gm-swipe .55s cubic-bezier(.65, 0, .35, 1) both .1s; }
+@keyframes gm-swipe { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
+.gm-text { font: 18px/1.72 var(--serif); color: var(--ink); overflow-wrap: break-word; }
+.gm-text p { margin: 0 0 1em; }
+.gm-text p:last-child { margin-bottom: 0; }
+.gm-pair.shown .gm-sheet:not(.picked) .gm-text { color: var(--ink-2); }
+
+.gm-bar { position: sticky; bottom: 16px; z-index: 5; margin: 24px auto 8px; box-sizing: border-box; padding: 10px 10px 10px 26px; border-radius: 34px;
+  background: rgba(255, 255, 255, .96); box-shadow: 0 -1px 0 var(--line), 0 14px 36px rgba(58, 26, 11, .12);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.gm-ask { font-size: 18px; }
+.gm-btns { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
+.gm-pick { min-width: 132px; }
+.gm-pick:hover { background: var(--ink); color: #fff; }
+.gm-verdict { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; }
+.gm-verdict-ic { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.gm-verdict-ic .ic { width: 18px; height: 18px; stroke-width: 2.6; }
+.gm-verdict.ok .gm-verdict-ic { background: var(--cognac); color: #fff; }
+.gm-verdict.no .gm-verdict-ic { background: var(--line-2); color: var(--ink-2); }
+.gm-keys { text-align: center; margin: 6px 0 0; }
+
+.gm-end { max-width: 760px; margin: 8px auto 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.gm-final { font-size: 64px; line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.gm-recap { list-style: none; margin: 22px 0 6px; padding: 6px 0; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; }
+.gm-recap li { display: grid; grid-template-columns: 28px 7.6em minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 11px 22px; border-top: 1px solid var(--line-2); }
+.gm-recap li:first-child { border-top: 0; }
+.gm-recap .gm-subject { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gm-recap-ic { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; }
+.gm-recap-ic .ic { width: 14px; height: 14px; stroke-width: 2.6; }
+.gm-recap li.ok .gm-recap-ic { background: var(--cognac); color: #fff; }
+.gm-recap li.no .gm-recap-ic { background: var(--line-2); color: var(--muted); }
+.gm-end .gm-next { margin-top: 14px; }
+.gm-note { max-width: 60ch; margin: 10px 0 0; }
+
+@media (max-width: 900px) {
+  .gm-pair { grid-template-columns: minmax(0, 1fr); }
+  .gm-sheet { padding: 22px 22px 24px; }
+  .gm-text { font-size: 17px; }
+  .gm-final { font-size: 48px; }
+  .gm-recap li { grid-template-columns: 24px 7.6em minmax(0, 1fr); padding: 10px 16px; }
+  .gm-recap li > :last-child { display: none; }
+  .gm-bar { padding: 12px 14px 14px 18px; }
+  /* the floating Ask Apertus case sits at the bottom right: keep the buttons clear of it */
+  .gm-bar .gm-btns { width: calc(100% - 76px); flex-wrap: nowrap; }
+  .gm-bar .gm-pick { flex: 1 1 0; min-width: 0; }
+  .gm-keys { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-mark { animation: none; }
+  .gm-mk, .gm-sheet { transition: none; }
+}

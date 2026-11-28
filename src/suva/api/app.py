@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .. import config, examples, store
+from .. import config, examples, game, store
 from . import exports, original
 from .jobs import Jobs, available
 
@@ -575,6 +575,18 @@ def create_app(job_workers: int = 2) -> FastAPI:
                 "curve": curve,
             })
         return {"pool": pool, "quarters": out}
+
+    # ------------------------------------------------------------ Lawyer or Apertus? (the guessing game)
+    @app.get("/api/game")
+    def game_rounds() -> dict:
+        """Rulings with Suva's brief and the held-out Apertus brief (results/game_rounds.json)."""
+        c = db()
+        rounds = []
+        for r in game.load():
+            d = store.row(c, "SELECT id, title, decision_date FROM decisions WHERE case_number=? "
+                             "ORDER BY decision_date DESC LIMIT 1", (r["case_number"],)) or {}
+            rounds.append(r | {"id": d.get("id"), "title": d.get("title"), "decision_date": d.get("decision_date")})
+        return {"rounds": rounds}
 
     # ------------------------------------------------------------ Ask Apertus (questions about the rulings)
     @app.post("/api/chat")

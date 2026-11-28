@@ -152,3 +152,14 @@ def test_chat_greeting_needs_no_model(client):
     assert r.status_code == 200
     done = [_json.loads(x) for x in r.text.splitlines() if x.strip()][-1]
     assert done["type"] == "done" and done["answer"].startswith("Hallo!") and done["cites"] == []
+
+
+def test_game_rounds(client):
+    """Lawyer or Apertus?: every round has Suva's brief and a different Apertus brief in the same language."""
+    rounds = client.get("/api/game").json()["rounds"]
+    assert rounds, "results/game_rounds.json is empty: run python -m suva.game"
+    for r in rounds:
+        assert r["case_number"] and r["author"] and r["briefs"]
+        for lang, b in r["briefs"].items():
+            assert lang in ("de", "fr")
+            assert b["suva"].strip() and b["apertus"].strip() and b["suva"] != b["apertus"]

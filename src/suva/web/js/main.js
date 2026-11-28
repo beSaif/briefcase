@@ -13,6 +13,7 @@ import * as done from "./done.js";
 import * as reading from "./reading.js";
 import * as review from "./review.js";
 import * as chat from "./chat.js";
+import * as game from "./game.js";
 
 const header = document.getElementById("top");
 const view = document.getElementById("view");
@@ -24,6 +25,7 @@ const NAV = [
   ["validation", "#/validation", "nav_validation", "chart"],
   ["log", "#/log", "nav_log", "log"],
   ["search", "#/search", "nav_search", "search"],
+  ["game", "#/game", "nav_game", "pair"],
 ];
 
 function parseHash() {
@@ -34,11 +36,11 @@ function parseHash() {
   if (parts[0] === "add") return { name: "search", params: { q: params.case || "" } };   // the old add page
   if (parts[0] === "d" && parts[1]) return { name: "decision", params: { ...params, id: decodeURIComponent(parts[1]) } };
   if (parts[0] === "review" && parts[1]) return { name: "review", params: { ...params, id: decodeURIComponent(parts[1]) } };
-  const name = { search: "search", validation: "validation", log: "log", start: "start", done: "done", reading: "reading" }[parts[0]] || "inbox";
+  const name = { search: "search", validation: "validation", log: "log", start: "start", done: "done", reading: "reading", game: "game" }[parts[0]] || "inbox";
   return { name, params };
 }
 
-const VIEWS = { inbox, decision, search, validation, log, start, done, reading, review };
+const VIEWS = { inbox, decision, search, validation, log, start, done, reading, review, game };
 
 let lastHash = location.hash;
 function route() {
