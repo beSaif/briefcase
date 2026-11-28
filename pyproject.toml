@@ -16,8 +16,22 @@ dependencies = [
     "scikit-learn>=1.5",
 ]
 
+[project.optional-dependencies]
+# relevance pack (suva.relevance): bge-m3 passage matching to Suva's picks. Without it the app still serves the
+# committed results/relevance.jsonl; only new passage matching needs it.
+relevance = ["torch>=2.6", "sentence-transformers>=5.0"]
+
 [dependency-groups]
 dev = ["pytest>=8"]
+
+# CPU-only torch wheels on Linux (Docker / HF Space): no CUDA libraries in the image. macOS keeps the default build (MPS).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [project.scripts]
 bger-crawl = "bger.crawl:main"

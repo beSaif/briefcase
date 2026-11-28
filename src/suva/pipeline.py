@@ -1,4 +1,4 @@
-"""End-to-end run (`suva run`): DB -> triage -> top-N summaries -> results/ snapshot -> where the UI is.
+"""End-to-end run (`suva run`): DB -> triage -> relevance pack -> top-N summaries -> results/ snapshot -> where the UI is.
 
     suva run                                   # q2-2026-decided, top 10, needs LLM_API_KEY
     suva run --pool q2-2026 --top 30
@@ -127,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="no batch LLM stages: DB + committed results/ snapshot only (automatic without "
                          "LLM_API_KEY); with --serve, the UI's own jobs still use the LLM when a key is set")
     ap.add_argument("--skip-triage", action="store_true", help="keep the stored triage scores")
+    ap.add_argument("--skip-relevance", action="store_true", help="keep the stored relevance-pack scores")
     ap.add_argument("--skip-summaries", action="store_true", help="do not generate summaries")
     ap.add_argument("--no-export", action="store_true", help="do not rewrite results/*.jsonl at the end")
     ap.add_argument("--serve", action="store_true", help="start the review UI when done")
@@ -173,6 +174,17 @@ def main(argv: list[str] | None = None) -> int:
         from . import triage
         if triage.main(["--pool", a.pool]):
             failed.append("triage")
+    _done(t)
+
+    # 2b. relevance pack (suva relevance), the second score behind the UI's method toggle: legal-point card +
+    #     grounded judge for the gated rulings; artifacts are kept in the relevance table, so re-runs only read new ones
+    t = _step("2b", f"relevance pack {a.pool}")
+    if offline or a.skip_relevance:
+        print("   skipped (stored relevance scores are used)")
+    else:
+        from . import relevance
+        if relevance.main(["--pool", a.pool]):
+            failed.append("relevance")
     _done(t)
 
     # 3. summaries (suva summarize) for the N best-scored decisions; stored ones are kept

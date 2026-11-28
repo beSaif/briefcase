@@ -148,6 +148,22 @@ uv run suva triage --help; uv run suva summarize --help   # the stages on their 
 uv run suva triage --fit-only                    # refit var/triage_model.json only (no LLM, no rows written)
 ```
 
+**Relevance pack** (the second score, behind the *Briefcase · Relevance pack* toggle in the list and the ruling view).
+It scores the gated rulings: social-insurance chambers 8C/9C, accident or disability insurance, decided on the merits.
+- **Legal-point card:** Apertus records how the court reasoned (refines a rule, or only applies settled law; full or arbitrariness review).
+- **Grounded judge:** Apertus compares the ruling with the closest rulings Suva picked, and their Suva summaries, found by bge-m3 passage matching.
+- **Score:** a small logistic model on those signals.
+
+Held out on Suva's lists, ordering within accident rulings improves from AUC 0.50 (rules) to 0.73–0.75, against 0.61–0.69 for the triage score.
+The ruling view shows the card, the judge's reason, the closest Suva pick, and the matching consideration marked in the original.
+How it was found: [`analysis/relevance_learning/`](analysis/relevance_learning/README.md).
+
+```bash
+uv sync --extra relevance                        # torch + sentence-transformers (bge-m3); not needed to serve results/
+uv run suva relevance                            # train (held out per quarter) + both Q2 pools -> results/relevance*.{jsonl,json}
+uv run suva relevance --no-llm                   # re-score from the stored cards / judge answers, no Apertus calls
+```
+
 **Docker** (port 8080 on the host; `data/` is mounted read-only, the DB is built at the first start):
 
 ```bash

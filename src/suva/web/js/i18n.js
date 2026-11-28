@@ -696,6 +696,56 @@ export function setLang(l) {
 }
 document.documentElement.lang = lang;
 
+// Relevance pack (second scoring method, suva.relevance): the method toggle and its assessment.
+const RELEVANCE = {
+  en: {
+    method: "Method", method_triage: "Briefcase", method_relevance: "Relevance pack",
+    method_triage_tip: "Apertus decides from the ruling, Suva's base rates and a statistical estimate.",
+    method_relevance_tip: "How the court reasoned (legal-point card) and how the ruling compares with Suva's own picks (grounded judge).",
+    rel_outside: "Outside the relevance gate", rel_outside_hint: "The relevance pack only scores social-insurance rulings on the merits (8C/9C, accident or disability insurance).",
+    rel_legal_q: "Legal question", rel_rule: "Rule the court states", rel_judge: "Compared with Suva's picks", rel_closest: "Closest Suva pick: {c}",
+    rel_match: "Matching consideration {n}", rel_match_tip: "Mark the consideration that matched {c} in the original ruling",
+    rel_held_out: "Held out: scored by a model that never saw this quarter's labels.",
+    ca_interpret: "Court interprets a rule", ca_refine: "Court refines a rule", ca_extend: "Court extends a rule to a new case",
+    ca_confirm_disputed: "Court confirms a disputed rule", ca_apply_to_facts: "Court only applies settled law to the facts",
+    ca_arbitrariness_only: "Court only reviews the facts for arbitrariness", ca_depart: "Court departs from its practice", ca_procedural: "Procedural question only",
+    sr_full: "Full legal review", sr_arbitrariness: "Arbitrariness review", sr_mixed: "Mixed review",
+    vd_new_aspect: "New aspect vs Suva's picks", vd_departure: "Departs from Suva's picks", vd_applied: "Applies the same rule as Suva's picks",
+    vd_different_issue: "Different issue from Suva's picks",
+  },
+  de: {
+    method: "Methode", method_triage: "Briefcase", method_relevance: "Relevanzpaket",
+    method_triage_tip: "Apertus entscheidet aus dem Urteil, den Quoten der Suva und einer statistischen Schätzung.",
+    method_relevance_tip: "Wie das Gericht argumentiert (Karteikarte) und wie sich das Urteil zu den von der Suva aufgenommenen Urteilen verhält (Richterin).",
+    rel_outside: "Ausserhalb des Relevanz-Filters", rel_outside_hint: "Das Relevanzpaket bewertet nur Sozialversicherungsurteile in der Sache (8C/9C, Unfall- oder Invalidenversicherung).",
+    rel_legal_q: "Rechtsfrage", rel_rule: "Rechtssatz des Gerichts", rel_judge: "Im Vergleich mit Suva-Urteilen", rel_closest: "Nächstes Suva-Urteil: {c}",
+    rel_match: "Passende Erwägung {n}", rel_match_tip: "Die zu {c} passende Erwägung im Originalurteil markieren",
+    rel_held_out: "Zurückgehalten: bewertet von einem Modell, das die Liste dieses Quartals nie gesehen hat.",
+    ca_interpret: "Gericht legt eine Regel aus", ca_refine: "Gericht präzisiert eine Regel", ca_extend: "Gericht überträgt eine Regel auf einen neuen Fall",
+    ca_confirm_disputed: "Gericht bestätigt eine bestrittene Regel", ca_apply_to_facts: "Gericht wendet gefestigte Regeln auf den Sachverhalt an",
+    ca_arbitrariness_only: "Gericht prüft nur auf Willkür", ca_depart: "Gericht ändert seine Praxis", ca_procedural: "Nur Verfahrensfrage",
+    sr_full: "Volle Rechtskontrolle", sr_arbitrariness: "Willkürprüfung", sr_mixed: "Gemischte Prüfung",
+    vd_new_aspect: "Neuer Aspekt ggü. Suva-Urteilen", vd_departure: "Weicht von Suva-Urteilen ab", vd_applied: "Wendet dieselbe Regel an wie Suva-Urteile",
+    vd_different_issue: "Andere Rechtsfrage als Suva-Urteile",
+  },
+  fr: {
+    method: "Méthode", method_triage: "Briefcase", method_relevance: "Paquet pertinence",
+    method_triage_tip: "Apertus décide à partir de l'arrêt, des taux de la Suva et d'une estimation statistique.",
+    method_relevance_tip: "Comment le Tribunal raisonne (fiche juridique) et comment l'arrêt se situe par rapport aux arrêts retenus par la Suva (juge).",
+    rel_outside: "Hors du filtre de pertinence", rel_outside_hint: "Le paquet pertinence n'évalue que les arrêts d'assurances sociales sur le fond (8C/9C, assurance-accidents ou invalidité).",
+    rel_legal_q: "Question de droit", rel_rule: "Règle posée par le Tribunal", rel_judge: "Par rapport aux arrêts de la Suva", rel_closest: "Arrêt Suva le plus proche : {c}",
+    rel_match: "Considérant correspondant {n}", rel_match_tip: "Marquer dans l'arrêt original le considérant qui correspond à {c}",
+    rel_held_out: "Hors échantillon : évalué par un modèle qui n'a jamais vu la liste de ce trimestre.",
+    ca_interpret: "Le Tribunal interprète une règle", ca_refine: "Le Tribunal précise une règle", ca_extend: "Le Tribunal applique une règle à un cas nouveau",
+    ca_confirm_disputed: "Le Tribunal confirme une règle contestée", ca_apply_to_facts: "Le Tribunal applique une jurisprudence établie aux faits",
+    ca_arbitrariness_only: "Le Tribunal n'examine que l'arbitraire", ca_depart: "Le Tribunal change sa pratique", ca_procedural: "Question de procédure seulement",
+    sr_full: "Plein examen en droit", sr_arbitrariness: "Examen sous l'angle de l'arbitraire", sr_mixed: "Examen mixte",
+    vd_new_aspect: "Aspect nouveau par rapport à la Suva", vd_departure: "S'écarte des arrêts de la Suva", vd_applied: "Applique la même règle que les arrêts de la Suva",
+    vd_different_issue: "Autre question que les arrêts de la Suva",
+  },
+};
+for (const l of Object.keys(RELEVANCE)) Object.assign(DICT[l], RELEVANCE[l]);
+
 export function t(key, vars) {
   let s = DICT[lang][key] ?? DICT.en[key] ?? DICT.de[key] ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));

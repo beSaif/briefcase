@@ -1210,3 +1210,11 @@ button.rv-n:hover { background: var(--cognac-dark); }
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .btn-pill.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
 .btn-pill.dark:hover { background: #000; }
+
+/* relevance pack: method toggle (list + decision view) and its assessment */
+.method-seg[hidden] { display: none; }
+.filters-main .method-seg { margin-right: 4px; }
+.hero-pills .method-seg { margin-left: auto; }
+.rel-why .rel-line { margin: 6px 0 0; }
+.rel-why .rel-pick { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px; }
+.rel-why .rel-mark { padding: 0; }

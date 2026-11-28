@@ -128,11 +128,14 @@ SELECT d.id, d.case_number, d.decision_date, d.published_date, d.chamber, d.subj
        d.language, d.starred, d.source, d.url,
        t.score, t.band, t.llm_score, t.rule_score, substr(t.explanation_de, 1, 400) AS explanation_de,
        substr(t.explanation_fr, 1, 400) AS explanation_fr,
+       rl.score AS rel_score, rl.band AS rel_band, rl.in_list AS rel_in_list, rl.verdict AS rel_verdict,
+       rl.court_action AS rel_court_action,
        o.relevant AS override, sde.status AS summary_de, sfr.status AS summary_fr,
        coalesce(sde.created_at, sfr.created_at) AS summary_created,
        (l.decision_id IS NOT NULL) AS labelled, (e.decision_id IS NOT NULL) AS example
 FROM {src}
 LEFT JOIN triage t ON t.id = d.id
+LEFT JOIN relevance rl ON rl.id = d.id
 LEFT JOIN overrides o ON o.id = d.id
 LEFT JOIN summaries sde ON sde.id = d.id AND sde.lang = 'de'
 LEFT JOIN summaries sfr ON sfr.id = d.id AND sfr.lang = 'fr'
@@ -163,6 +166,16 @@ def ranked(items: list[dict]) -> list[dict]:
     return sorted(items, key=lambda r: (r["score"] is None, -(r["score"] or 0), -(r["rule_score"] or 0)))
 
 
+def relevance_meta(c: sqlite3.Connection) -> dict:
+    """Which scoring methods have rows, plus the relevance pack's held-out headline (results/relevance_eval.json)."""
+    n = c.execute("SELECT count(*) FROM relevance").fetchone()[0]
+    ev = _json((config.RESULTS_DIR / "relevance_eval.json").read_text(encoding="utf-8")
+               if (config.RESULTS_DIR / "relevance_eval.json").exists() else None, {})
+    held = {q: {k: v.get("relevance", {}).get(k) for k in ("auc_uv", "top30", "list_f2")} | {"positives": v.get("positives")}
+            for q, v in (ev.get("held_out") or {}).items()}
+    return {"triage": True, "relevance": {"available": n > 0, "rows": n, "held_out": held, "q2": ev.get("q2")}}
+
+
 def decision_or_404(c: sqlite3.Connection, did: str) -> dict:
     d = store.row(c, "SELECT * FROM decisions WHERE id=?", (did,))
     if not d:
@@ -180,6 +193,7 @@ def summaries_of(c: sqlite3.Connection, did: str) -> dict[str, dict]:
 
 def data_version(c: sqlite3.Connection) -> str:
     r = c.execute("""SELECT (SELECT count(*) FROM triage), (SELECT max(updated_at) FROM triage),
+                            (SELECT count(*) FROM relevance), (SELECT max(updated_at) FROM relevance),
                             (SELECT count(*) FROM summaries), (SELECT max(updated_at) FROM summaries),
                             (SELECT count(*) FROM overrides), (SELECT max(updated_at) FROM overrides),
                             (SELECT count(*) FROM decisions)""").fetchone()
@@ -323,6 +337,7 @@ def create_app(job_workers: int = 2) -> FastAPI:
             "pools": pools, "default_pool": DEFAULT_POOL, "counts": counts, "version": data_version(c),
             "llm": {"configured": bool(config.LLM_API_KEY), "model": config.LLM_NAME},
             "modules": modules(),
+            "methods": relevance_meta(c),
             "jobs_active": sum(1 for j in jobs.list() if j["status"] in ("queued", "running")),
         }
 
@@ -342,6 +357,10 @@ def create_app(job_workers: int = 2) -> FastAPI:
         t = store.row(c, "SELECT * FROM triage WHERE id=?", (did,))
         if t:
             t["signals"] = _json(t.get("signals"), [])
+        rel = store.row(c, "SELECT * FROM relevance WHERE id=?", (did,))
+        if rel:
+            for k, dflt in (("card", {}), ("judge", {}), ("evidence", [])):
+                rel[k] = _json(rel.get(k), dflt)
         ex = store.row(c, "SELECT * FROM examples WHERE case_number=?", (d["case_number"],))
         if any(d.get(k) for k in ("facts", "considerations", "dispositive")):
             d["full_text"] = None  # the UI renders the sections; don't ship the text twice
@@ -349,6 +368,7 @@ def create_app(job_workers: int = 2) -> FastAPI:
             "decision": d,
             "pools": [r["pool"] for r in store.rows(c, "SELECT pool FROM decision_pools WHERE id=?", (did,))],
             "triage": t,
+            "relevance": rel,
             "override": store.row(c, "SELECT * FROM overrides WHERE id=?", (did,)),
             "summaries": summaries_of(c, did),
             "example": ex,

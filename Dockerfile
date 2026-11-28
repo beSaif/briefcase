@@ -21,10 +21,10 @@ COPY pyproject.toml uv.lock ./
 # playwright (+ greenlet, pyee) is only used by the one-off crawler (bger.crawl), never at runtime
 ARG UV_SKIP="--no-install-package playwright --no-install-package greenlet --no-install-package pyee"
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-install-project $UV_SKIP
+    uv sync --locked --no-dev --no-install-project --extra relevance $UV_SKIP
 COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev $UV_SKIP \
+    uv sync --locked --no-dev --extra relevance $UV_SKIP \
  && find /app/.venv -depth -type d -name tests -path "*/site-packages/*" -exec rm -rf {} + \
  && find /app/.venv -name "*.pyx" -o -name "*.pxd" -o -name "*.c" | xargs -r rm -f
 
@@ -37,6 +37,10 @@ LABEL org.opencontainers.image.title="suva-bger" \
 RUN useradd --uid 10001 --gid 0 --no-create-home --home-dir /app suva
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
+# relevance pack: bge-m3 (passage matching to Suva's picks) baked into the image; the Hub is offline at runtime
+ENV HF_HOME=/app/hf-cache
+RUN /app/.venv/bin/python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('BAAI/bge-m3')" \
+ && chown -R 10001:0 /app/hf-cache && chmod -R g=u /app/hf-cache
 COPY src ./src
 COPY judgements ./judgements
 COPY results ./results
@@ -48,7 +52,8 @@ RUN python -m compileall -q src \
 ENV PATH=/app/.venv/bin:$PATH \
     SUVA_ROOT=/app \
     PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    HF_HUB_OFFLINE=1
 USER 10001:0
 VOLUME ["/app/var"]
 EXPOSE 8000

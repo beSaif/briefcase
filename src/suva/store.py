@@ -62,13 +62,29 @@ CREATE TABLE IF NOT EXISTS lesson_scans(  -- summary_edit feedback rows already 
 CREATE TABLE IF NOT EXISTS examples(
   case_number TEXT PRIMARY KEY, decision_id TEXT, title TEXT, text_de TEXT, text_fr TEXT,
   author TEXT, link TEXT, source_file TEXT);
+CREATE TABLE IF NOT EXISTS relevance(       -- relevance pack (suva.relevance): rules + legal-point card + grounded judge
+  id TEXT PRIMARY KEY,
+  score REAL,               -- 100 x P(Suva picks it), held out for the labelled quarters
+  band TEXT,                -- 'high' (on the list, >= 50) | 'medium' (on the list) | 'low'
+  in_list INTEGER,          -- rule flag (UV/MV, or IV not dismissed) or score >= the model's cut-off
+  area TEXT, outcome TEXT,  -- gate facts: 'UV/MV' | 'IV'; dismissed | upheld | partly_upheld | other
+  verdict TEXT, own_legal_point INTEGER,      -- judge: new_aspect | departure | applied | different_issue
+  court_action TEXT, standard_of_review TEXT, -- card: what the court did with the rule, and how far it reviewed
+  legal_question TEXT, rule_stated TEXT, judge_reason TEXT,
+  closest_pick TEXT, closest_pick_id TEXT,    -- the Suva pick whose reasoning is closest (passage matching)
+  query_passage TEXT, anchor_passage TEXT,    -- consideration labels of the matched pair, e.g. 'E. 4.2'
+  card TEXT, judge TEXT, evidence TEXT,       -- JSON: full card, full judge answer, top matches with both passages
+  model TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS labels(
   raw TEXT PRIMARY KEY, case_number TEXT, quarter TEXT, created TEXT, decision_id TEXT);
 CREATE VIRTUAL TABLE IF NOT EXISTS search_fts USING fts5(
   id UNINDEXED, case_number, title, body, tokenize='unicode61 remove_diacritics 2');
 """
 
-RESULT_TABLES = ("triage", "summaries", "overrides", "feedback", "lessons", "lesson_scans")
+RESULT_TABLES = ("triage", "summaries", "overrides", "feedback", "lessons", "lesson_scans", "relevance")
+RELEVANCE_COLS = ("id", "score", "band", "in_list", "area", "outcome", "verdict", "own_legal_point", "court_action",
+                  "standard_of_review", "legal_question", "rule_stated", "judge_reason", "closest_pick", "closest_pick_id",
+                  "query_passage", "anchor_passage", "card", "judge", "evidence", "model", "updated_at")
 
 
 def now() -> str:
@@ -204,6 +220,19 @@ def upsert_triage(c: sqlite3.Connection, id: str, *, score: float, band: str, ru
     c.execute("INSERT OR REPLACE INTO triage VALUES(?,?,?,?,?,?,?,?,?,?)",
               (id, score, band, rule_score, llm_score, explanation_de, explanation_fr,
                json.dumps(signals or [], ensure_ascii=False), model, now()))
+    if commit:
+        c.commit()
+
+
+def upsert_relevance(c: sqlite3.Connection, row: dict, commit: bool = True) -> None:
+    """One relevance-pack row; card / judge / evidence may be dicts or lists (stored as JSON)."""
+    vals = {k: row.get(k) for k in RELEVANCE_COLS}
+    for k in ("card", "judge", "evidence"):
+        if not isinstance(vals[k], (str, type(None))):
+            vals[k] = json.dumps(vals[k], ensure_ascii=False)
+    vals["updated_at"] = vals["updated_at"] or now()
+    c.execute(f"INSERT OR REPLACE INTO relevance({','.join(RELEVANCE_COLS)}) VALUES({','.join('?' * len(RELEVANCE_COLS))})",
+              [vals[k] for k in RELEVANCE_COLS])
     if commit:
         c.commit()
 

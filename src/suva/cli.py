@@ -2,6 +2,7 @@
 
   suva db init|export|import|fts      build / snapshot the SQLite store
   suva triage ...                     relevance scoring        (suva.triage.main)
+  suva relevance ...                  relevance pack: cards + judge, the second score (suva.relevance.main)
   suva summarize ...                  DE + FR summaries        (suva.summarize.main)
   suva serve ...                      web UI + API             (suva.api.main)
   suva run ...                        end-to-end pipeline      (suva.pipeline.main)
@@ -11,7 +12,7 @@ from __future__ import annotations
 import importlib
 import sys
 
-STAGES = {"triage": "suva.triage", "summarize": "suva.summarize", "serve": "suva.api", "run": "suva.pipeline"}
+STAGES = {"triage": "suva.triage", "relevance": "suva.relevance", "summarize": "suva.summarize", "serve": "suva.api", "run": "suva.pipeline"}
 
 
 def _db(argv: list[str]) -> int:

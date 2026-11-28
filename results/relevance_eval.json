@@ -1,0 +1,119 @@
+{
+ "generated": "2026-11-28T11:20:39+00:00",
+ "model": "relevance-v1",
+ "fits": {
+  "2025 Q4": {
+   "n": 124,
+   "n_pos": 31,
+   "cut": 0.9428,
+   "cv_f2": 0.7713,
+   "weights": {
+    "is_uv": 1.302,
+    "iv_not_dismissed": 0.623,
+    "card_rule_work": 0.26,
+    "card_fact_only": -0.296,
+    "card_full_review": 0.156,
+    "card_insured_wins": 0.072,
+    "own_legal_point": -0.148,
+    "v_new_aspect": -0.026,
+    "v_departure": -0.045,
+    "v_applied": -0.448,
+    "v_different_issue": -0.21
+   }
+  },
+  "2026 Q1": {
+   "n": 96,
+   "n_pos": 28,
+   "cut": 0.2556,
+   "cv_f2": 0.7478,
+   "weights": {
+    "is_uv": 1.184,
+    "iv_not_dismissed": -0.113,
+    "card_rule_work": 0.592,
+    "card_fact_only": 0.322,
+    "card_full_review": 0.458,
+    "card_insured_wins": -0.122,
+    "own_legal_point": -0.2,
+    "v_new_aspect": 0.345,
+    "v_departure": 0.169,
+    "v_applied": -0.385,
+    "v_different_issue": 0.0
+   }
+  },
+  "all": {
+   "n": 220,
+   "n_pos": 59,
+   "cut": 0.367,
+   "cv_f2": 0.7457,
+   "weights": {
+    "is_uv": 1.208,
+    "iv_not_dismissed": 0.342,
+    "card_rule_work": 0.328,
+    "card_fact_only": 0.025,
+    "card_full_review": 0.323,
+    "card_insured_wins": 0.013,
+    "own_legal_point": -0.149,
+    "v_new_aspect": 0.084,
+    "v_departure": -0.007,
+    "v_applied": -0.509,
+    "v_different_issue": -0.215
+   }
+  }
+ },
+ "held_out": {
+  "2025 Q4": {
+   "n": 96,
+   "positives": 28,
+   "relevance": {
+    "auc": 0.8482142857142857,
+    "auc_uv": 0.75,
+    "auc_iv": 0.594758064516129,
+    "top30": 20,
+    "list_f2": 0.6954,
+    "list_recall": 0.75,
+    "list_flagged": 39
+   },
+   "triage": {
+    "auc": 0.8093487394957983,
+    "auc_uv": 0.6916666666666667,
+    "auc_iv": 0.4838709677419355,
+    "top30": 20,
+    "list_f2": 0.7092,
+    "list_recall": 0.7143,
+    "list_flagged": 29
+   }
+  },
+  "2026 Q1": {
+   "n": 124,
+   "positives": 31,
+   "relevance": {
+    "auc": 0.7851196670135275,
+    "auc_uv": 0.7256728778467909,
+    "auc_iv": 0.46875,
+    "top30": 19,
+    "list_f2": 0.7143,
+    "list_recall": 0.9677,
+    "list_flagged": 86
+   },
+   "triage": {
+    "auc": 0.7672563302115851,
+    "auc_uv": 0.6086956521739131,
+    "auc_iv": 0.5026041666666666,
+    "top30": 17,
+    "list_f2": 0.6906,
+    "list_recall": 0.8065,
+    "list_flagged": 57
+   }
+  }
+ },
+ "q2": {
+  "n": 98,
+  "in_list": 62,
+  "verdicts": {
+   "new_aspect": 9,
+   "departure": 5,
+   "applied": 82,
+   "different_issue": 1
+  }
+ }
+}

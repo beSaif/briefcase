@@ -17,12 +17,16 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never \
 # playwright (+ greenlet, pyee) is only used by the one-off crawler, never at runtime
 ARG UV_SKIP="--no-install-package playwright --no-install-package greenlet --no-install-package pyee"
 COPY --chown=user pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev --no-install-project $UV_SKIP
+RUN uv sync --locked --no-dev --no-install-project --extra relevance $UV_SKIP
 COPY --chown=user src ./src
 COPY --chown=user judgements ./judgements
 COPY --chown=user results ./results
 COPY --chown=user LICENSE ./
-RUN uv sync --locked --no-dev $UV_SKIP
+RUN uv sync --locked --no-dev --extra relevance $UV_SKIP
+# relevance pack: bge-m3 (passage matching to Suva's picks) baked into the image; the Hub is offline at runtime
+ENV HF_HOME=/home/user/app/hf-cache
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('BAAI/bge-m3')"
+ENV HF_HUB_OFFLINE=1
 # the data and pages zips of one GitHub release (deploy.sh puts exactly one pair in the Space)
 COPY --chown=user suva-*.zip /tmp/
 RUN for z in /tmp/suva-*.zip; do python -m zipfile -e "$z" . || exit 1; done \
