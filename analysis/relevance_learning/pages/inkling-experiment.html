@@ -1,0 +1,291 @@
+<title>Inkling Embedding Experiment</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column telling a before/after story; each claim gets one hand-drawn figure, numbers in mono. */
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --fg: #1b2330;
+  --muted: #5b6676;
+  --line: #d5dbe3;
+  --accent: #0f6e73;      /* run 2 / what works */
+  --warn: #b4520f;        /* run 1 / what failed */
+  --accent-soft: #e2f0f0;
+  --warn-soft: #f8e9dd;
+  --font-display: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161c; --panel: #1a2029; --fg: #e6ebf1; --muted: #9aa6b5; --line: #2f3946;
+  --accent: #4fb8bd; --warn: #ec9a5c; --accent-soft: #163338; --warn-soft: #3a2719; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161c; --panel: #1a2029; --fg: #e6ebf1; --muted: #9aa6b5; --line: #2f3946;
+  --accent: #4fb8bd; --warn: #ec9a5c; --accent-soft: #163338; --warn-soft: #3a2719; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 860px; margin: 0 auto; padding-block: 48px 72px; display: grid; gap: 56px; }
+header { display: grid; gap: 14px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 0; font-weight: 700; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-size: 24px; line-height: 1.25; margin: 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { font-size: 18px; color: var(--muted); }
+section { display: grid; gap: 16px; min-width: 0; }
+.step { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+.step.r1 { color: var(--warn); }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; }
+figure svg { display: block; width: 100%; height: auto; min-width: 600px; color: var(--fg); font-family: var(--font-body); }
+figcaption { font-size: 14px; color: var(--muted); max-width: 72ch; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; min-width: 0; }
+.tile .k { font-size: 13px; color: var(--muted); }
+.tile .v { font-family: var(--font-mono); font-size: 15px; font-variant-numeric: tabular-nums; }
+.tile .v b { color: var(--accent); font-size: 22px; font-weight: 500; }
+.tile .v s { color: var(--warn); text-decoration-thickness: 1px; }
+.verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.verdict div { border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; min-width: 0; }
+.good { background: var(--accent-soft); }
+.bad { background: var(--warn-soft); }
+.verdict strong { font-family: var(--font-display); font-size: 16px; }
+.verdict span { font-size: 14px; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 68ch; }
+table { border-collapse: collapse; font-size: 14px; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 13px; }
+td.num { text-align: right; font-family: var(--font-mono); }
+td.mono, .mono { font-family: var(--font-mono); font-size: .9em; }
+.tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.tablewrap table { min-width: 620px; }
+.foot { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">Suva × HackApertus · nearest-neighbour hypothesis · Nov 2026</div>
+    <h1>Inkling embedding experiment</h1>
+    <p class="lede">The question: when a new Federal Supreme Court ruling comes in, does it look like one Suva already selected? We tried this twice. The first run compared the wrong parts of the texts and mostly measured format. The second run compares the court's legal reasoning paragraph by paragraph, and now produces matches a lawyer can check.</p>
+    <div class="tiles" aria-label="Run 1 versus run 2">
+      <div class="tile"><span class="k">Picked rulings ever chosen as a match</span><span class="v"><s>7</s> → <b>46</b> of 55</span></div>
+      <div class="tile"><span class="k">Matches taken by the 3 most popular</span><span class="v"><s>94%</s> → <b>17%</b></span></div>
+      <div class="tile"><span class="k">Two models pick the same match</span><span class="v"><s>3%</s> → <b>47%</b></span></div>
+      <div class="tile"><span class="k">Match cites the same article</span><span class="v"><b>50</b> of 98</span></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="step">In one paragraph</div>
+    <h2>How the matching works</h2>
+    <p>A model turns each piece of text into a list of numbers, an embedding, so that texts with similar meaning get similar numbers. Comparing two embeddings gives a closeness score. We used Inkling-2-Mini, a large language model, on a rented Hugging Face GPU, and bge-m3, a dedicated multilingual embedding model, on a laptop as a cross-check. If both models point a new ruling at the same picked ruling, that match is more likely to reflect real content.</p>
+  </section>
+
+  <section>
+    <div class="step r1">Run 1 · what we compared</div>
+    <h2>The first run used the parts of a ruling that carry the least law</h2>
+    <p>Each new ruling went in as header, facts and operative part, and was compared with Suva's short written summaries. The considerations, where the court discusses which article applies and how it reads it, were not included.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 800 170" role="img" aria-label="Anatomy of a ruling: run 1 used header, facts and operative part; the considerations, where the legal interpretation happens, were left out.">
+        <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--warn)" stroke-width="2" opacity=".55"/></pattern></defs>
+        <rect x="10" y="40" width="70" height="54" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+        <rect x="80" y="40" width="150" height="54" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+        <rect x="230" y="40" width="500" height="54" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <rect x="730" y="40" width="60" height="54" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+        <g font-size="12.5" font-weight="600" fill="currentColor" text-anchor="middle">
+          <text x="45" y="72">Header</text><text x="155" y="72">Facts</text>
+          <text x="480" y="66">Considerations</text><text x="480" y="84" font-weight="400" font-size="11.5">Art. 20 Abs. 2ter UVG · Wortlaut · Materialien · BGE 148 V 419 · Praxis</text>
+          <text x="760" y="66">Opera-</text><text x="760" y="82">tive part</text>
+        </g>
+        <g font-size="11.5" fill="var(--muted)" text-anchor="middle">
+          <text x="45" y="116">court, judges,</text><text x="45" y="131">lawyers</text>
+          <text x="155" y="116">what happened</text><text x="155" y="131">to one person</text>
+          <text x="480" y="116">which law, how it is read, what changes</text>
+          <text x="760" y="116">dismissed /</text><text x="760" y="131">upheld, costs</text>
+        </g>
+        <g font-size="11.5" font-weight="600"><text x="10" y="26" fill="var(--warn)">run 1 used these three parts</text><text x="230" y="26" fill="var(--accent)">run 2 uses this part only</text></g>
+        <text x="480" y="156" font-size="11.5" fill="var(--muted)" text-anchor="middle">widths roughly as in a typical ruling: the considerations are most of the text and nearly all of the law</text>
+      </svg>
+      </div>
+      <figcaption>Run 1 compared court header, facts and outcome with a short prose summary: two different kinds of text. Run 2 compares considerations with considerations.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="step r1">Run 1 · the problem</div>
+    <h2>Almost every ruling matched the same few summaries</h2>
+    <p>With Inkling's middle layer, 83 of the 98 new rulings named the same summary (8C_368/2025) as their closest match. Only 7 of the 55 summaries were ever chosen. The two models agreed on the match for 3 rulings in 100. The score was measuring how much a text looks like a court document, and court documents all look alike.</p>
+  </section>
+
+  <section>
+    <div class="step">Run 2 · what we changed</div>
+    <h2>Compare reasoning with reasoning, one paragraph at a time</h2>
+    <p>Behind each of Suva's 55 summaries is a full ruling Suva picked. Run 2 compares each new ruling with those 55 rulings, paragraph by paragraph, and keeps the single best-matching pair of paragraphs.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 800 270" role="img" aria-label="Run 2: both rulings' considerations are cut into numbered paragraphs; admissibility and cost paragraphs are skipped; paragraphs that interpret the law or cite substantive articles are compared; the best pair, here two paragraphs both reading Art. 18 UVG, becomes the match and its evidence.">
+        <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+        <g font-size="12.5" font-weight="600" fill="currentColor" text-anchor="middle"><text x="150" y="22">New ruling 8C_441/2025</text><text x="650" y="22">Picked ruling 8C_719/2024</text></g>
+        <!-- skipped boilerplate -->
+        <g fill="none" stroke="var(--line)" stroke-dasharray="4 3">
+          <rect x="40" y="36" width="220" height="30" rx="4"/><rect x="540" y="36" width="220" height="30" rx="4"/>
+          <rect x="40" y="196" width="220" height="30" rx="4"/><rect x="540" y="196" width="220" height="30" rx="4"/>
+        </g>
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <rect x="40" y="76" width="220" height="30" rx="4"/><rect x="40" y="156" width="220" height="30" rx="4"/>
+          <rect x="540" y="116" width="220" height="30" rx="4"/><rect x="540" y="156" width="220" height="30" rx="4"/>
+        </g>
+        <rect x="40" y="116" width="220" height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+        <rect x="540" y="76" width="220" height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+        <g font-size="11.5" fill="var(--muted)">
+          <text x="52" y="56">E. 1 · admissibility (skipped)</text><text x="52" y="96">E. 2 · what is in dispute</text>
+          <text x="52" y="176">E. 4 · medical evidence</text><text x="52" y="216">E. 6 · costs (skipped)</text>
+          <text x="552" y="56">E. 1 · admissibility (skipped)</text><text x="552" y="136">E. 3 · medical evidence</text>
+          <text x="552" y="176">E. 4 · outcome</text><text x="552" y="216">E. 5 · costs (skipped)</text>
+        </g>
+        <g font-size="11.5" fill="currentColor" font-weight="600"><text x="52" y="136">E. 3 · Art. 16 ATSG, 18 UVG</text><text x="552" y="96">E. 2.1 · Art. 16 ATSG, 18 UVG</text></g>
+        <path d="M262,131 C400,131 400,91 538,91" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#a2)"/>
+        <text x="400" y="122" font-size="11.5" fill="var(--accent)" text-anchor="middle">best pair = match + evidence</text>
+        <g font-size="11.5" fill="currentColor">
+          <text x="40" y="252">1 cut at the numbered considerations</text>
+          <text x="290" y="252">2 skip boilerplate</text>
+          <text x="440" y="252">3 compare legal paragraphs</text>
+          <text x="640" y="252">4 hub correction</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>The matched pair (E. 3 ↔ E. 2.1, both on Art. 16 ATSG and Art. 18 UVG) is a real result; the other paragraph boxes only illustrate the layout. The four changes: paragraphs that interpret the law (Auslegung, Wortlaut, interprétation, travaux préparatoires …) or cite substantive articles are the ones compared. Article numbers are matched exactly, with French and Italian law names mapped to German (LAA → UVG, LPGA → ATSG). The hub correction lowers the score of a ruling that is close to everything.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="step">Run 2 · what improved</div>
+    <h2>Matches spread out, and the two models start to agree</h2>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 800 300" role="img" aria-label="Run 1 versus run 2: picked rulings ever chosen rose from 7 to 46 of 55 for Inkling and from 8 to 44 for bge-m3; the share of matches taken by the three most popular fell from 94 to 17 percent and from 89 to 18 percent; model agreement rose from 3 to 47 percent.">
+        <g font-size="12.5" font-weight="600" fill="currentColor">
+          <text x="10" y="24">Different picked rulings chosen (of 55, higher is better)</text>
+          <text x="10" y="124">Matches taken by the 3 most popular (lower is better)</text>
+          <text x="10" y="224">Both models pick the same match (higher is better)</text>
+        </g>
+        <g font-size="11.5" fill="var(--muted)" text-anchor="end">
+          <text x="160" y="48">Inkling · run 1</text><text x="160" y="66">Inkling · run 2</text><text x="160" y="84">bge-m3 · run 1</text><text x="160" y="102">bge-m3 · run 2</text>
+          <text x="160" y="148">Inkling · run 1</text><text x="160" y="166">Inkling · run 2</text><text x="160" y="184">bge-m3 · run 1</text><text x="160" y="202">bge-m3 · run 2</text>
+          <text x="160" y="248">run 1</text><text x="160" y="266">run 2</text>
+        </g>
+        <!-- group 1: 0..55 → 0..440 px from x=170 (8 px per ruling) -->
+        <rect x="170" y="38" width="56" height="12" fill="var(--warn)"/><rect x="170" y="56" width="368" height="12" fill="var(--accent)"/>
+        <rect x="170" y="74" width="64" height="12" fill="var(--warn)"/><rect x="170" y="92" width="352" height="12" fill="var(--accent)"/>
+        <!-- group 2: 0..100% → 0..440 px -->
+        <rect x="170" y="138" width="413.6" height="12" fill="var(--warn)"/><rect x="170" y="156" width="74.8" height="12" fill="var(--accent)"/>
+        <rect x="170" y="174" width="391.6" height="12" fill="var(--warn)"/><rect x="170" y="192" width="79.2" height="12" fill="var(--accent)"/>
+        <!-- group 3: 0..100% → 0..440 px -->
+        <rect x="170" y="238" width="13.2" height="12" fill="var(--warn)"/><rect x="170" y="256" width="206.8" height="12" fill="var(--accent)"/>
+        <g font-size="11.5" fill="currentColor" font-family="var(--font-mono)">
+          <text x="232" y="48">7</text><text x="544" y="66">46</text><text x="240" y="84">8</text><text x="528" y="102">44</text>
+          <text x="590" y="148">94%</text><text x="251" y="166">17%</text><text x="568" y="184">89%</text><text x="255" y="202">18%</text>
+          <text x="189" y="248">3%</text><text x="383" y="266">47%</text>
+        </g>
+        <g stroke="var(--line)"><line x1="170" y1="32" x2="170" y2="272"/><line x1="610" y1="32" x2="610" y2="108" stroke-dasharray="2 3"/></g>
+        <text x="610" y="290" font-size="11" fill="var(--muted)" text-anchor="middle" font-family="var(--font-mono)">55 rulings / 100%</text>
+      </svg>
+      </div>
+      <figcaption>Orange is run 1, teal is run 2. In run 2 the two models choose the same picked ruling for 47% of new rulings, and bge-m3's choice is among Inkling's top 5 for 73%.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="step">Run 2 · how many of the 98 sit near a picked ruling</div>
+    <h2>33 strong matches, 21 of them on the same article</h2>
+    <p>Every ruling has some closest match, so "closest" alone says little. We count a match as strong in two steps: it must stand out from both rulings' usual neighbours, and the two rulings must pick each other as their best match.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 800 190" role="img" aria-label="Of 98 new rulings, 70 stand out from their usual neighbours, 33 of those are mutual best matches, and 21 of those also cite the same substantive article.">
+        <!-- scale: 0..98 → 0..480 px from x=250 -->
+        <g font-size="12" fill="currentColor" text-anchor="end">
+          <text x="240" y="34">all new rulings</text><text x="240" y="74">stands out from neighbours</text><text x="240" y="114">… and both pick each other</text><text x="240" y="154">… and same article cited</text>
+        </g>
+        <rect x="250" y="22" width="480" height="18" fill="var(--line)"/>
+        <rect x="250" y="62" width="342.9" height="18" fill="var(--accent)" opacity=".45"/>
+        <rect x="250" y="102" width="161.6" height="18" fill="var(--accent)" opacity=".75"/>
+        <rect x="250" y="142" width="102.9" height="18" fill="var(--accent)"/>
+        <g font-size="12" fill="currentColor" font-family="var(--font-mono)">
+          <text x="738" y="36">98</text><text x="600" y="76">70</text><text x="420" y="116">33</text><text x="361" y="156">21</text>
+        </g>
+        <text x="250" y="182" font-size="11" fill="var(--muted)" font-family="var(--font-mono)">0</text>
+      </svg>
+      </div>
+      <figcaption>Across all 98 best matches, 50 share at least one substantive article (UVG, ATSG, IVG …) with their picked ruling, and in 37 the matched paragraph pair itself cites that article.</figcaption>
+    </figure>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>New ruling</th><th>Matched picked ruling</th><th>Paragraph pair</th><th>Shared articles</th><th>Topic of the shared articles</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">8C_441/2025</td><td class="mono">8C_719/2024</td><td class="mono">E. 3 ↔ E. 2.1</td><td class="mono">ATSG 16 · UVG 18</td><td>income comparison and disability pension</td></tr>
+          <tr><td class="mono">8C_137/2025</td><td class="mono">8C_508/2025</td><td class="mono">E. 5.3 ↔ E. 3</td><td class="mono">UVG 24 · UVV 36</td><td>compensation for impairment of integrity</td></tr>
+          <tr><td class="mono">8C_552/2025</td><td class="mono">8C_351/2025</td><td class="mono">E. 3 ↔ E. 3</td><td class="mono">ATSG 52 · ATSV 10</td><td>objection procedure</td></tr>
+          <tr><td class="mono">8C_340/2025</td><td class="mono">8C_179/2025</td><td class="mono">E. 2 ↔ E. 3</td><td class="mono">UVG 19</td><td>start and end of the pension, closing the case</td></tr>
+          <tr><td class="mono">8C_516/2025</td><td class="mono">8C_366/2024</td><td class="mono">E. 3.7 ↔ E. 3.2</td><td class="mono">UVG 6</td><td>insured event, causality</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="foot" style="border:0;padding:0">Five of the strongest matches; both models chose the same picked ruling for each.</p>
+  </section>
+
+  <section>
+    <div class="step r1">Still open</div>
+    <h2>Language still pulls, and disability rulings match weakly</h2>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 800 140" role="img" aria-label="Share of matches in the same language as the new ruling: 47 percent expected if language played no role, 71 percent with Inkling, 81 percent with bge-m3.">
+        <!-- scale 0..100% → 0..440 px from x=250 -->
+        <g font-size="12" fill="currentColor" text-anchor="end"><text x="240" y="34">expected without language effect</text><text x="240" y="70">Inkling middle layer</text><text x="240" y="106">bge-m3</text></g>
+        <rect x="250" y="22" width="206.8" height="16" fill="var(--line)"/>
+        <rect x="250" y="58" width="312.4" height="16" fill="var(--warn)" opacity=".7"/>
+        <rect x="250" y="94" width="356.4" height="16" fill="var(--warn)"/>
+        <line x1="456.8" y1="16" x2="456.8" y2="116" stroke="currentColor" stroke-dasharray="3 3"/>
+        <g font-size="12" fill="currentColor" font-family="var(--font-mono)"><text x="463" y="35">47%</text><text x="568" y="71">71%</text><text x="612" y="107">81%</text></g>
+        <text x="250" y="134" font-size="11" fill="var(--muted)" font-family="var(--font-mono)">share of matches in the new ruling's own language</text>
+      </svg>
+      </div>
+      <figcaption>German rulings still lean toward German picks and French toward French, even after adjusting for each language's average. Inkling's middle layer leans less than bge-m3.</figcaption>
+    </figure>
+    <ul>
+      <li>The weakest matches are mostly disability-insurance rulings (9C_…): no shared article, and the two models disagree. Few of Suva's picks are disability cases, so there is little to match against.</li>
+      <li>There are no relevance labels for these 98 rulings. A strong match says a new ruling resembles something Suva picked, not that Suva would pick it.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="step">What we take from it</div>
+    <div class="verdict">
+      <div class="good"><strong>Keep</strong><span>Considerations compared paragraph by paragraph, boilerplate skipped, exact article matching, hub correction.</span></div>
+      <div class="good"><strong>Keep</strong><span>The matched paragraph pair as the explanation in the UI: a lawyer can open both paragraphs and judge.</span></div>
+      <div class="good"><strong>Keep</strong><span>Inkling's middle layer for German and French together; its last layer sorts by language.</span></div>
+      <div class="bad"><strong>Next</strong><span>Run the same matching on last quarter's rulings, where we know Suva's choices, and check whether picks score higher than non-picks.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="step">Numbers in one place</div>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Item</th><th>Run 1</th><th>Run 2</th></tr></thead>
+      <tbody>
+        <tr><td>What was compared</td><td>header + facts + operative part vs. summary text</td><td>considerations vs. considerations, paragraph pairs</td></tr>
+        <tr><td>Texts embedded</td><td class="num">208</td><td class="num">1,846 paragraphs</td></tr>
+        <tr><td>Picked rulings ever chosen (Inkling / bge-m3)</td><td class="num">7 / 8 of 55</td><td class="num">46 / 44 of 55</td></tr>
+        <tr><td>Matches taken by the 3 most popular</td><td class="num">94% / 89%</td><td class="num">17% / 18%</td></tr>
+        <tr><td>Both models pick the same match</td><td class="num">3%</td><td class="num">47%</td></tr>
+        <tr><td>Strong matches (stand out + mutual)</td><td class="num">–</td><td class="num">33 of 98</td></tr>
+        <tr><td>GPU time on Hugging Face (RTX PRO 6000)</td><td class="num">141 s · ≈ $0.11</td><td class="num">654 s · ≈ $0.50</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="foot">Inkling = thinkingmachines/Inkling-2-Mini, middle layer, run on Hugging Face Jobs; bge-m3 run locally. All embeddings adjusted per language. Data in the private dataset abby3017/suva-inkling-embed-inputs; code and reports on branch nn_hypothesis (analysis/nn/, analysis/output/nn_passages_report.md).</p>
+  </section>
+</main>

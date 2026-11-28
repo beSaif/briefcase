@@ -13,6 +13,13 @@ These are the findings behind the [relevance pack](../relevance_pack/README.md):
 | 7 | [07_final_flow_and_q2_result.md](07_final_flow_and_q2_result.md) | The combined flow and its Q2/2026 result |
 | 8 | [08_lessons_and_next_steps.md](08_lessons_and_next_steps.md) | What we learned, and what to do next |
 
+**Supporting material**
+- `evidence/` has small scripts that reproduce numbers quoted in these notes:
+  - `classify_versions.py`: the prompt-version table (§03)
+  - `within_area_signals.py`: what separates picks inside UV and IV, including Suva-as-party 64% vs. 58% (§02)
+  - `cards_effect_q2.py`: what the cards change in the Q2 ranking (§07)
+- `pages/` has the two explainer pages shared with the team: `inkling-experiment.html` (the Inkling-2-Mini and passage-matching experiment, before/after) and `near98.html` (how close the 98 Q2 rulings sit to Suva's 55 summaries). Each is a single HTML file you can open locally; fonts load from Google Fonts.
+
 ## The story in one page
 
 **Task.** About 2,000 rulings come out each quarter. Suva's legal team picks about 30 for its collection. We have their picks for Q4/2025 and Q1/2026 (59 rulings), plus 55 example summaries. The goal is to predict the Q2/2026 picks: high recall (F2) and a good top 30.
