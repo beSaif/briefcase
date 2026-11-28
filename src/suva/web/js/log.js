@@ -29,7 +29,8 @@ export function mount(root) {
     const detailOf = (f) => {
       const p = f.payload || {};
       if (f.kind === "override") return (p.relevant === true ? t("rel_yes") : p.relevant === false ? t("rel_no") : t("verdict_cleared")) + (p.note ? ` – «${p.note}»` : "");
-      if (f.kind === "summary_edit" && p.after) return `${(p.lang || "").toUpperCase()} · ${t("diff_stats", diffCounts(wordDiff(p.before ? p.before.text : "", p.after.text)))}`;
+      if ((f.kind === "summary_edit" || f.kind === "summary_revise") && p.after) return `${(p.lang || "").toUpperCase()} · ${t("diff_stats", diffCounts(wordDiff(p.before ? p.before.text : "", p.after.text)))}`
+        + (p.instruction ? ` · «${p.instruction}»` : p.reason ? ` · ${t("ls_why", { w: p.reason })}` : "");
       if (f.kind.startsWith("lesson_")) {
         const l = lessonById.get(p.lid) || {};
         const o = (p.now && p.now.old) || l.old, n = (p.now && p.now.new) || l.new;
