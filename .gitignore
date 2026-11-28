@@ -46,3 +46,7 @@ design/3d/renders/intro*/
 design/3d/renders/anim/
 design/3d/renders/drop*/
 design/3d/renders/launcher*/
+
+# Local exploration output and agent worktrees
+explore/
+.claude/worktrees/

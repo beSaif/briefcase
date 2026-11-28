@@ -3,9 +3,11 @@
 Modes:
   score     0–100 relevance score (prompts suva-triage-relevance-de/-fr)            run name <model>-matched-lang-v1
   classify  yes/no decision with reasons (prompts suva-triage-classify-de/-fr)      run name <model>-classify-v1
+  classify_v2  calibrated yes/no (default no, UVG hook required, stricter IV bar)   run name <model>-classify-v2-p3 (earlier texts: -classify-v2, -classify-v2-p2)
+              (prompts suva-triage-classify-v2-de/-fr). Adds the `correct` score: model decision == Suva's pick.
 
 Usage: uv run --no-project --with langfuse==5.2.0 --with openai==3.60.0 --with pandas \
-         python analysis/llm_probe/run_probe.py <model> [--mode score|classify] [--limit N] [--concurrency K]
+         python analysis/llm_probe/run_probe.py <model> [--mode score|classify|classify_v2] [--limit N] [--concurrency K]
   model: apertus-v1-5-70b | apertus-v1-5-70b-thinking
 Writes analysis/output/llm_probe/<run_name>.jsonl (one line per case) next to the Langfuse run.
 """
@@ -39,7 +41,10 @@ MODES = {
                    "run_suffix": "classify", "max_tokens": 1, "version": "v2-p4-logprob", "area": "IV"},
     "classify": {"names": C.CLASSIFY_PROMPT_NAMES, "generation": "triage-classify", "experiment": "suva-triage-classify",
                  "run_suffix": "classify", "max_tokens": 2000},
+    "classify_v2": {"names": C.CLASSIFY_V2_PROMPT_NAMES, "generation": "triage-classify-v2", "experiment": "suva-triage-classify",
+                    "run_suffix": "classify", "max_tokens": 2000, "version": "v2-p3"},
 }
+CLASSIFY_MODES = {"classify", "classify_v2"}
 
 lf = get_client()
 # Async client: the experiment runner is asyncio-based, and a synchronous task blocks its event loop,
@@ -61,6 +66,25 @@ def considerations_excerpt(text):
     if len(text) <= CONS_HEAD + CONS_TAIL:
         return text
     return text[:CONS_HEAD] + "\n[…]\n" + text[-CONS_TAIL:]
+
+
+def salvage_classify(text):
+    """Fallback when the JSON is malformed (e.g. a stray quote inside a text value): pull out the decision fields by regex.
+
+    Returns a dict only if a decision is found, so a genuinely unreadable answer still counts as a parse failure.
+    """
+    m = re.search(r'"decision"\s*:\s*"([^"]+)"', text or "")
+    if not m:
+        return None
+    out = {"decision": m.group(1), "salvaged": True}
+    for key in ("confidence", "issue_type", "clarifies_rule", "uvg_hook"):
+        k = re.search(rf'"{key}"\s*:\s*"([^"]*)"', text)
+        if k:
+            out[key] = k.group(1)
+    r = re.search(r'"reason"\s*:\s*"(.*?)"\s*,\s*"confidence"', text, flags=re.S)
+    if r:
+        out["reason"] = r.group(1)
+    return out
 
 
 def parse_last_json(text):
@@ -127,13 +151,14 @@ def make_task(model, mode):
         resp = await client.chat.completions.create(
             model=model, messages=messages, temperature=0.0, max_tokens=max_tokens,
             langfuse_prompt=prompt, name=f"{cfg['generation']}-{lang}",
-            metadata={"case_number": inp["case_number"], "prompt_lang": lang, "decision_lang": inp["language"]})
+            metadata={"case_number": inp["case_number"], "prompt_lang": lang, "decision_lang": inp["language"],
+                      "suva_pick": bool(item.expected_output["relevant"])})  # ground truth, visible on the generation
         content = resp.choices[0].message.content or ""
         parsed = parse_last_json(content)
         out = {"parse_ok": isinstance(parsed, dict), "prompt_lang": lang}
         if isinstance(parsed, dict):
             out.update(parsed)
-            if mode == "classify":
+            if mode in CLASSIFY_MODES:
                 out["decision_bool"] = to_decision(parsed.get("decision"))
                 out["parse_ok"] = out["decision_bool"] is not None
             if mode == "iv_filter":
@@ -147,6 +172,11 @@ def make_task(model, mode):
                 out["own_legal_point_bool"] = to_decision(parsed.get("own_legal_point"))
                 out["parse_ok"] = out["verdict"] is not None and out["own_legal_point_bool"] is not None
         else:
+            salvaged = salvage_classify(content) if mode in CLASSIFY_MODES else None
+            if salvaged:
+                out.update(salvaged)
+                out["decision_bool"] = to_decision(salvaged.get("decision"))
+                out["parse_ok"] = out["decision_bool"] is not None
             out["raw"] = content[-2000:]
         return out
 
@@ -188,6 +218,17 @@ def ev_decision(*, output, **kw):
     d = output.get("decision_bool")
     return [] if d is None else Evaluation(name="decision", value=bool(d), data_type="BOOLEAN",
                                            comment=str(output.get("reason") or "")[:500])
+
+
+def ev_correct(*, output, expected_output, **kw):
+    """Is the model's yes/no the same as Suva's pick? Filter `correct = false` in the Langfuse experiment view to see every miss."""
+    d = output.get("decision_bool")
+    if d is None:
+        return []
+    y = bool(expected_output["relevant"])
+    return Evaluation(name="correct", value=(bool(d) == y), data_type="BOOLEAN",
+                      comment=f"Suva picked: {y}. Model said: {bool(d)} ({output.get('confidence')}). "
+                              f"{str(output.get('reason') or '')[:350]}")
 
 
 def ev_outcome_class(*, output, expected_output, **kw):
@@ -313,6 +354,18 @@ def classify_run_metrics(*, item_results, **kw):
     return evals
 
 
+def _outcome(output, expected):
+    d = (output or {}).get("decision_bool")
+    if d is None:
+        return None
+    return {(True, True): "TP", (True, False): "FP", (False, True): "FN", (False, False): "TN"}[(bool(d), bool(expected["relevant"]))]
+
+
+def _correct(output, expected):
+    d = (output or {}).get("decision_bool")
+    return None if d is None else bool(d) == bool(expected["relevant"])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("model")
@@ -350,7 +403,7 @@ def main():
         description = ("Grounded judge: each gated train ruling vs its 2 best-matching rulings Suva picked before it "
                        "(passage matching, bge-m3), with Suva's summaries; verdict + own legal point.")
     else:
-        evaluators, run_evaluators = [ev_parse, ev_decision, ev_outcome_class, ev_issue_type], [classify_run_metrics]
+        evaluators, run_evaluators = [ev_parse, ev_decision, ev_correct, ev_outcome_class, ev_issue_type], [classify_run_metrics]
         description = "Apertus yes/no classification with reasons on the H2-gated train set, prompt language matched to the ruling."
     result = lf.run_experiment(
         name=cfg["experiment"], run_name=run_name, description=description,
@@ -363,12 +416,17 @@ def main():
     with open(path, "w", encoding="utf-8") as fh:
         for r in result.item_results:
             fh.write(json.dumps({"case_number": r.item.input["case_number"], "relevant": r.item.expected_output["relevant"],
-                                 "metadata": r.item.metadata, "output": r.output, "trace_id": r.trace_id, "mode": a.mode},
+                                 "metadata": r.item.metadata, "output": r.output, "trace_id": r.trace_id, "mode": "classify" if a.mode in CLASSIFY_MODES else a.mode,
+                                 "outcome_class": _outcome(r.output, r.item.expected_output),
+                                 "correct": _correct(r.output, r.item.expected_output)},
                                 ensure_ascii=False) + "\n")
     print(result.format())
     for e in result.run_evaluations:
         print(f"  {e.name}: {e.value}" + (f"  ({e.comment})" if e.comment else ""))
     print(f"→ {path}")
+    if not os.environ.get("SKIP_ANNOTATE"):
+        import annotate_generations  # scores suva_pick / gen_correct / gen_outcome_class onto each generation
+        annotate_generations.annotate(path)
     if result.experiment_url:
         print(f"→ {result.experiment_url}")
 
