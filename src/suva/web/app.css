@@ -1342,8 +1342,8 @@ button.rv-n:hover { background: var(--cognac-dark); }
 }
 
 /* ------------------------------------------------------------ Architecture (arch.js)
-   Four stages left to right. A cognac dot marks a step that calls Apertus, a ring one done by rules
-   and code: the page's point is how few dots there are. */
+   The diagram is an Excalidraw drawing (design/architecture/make.mjs); cognac boxes call Apertus,
+   ink boxes are rules and code: the page's point is how few cognac boxes there are. */
 .arch { max-width: 1240px; margin: 0 auto; }
 .ar-lead { margin: 10px 0 18px; max-width: 64ch; text-wrap: pretty; }
 .ar-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-bottom: 26px; font-size: 15px; color: var(--muted); }
@@ -1352,39 +1352,8 @@ button.rv-n:hover { background: var(--cognac-dark); }
 .ar-model:empty { display: none; }
 .ar-model i { width: 8px; height: 8px; border-radius: 50%; background: #cfc6bb; }
 .ar-model.on i { background: var(--ok); }
-.ar-legend { display: inline-flex; align-items: center; gap: 8px; }
-.ar-mk { width: 12px; height: 12px; border-radius: 50%; flex: none; box-sizing: border-box; border: 2px solid #cfc6bb; background: var(--panel); }
-.ar-mk.ai { border-color: var(--cognac); background: var(--cognac); }
-
-.ar-flow { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr); gap: 0 6px; align-items: stretch; }
-.ar-arrow { display: grid; justify-items: center; padding-top: 30px; color: #b3a79a; }
-.ar-arrow .ic { width: 22px; height: 22px; stroke-width: 2.2; }
-.ar-stage { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px 20px 22px; min-width: 0; }
-.ar-stage-h { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-.ar-stage-h h3 { font-size: 19px; line-height: 1.2; }
-.ar-stage-h p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
-.ar-n { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--ink); color: #fff; font: 500 15px/1 var(--mono); }
-.ar-steps { list-style: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column; gap: 14px; }
-.ar-steps::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
-.ar-step { position: relative; display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 12px; align-items: start; }
-.ar-step > .ar-mk { margin-top: 5px; position: relative; }
-.ar-step b { display: block; font-size: 15px; line-height: 1.35; }
-.ar-step p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
-.ar-step.is-ai b { color: var(--cognac); }
-.ar-go { display: inline-block; margin-top: 4px; font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #cfc6bb; }
-.ar-fork { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.ar-branch { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: var(--paper); font-size: 13px; line-height: 1.35; }
-.ar-branch .ar-mk { width: 10px; height: 10px; margin-top: 3px; }
-.ar-branch.ai { background: var(--cognac-weak); color: var(--cognac); font-weight: 600; }
-
-.ar-apertus { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; padding: 14px 20px; border-radius: 16px; background: var(--cognac-weak); color: var(--cognac); font-weight: 600; }
-.ar-loops { margin-top: 14px; padding: 18px 22px; border-radius: 20px; border: 1.5px dashed #d8b8a2; }
-.ar-loops h3 { display: flex; align-items: center; gap: 10px; font-size: 17px; margin-bottom: 10px; }
-.ar-loops h3 .ic { color: var(--cognac); width: 18px; height: 18px; }
-.ar-loops ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.ar-loops li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 15.5px; }
-.ar-to { font-size: 13px; font-weight: 600; color: var(--cognac); background: var(--cognac-weak); border-radius: 10px; padding: 1px 9px; }
-.ar-loops .ar-go { margin: 0; }
+.ar-fig { --w: min(1480px, calc(100vw - 48px)); width: var(--w); margin: 0 0 0 calc((100% - var(--w)) / 2); overflow-x: auto; }
+.ar-fig img { display: block; width: 100%; min-width: 860px; height: auto; }
 
 .ar-two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; margin-top: 48px; }
 .ar-two h3 { font-size: 22px; margin-bottom: 14px; }
@@ -1399,11 +1368,6 @@ button.rv-n:hover { background: var(--cognac-dark); }
 .ar-needs dt { font-weight: 600; padding-right: 18px; }
 .ar-needs dd { color: var(--ink-2); }
 
-@media (max-width: 1120px) {
-  .ar-flow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-  .ar-arrow { display: none; }
-}
 @media (max-width: 760px) {
-  .ar-flow { grid-template-columns: minmax(0, 1fr); }
   .ar-two { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 36px; }
 }

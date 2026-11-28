@@ -1,0 +1,17 @@
+{
+  "name": "briefcase-architecture",
+  "private": true,
+  "type": "module",
+  "description": "Draws the Architecture tab as an Excalidraw scene and exports it to SVG, one per language.",
+  "scripts": {
+    "make": "node make.mjs"
+  },
+  "packageManager": "pnpm@10.31.0",
+  "dependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "esbuild": "^0.28.2",
+    "playwright": "1.63.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
