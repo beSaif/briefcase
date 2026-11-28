@@ -18,6 +18,7 @@ snapshot (scores, explanations, summaries) and needs no network at all.
 from __future__ import annotations
 
 import argparse
+import shutil
 import sys
 import time
 
@@ -191,6 +192,9 @@ def main(argv: list[str] | None = None) -> int:
     else:
         store.rebuild_fts(c)  # new summaries become searchable
         store.export_results(c)
+        from .triage.core import MODEL_PATH
+        if MODEL_PATH.exists():  # the fitted model, so a fresh clone can show "How we got this score"
+            shutil.copyfile(MODEL_PATH, config.RESULTS_DIR / MODEL_PATH.name)
         print("   wrote " + ", ".join(f"{x}.jsonl" for x in store.RESULT_TABLES))
     _done(t)
 
