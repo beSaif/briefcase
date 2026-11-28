@@ -1,9 +1,46 @@
 // Architecture: how Briefcase works, from the Federal Supreme Court's lists to the lawyer and back.
-// The diagram is an Excalidraw drawing, one SVG per language, made by design/architecture/make.mjs
-// (edit text.mjs or scene.js there and run it again). The text around it lives here, not in i18n.js.
+// The diagram is plain HTML in the app's own style: four stage cards, one step per line, Apertus
+// steps in cognac. *x* marks a number to highlight; {n} and {e} are the live counts from /api/meta.
 import { h, add } from "./util.js";
-import { t, getLang } from "./i18n.js";
+import { t, getLang, num } from "./i18n.js";
 import { S, loadMeta } from "./state.js";
+
+// The diagram. A step is a title, or [title, true] when it calls Apertus; the fork splits the
+// candidates (Apertus) from the rest (rules).
+const STAGES = {
+  en: [
+    ["Collect", ["Federal Supreme Court lists", "Split each ruling", "*{n}* rulings", "*{e}* Suva example briefs"]],
+    ["Rank", ["SQLite with full-text search", "*12* signals per ruling", "Score *0–100* fitted on Suva's lists",
+      { q: "Candidate?", pct: "about *6 %*", yes: "Apertus states the legal question", no: "Rule-based reason", y: "yes", n: "no" },
+      "Reason in German and French"]],
+    ["Brief", ["Read the ruling", ["Case note, every point quoted", true], ["German and French writers", true],
+      "Fix-ups", "Check against the ruling", ["Repair if needed", true]]],
+    ["Review", ["Ruling next to both briefs", "Edit, approve, overrule", "Export to Excel and SharePoint", "Snapshot"]],
+  ],
+  de: [
+    ["Sammeln", ["Listen des Bundesgerichts", "Jedes Urteil zerlegen", "*{n}* Urteile", "*{e}* Beispiele der Suva"]],
+    ["Bewerten", ["SQLite mit Volltextsuche", "*12* Merkmale pro Urteil", "Score *0–100*, trainiert auf den Listen der Suva",
+      { q: "Kandidat?", pct: "rund *6 %*", yes: "Apertus formuliert die Rechtsfrage", no: "Regelbasierte Begründung", y: "ja", n: "nein" },
+      "Begründung auf Deutsch und Französisch"]],
+    ["Zusammenfassen", ["Urteil auslesen", ["Fallnotiz, jeder Punkt zitiert", true], ["Deutsche und französische Fassung", true],
+      "Korrekturen", "Abgleich mit dem Urteil", ["Reparatur bei Bedarf", true]]],
+    ["Prüfen", ["Urteil neben beiden Zusammenfassungen", "Bearbeiten, freigeben, übersteuern", "Export nach Excel und SharePoint", "Snapshot"]],
+  ],
+  fr: [
+    ["Collecter", ["Listes du Tribunal fédéral", "Découper chaque arrêt", "*{n}* arrêts", "*{e}* résumés d'exemple de la Suva"]],
+    ["Classer", ["SQLite avec recherche plein texte", "*12* indices par arrêt", "Score *0–100* ajusté sur les listes de la Suva",
+      { q: "Candidat ?", pct: "environ *6 %*", yes: "Apertus formule la question juridique", no: "Motif fondé sur des règles", y: "oui", n: "non" },
+      "Motif en allemand et en français"]],
+    ["Résumer", ["Lire l'arrêt", ["Note de cas, chaque point cité", true], ["Rédaction allemande et française", true],
+      "Corrections", "Contrôle face à l'arrêt", ["Réparation si nécessaire", true]]],
+    ["Vérifier", ["L'arrêt à côté des deux résumés", "Modifier, approuver, corriger", "Export vers Excel et SharePoint", "Instantané"]],
+  ],
+};
+const LOOPS = {
+  en: { brief: "Approved briefs and edits teach the writers", rank: "Relevance verdicts retrain the ranking", ai: "calls Apertus", rule: "rules and code" },
+  de: { brief: "Freigaben und Änderungen schulen die Fassungen", rank: "Relevanzentscheide trainieren die Bewertung neu", ai: "ruft Apertus auf", rule: "Regeln und Code" },
+  fr: { brief: "Validations et retouches guident la rédaction", rank: "Les avis de pertinence réentraînent le classement", ai: "appelle Apertus", rule: "règles et code" },
+};
 
 const TEXT = {
   en: {
@@ -64,25 +101,54 @@ const TEXT = {
 
 const fill = (s, v) => Object.entries(v).reduce((a, [k, x]) => a.split(`{${k}}`).join(x), s);
 
+// "*12* signals" -> ["", <b>12</b>, " signals"]; the counts fill in once /api/meta answers
+function rich(s, counts) {
+  return fill(s, counts).split(/\*(.+?)\*/).map((part, i) => (i % 2 ? h("b", { class: "ar-n", text: part }) : part));
+}
+
+function diagram(lang, counts) {
+  const L = LOOPS[lang];
+  const step = (s) => {
+    if (s.q) return h("li", { class: "ar-fork" },
+      h("div", { class: "ar-q" }, s.q, " ", rich(s.pct, counts)),
+      h("div", { class: "ar-branch" },
+        h("div", { class: "ar-step ai" }, h("small", { text: s.y }), s.yes),
+        h("div", { class: "ar-step" }, h("small", { text: s.n }), s.no)));
+    const [title, ai] = Array.isArray(s) ? s : [s, false];
+    return h("li", { class: `ar-step${ai ? " ai" : ""}` }, rich(title, counts));
+  };
+  return h("div", { class: "ar-flow" },
+    h("ol", { class: "ar-stages" }, STAGES[lang].map(([title, steps], i) => h("li", { class: "ar-stage" },
+      h("h3", {}, h("span", { class: "ar-no", text: i + 1 }), title),
+      h("ol", { class: "ar-steps" }, steps.map(step))))),
+    h("div", { class: "ar-loops", "aria-label": "feedback" },
+      h("p", { class: "ar-loop rank" }, h("span", { text: L.rank })),
+      h("p", { class: "ar-loop brief" }, h("span", { text: L.brief }))),
+    h("p", { class: "ar-legend" },
+      h("span", {}, h("i", { class: "ai" }), L.ai), h("span", {}, h("i", {}), L.rule)));
+}
+
 export function mount(root) {
   const lang = TEXT[getLang()] ? getLang() : "en";
   const L = TEXT[lang];
   const status = h("span", { class: "ar-model" });
+  const fig = h("figure", { class: "ar-fig", "aria-label": L.alt });
 
-  function drawStatus() {
+  function drawMeta() {
     const m = S.meta;
     if (!m) return;
     const on = m.llm.configured;
     status.className = `ar-model ${on ? "on" : "off"}`;
     status.replaceChildren(h("i", { "aria-hidden": "true" }), fill(on ? L.model_on : L.model_off, { m: m.llm.model }));
+    fig.replaceChildren(diagram(lang, { n: num(m.counts?.decisions), e: num(m.counts?.examples) }));
   }
+  fig.append(diagram(lang, { n: "…", e: "…" }));
 
   add(root, h("div", { class: "arch" },
     h("h2", { class: "view-h", text: t("nav_arch") }),
     h("p", { class: "lead ar-lead", text: L.lead }),
     h("div", { class: "ar-meta" }, status),
-    h("figure", { class: "ar-fig" },
-      h("img", { src: `/static/assets/arch/architecture-${lang}.svg`, alt: L.alt, width: 1574, height: 1356, decoding: "async" })),
+    fig,
     h("div", { class: "ar-two" },
       h("section", { class: "ar-where" },
         h("h3", { text: L.where_h }),
@@ -95,6 +161,6 @@ export function mount(root) {
         h("dl", {}, L.needs.flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })])),
         h("p", { class: "small muted", text: L.fallback })))));
 
-  if (S.meta) drawStatus();
-  else loadMeta().then(drawStatus).catch(() => {});
+  if (S.meta) drawMeta();
+  else loadMeta().then(drawMeta).catch(() => {});
 }
