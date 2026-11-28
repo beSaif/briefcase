@@ -1,11 +1,12 @@
 // "Nothing missed?": per labelled quarter, how many of Suva's listed decisions are in our top 30 / 50 / 100?
-// One quarter at a time: a stats + curve card, then one full-width table (Suva's picks, or our top 50).
+// The curve shows every quarter as its own line; stats and the table are for the quarter picked (toggle or legend).
 import { h, add, clear, api, fmtDate } from "./util.js";
 import { t, num } from "./i18n.js";
 import { S, errText } from "./state.js";
 import { scoreBadge, verdictBadge } from "./inbox.js";
 
 const CUTS = [30, 50, 100];
+const SERIES = ["#2f6f9f", "#b5541c"];   // one colour per quarter, fixed in date order (checked with the dataviz palette validator)
 
 export function mount(root, params) {
   const gen = S.gen;
@@ -51,9 +52,9 @@ export function mount(root, params) {
     const at = Object.fromEntries(q.at_k.map((x) => [x.k, x.hits]));
     out.append(h("section", { class: "card val-sum" },
       h("div", { class: "val-stats" },
-        CUTS.map((k) => stat(at[k], q.listed, k)),
+        CUTS.map((k) => stat(at[k], q.listed, k, color(q))),
         q.not_in_pool.length ? h("p", { class: "small muted", text: t("val_not_bger", { n: q.not_in_pool.length, x: q.not_in_pool.join("; ") }) }) : null),
-      q.curve.length && q.scored ? h("div", { class: "val-curve" }, curve(q, at)) : null));
+      data.quarters.some((x) => x.curve.length && x.scored) ? h("div", { class: "val-curve" }, curve(q)) : null));
 
     const vseg = h("div", { class: "seg mini", role: "group" },
       [["listed", t("val_view_listed")], ["top", t("val_view_top")]].map(([k, label]) =>
@@ -62,15 +63,16 @@ export function mount(root, params) {
     out.append(h("div", { class: "val-switch" }, h("h3", { text: t("val_detail") }), vseg), table(q));
   }
 
+  function color(q) { return SERIES[data.quarters.indexOf(q) % SERIES.length]; }
   function qLabel(q) { const [y, n] = q.split(" "); return `${n} ${y}`; }
 
-  function stat(hits, of, k) {
+  function stat(hits, of, k, c) {
     const pct = of ? Math.round((100 * hits) / of) : 0;
     return h("div", { class: `val-stat ${k === 30 ? "key" : ""}` },
       h("div", { class: "val-stat-top" },
         h("span", { class: "val-stat-l", text: t("val_in_top", { k }) }),
         h("span", { class: "val-stat-n" }, h("b", { text: hits }), h("span", { text: ` / ${of}` }))),
-      h("div", { class: "bar" }, h("i", { style: `width:${pct}%` })));
+      h("div", { class: "bar" }, h("i", { style: `width:${pct}%;background:${c}` })));
   }
 
   function caught(rank) {
@@ -95,49 +97,75 @@ export function mount(root, params) {
       h("thead", {}, h("tr", {}, [t("rank"), t("col_score"), t("col_case"), t("col_subject_short"), last].map((x) => h("th", { text: x })))), tb));
   }
 
-  // cumulative hits vs. list length, with the 30 / 50 / 100 cut-offs marked; single series, so no legend
-  function curve(q, at) {
-    const W = 640, H = 230, L = 34, B = 30, T = 14, R = 12;
-    const lastRank = Math.max(0, ...q.labelled.map((e) => e.rank || 0));
-    const n = Math.min(q.curve.length, Math.max(150, lastRank + 10));
-    const max = Math.max(1, q.listed);
+  // share of Suva's picks found vs. list length, one line per quarter (shares: the quarters list 28 and 31 rulings),
+  // the 30 / 50 / 100 cut-offs marked; dots and counts on the quarter shown below
+  function curve(sel) {
+    const qs = data.quarters.filter((q) => q.curve.length && q.scored && q.listed);
+    const W = 640, H = 240, L = 40, B = 30, T = 14, R = 74;
+    const lastRank = Math.max(0, ...qs.flatMap((q) => q.labelled.map((e) => e.rank || 0)));
+    const n = Math.min(Math.max(...qs.map((q) => q.curve.length)), Math.max(150, lastRank + 10));
     const x = (k) => L + ((k - 1) / Math.max(1, n - 1)) * (W - L - R);
-    const y = (v) => T + (1 - v / max) * (H - T - B);
+    const y = (pct) => T + (1 - pct / 100) * (H - T - B);
+    const pct = (q, k) => (100 * q.curve[Math.min(k, q.curve.length) - 1]) / q.listed;
     const ns = "http://www.w3.org/2000/svg";
     const el = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+    const atOf = (q) => Object.fromEntries(q.at_k.map((v) => [v.k, v.hits]));
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "curve", role: "img",
-      "aria-label": t("curve_aria", { a: at[30], b: at[50], c: at[100], n: max }) });
-    for (const v of [0, max]) {
+      "aria-label": qs.map((q) => { const at = atOf(q); return `${qLabel(q.quarter)}: ` + t("curve_aria", { a: at[30], b: at[50], c: at[100], n: q.listed }); }).join(". ") });
+    for (const v of [0, 50, 100]) {
       svg.append(el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "grid-l" }));
-      svg.append(el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", class: "ax" }, String(v)));
+      svg.append(el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", class: "ax" }, `${v} %`));
     }
     for (const k of CUTS) if (k <= n) {
       svg.append(el("line", { x1: x(k), x2: x(k), y1: T, y2: H - B, class: "ref-l" }));
       svg.append(el("text", { x: x(k), y: H - B + 18, "text-anchor": "middle", class: "ax strong" }, t("val_caught", { k })));
     }
     svg.append(el("text", { x: W - R, y: H - B + 18, "text-anchor": "end", class: "ax" }, t("curve_end", { n })));
-    svg.append(el("path", { d: q.curve.slice(0, n).map((v, i) => `${i ? "L" : "M"}${x(i + 1).toFixed(1)},${y(v).toFixed(1)}`).join(""), class: "line" }));
-    for (const k of CUTS) if (k <= n) {
-      svg.append(el("circle", { cx: x(k), cy: y(at[k]), r: 5, class: "dot" }));
-      svg.append(el("text", { x: x(k) + 8, y: y(at[k]) + 18, class: "ax hits" }, String(at[k])));
+    // the shown quarter last, so it is drawn on top
+    const order = [...qs.filter((q) => q !== sel), ...qs.filter((q) => q === sel)];
+    for (const q of order) {
+      const d = Array.from({ length: n }, (_, i) => `${i ? "L" : "M"}${x(i + 1).toFixed(1)},${y(pct(q, i + 1)).toFixed(1)}`).join("");
+      svg.append(el("path", { d, class: `line ${q === sel ? "sel" : ""}`, style: `stroke:${color(q)}` }));
+    }
+    if (sel && qs.includes(sel)) {
+      const at = atOf(sel);
+      for (const k of CUTS) if (k <= n) {
+        svg.append(el("circle", { cx: x(k), cy: y((100 * at[k]) / sel.listed), r: 5, class: "dot", style: `fill:${color(sel)}` }));
+        svg.append(el("text", { x: x(k) + 8, y: y((100 * at[k]) / sel.listed) + 18, class: "ax hits" }, `${at[k]}/${sel.listed}`));
+      }
+    }
+    // direct labels at the line ends, nudged apart when the lines end close together
+    const ends = qs.map((q) => ({ q, y: y(pct(q, n)) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 15);
+    for (const e of ends) {
+      svg.append(el("text", { x: W - R + 8, y: e.y + 4, class: `ax end ${e.q === sel ? "strong" : ""}` }, qLabel(e.q.quarter)));
     }
     const cross = el("line", { x1: 0, x2: 0, y1: T, y2: H - B, class: "cross", visibility: "hidden" });
-    const dot = el("circle", { r: 4, class: "dot", visibility: "hidden" });
-    svg.append(cross, dot);
+    const hov = qs.map((q) => el("circle", { r: 4, class: "dot", style: `fill:${color(q)}`, visibility: "hidden" }));
+    svg.append(cross, ...hov);
     const tip = h("div", { class: "tip", hidden: true });
     svg.addEventListener("mousemove", (e) => {
       const box = svg.getBoundingClientRect();
       const px = ((e.clientX - box.left) / box.width) * W;
       const k = Math.min(n, Math.max(1, Math.round(1 + ((px - L) / (W - L - R)) * (n - 1))));
-      const v = q.curve[k - 1];
       for (const a of ["x1", "x2"]) cross.setAttribute(a, x(k));
       cross.setAttribute("visibility", "visible");
-      dot.setAttribute("cx", x(k)); dot.setAttribute("cy", y(v)); dot.setAttribute("visibility", "visible");
-      tip.hidden = false; tip.textContent = t("curve_tip", { k, v, n: max });
-      tip.style.left = `${(x(k) / W) * 100}%`; tip.style.top = `${(y(v) / H) * 100}%`;
+      qs.forEach((q, i) => { hov[i].setAttribute("cx", x(k)); hov[i].setAttribute("cy", y(pct(q, k))); hov[i].setAttribute("visibility", "visible"); });
+      tip.hidden = false;
+      tip.replaceChildren(h("b", { text: t("val_caught", { k }) }), ...qs.map((q) => h("div", { class: "tip-row" },
+        h("i", { class: "tip-sw", style: `background:${color(q)}` }),
+        `${qLabel(q.quarter)}: ${t("curve_tip_q", { v: q.curve[Math.min(k, q.curve.length) - 1], n: q.listed })}`)));
+      tip.style.left = `${(x(k) / W) * 100}%`;
+      tip.style.top = `${(Math.min(...qs.map((q) => y(pct(q, k)))) / H) * 100}%`;
     });
-    svg.addEventListener("mouseleave", () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); tip.hidden = true; });
-    return h("div", { class: "curve-wrap" }, h("div", { class: "lbl", text: t("curve_title") }), svg, tip);
+    svg.addEventListener("mouseleave", () => { cross.setAttribute("visibility", "hidden"); hov.forEach((c) => c.setAttribute("visibility", "hidden")); tip.hidden = true; });
+    // legend: also picks the quarter shown below
+    const legend = h("div", { class: "curve-legend", role: "group", "aria-label": t("quarter") }, qs.map((q) =>
+      h("button", { type: "button", class: `lg ${q === sel ? "on" : ""}`, "aria-pressed": String(q === sel),
+        onclick: () => { if (q !== sel) { quarter = q.quarter; setHash(); render(); } } },
+        h("i", { class: "lg-sw", style: `background:${color(q)}` }), qLabel(q.quarter))));
+    return h("div", { class: "curve-wrap" },
+      h("div", { class: "curve-head" }, h("div", { class: "lbl", text: t("curve_title") }), legend), svg, tip);
   }
 
   load();
