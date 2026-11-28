@@ -6,7 +6,8 @@ import { S, errText } from "./state.js";
 import { scoreBadge, verdictBadge } from "./inbox.js";
 
 const CUTS = [30, 50, 100];
-const SERIES = ["#2f6f9f", "#b5541c"];   // one colour per quarter, fixed in date order (checked with the dataviz palette validator)
+const SERIES = ["#8b3a12", "#d4a017"];   // per quarter in date order: the app's cognac, then a deeper shade of its marker yellow
+                                         // (#ffd23f itself is 1.4:1 on white; checked with the dataviz palette validator)
 
 export function mount(root, params) {
   const gen = S.gen;

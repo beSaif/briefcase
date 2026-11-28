@@ -1247,7 +1247,7 @@ button.rv-n:hover { background: var(--cognac-dark); }
   border-radius: 14px; padding: 3px 11px; font: 500 13px/1.3 var(--sans); cursor: pointer; }
 .curve-legend .lg.on { border-color: var(--ink); color: var(--ink); font-weight: 600; }
 .lg-sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-.curve .line { stroke-width: 2; opacity: .55; }
+.curve .line { stroke-width: 2; opacity: .7; }
 .curve .line.sel { opacity: 1; }
 .curve .ax.hits { fill: var(--ink-2); }
 .curve .ax.end { fill: var(--ink-2); font-size: 12px; }
