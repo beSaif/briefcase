@@ -130,14 +130,11 @@ SELECT d.id, d.case_number, d.decision_date, d.published_date, d.chamber, d.subj
        d.language, d.starred, d.source, d.url,
        t.score, t.band, t.llm_score, t.rule_score, substr(t.explanation_de, 1, 400) AS explanation_de,
        substr(t.explanation_fr, 1, 400) AS explanation_fr,
-       rl.score AS rel_score, rl.band AS rel_band, rl.in_list AS rel_in_list, rl.verdict AS rel_verdict,
-       rl.court_action AS rel_court_action,
        o.relevant AS override, sde.status AS summary_de, sfr.status AS summary_fr,
        coalesce(sde.created_at, sfr.created_at) AS summary_created,
        (l.decision_id IS NOT NULL) AS labelled, (e.decision_id IS NOT NULL) AS example
 FROM {src}
 LEFT JOIN triage t ON t.id = d.id
-LEFT JOIN relevance rl ON rl.id = d.id
 LEFT JOIN overrides o ON o.id = d.id
 LEFT JOIN summaries sde ON sde.id = d.id AND sde.lang = 'de'
 LEFT JOIN summaries sfr ON sfr.id = d.id AND sfr.lang = 'fr'
@@ -160,22 +157,20 @@ def list_items(c: sqlite3.Connection, pool: str | None = None, ids: list[str] | 
 
 
 def ranked(items: list[dict]) -> list[dict]:
-    """Score order with the triage stage's tie-break (suva.triage.core.rank_key): the unrounded model
-    output (rule_score is monotone in the logit), newer decision first, case number.  Must give the
-    same ranks as results/predictions_q2_2026.csv."""
+    """Score order with the relevance stage's tie-break: the unrounded model probability (rule_score), newer
+    decision first, case number.  Same ranks as results/predictions_q2_2026.csv (suva.relevance.core.export)."""
     items = sorted(items, key=lambda r: r["case_number"] or "")
     items.sort(key=lambda r: r["decision_date"] or "", reverse=True)
     return sorted(items, key=lambda r: (r["score"] is None, -(r["score"] or 0), -(r["rule_score"] or 0)))
 
 
 def relevance_meta(c: sqlite3.Connection) -> dict:
-    """Which scoring methods have rows, plus the relevance pack's held-out headline (results/relevance_eval.json)."""
+    """The relevance model's held-out headline (results/relevance_eval.json) for the UI."""
     n = c.execute("SELECT count(*) FROM relevance").fetchone()[0]
     ev = _json((config.RESULTS_DIR / "relevance_eval.json").read_text(encoding="utf-8")
                if (config.RESULTS_DIR / "relevance_eval.json").exists() else None, {})
-    held = {q: {k: v.get("relevance", {}).get(k) for k in ("auc_uv", "top30", "list_f2")} | {"positives": v.get("positives")}
-            for q, v in (ev.get("held_out") or {}).items()}
-    return {"triage": True, "relevance": {"available": n > 0, "rows": n, "held_out": held, "q2": ev.get("q2")}}
+    held = {q: {k: v.get(k) for k in ("auc", "auc_uv", "top30", "list_f2", "positives")} for q, v in (ev.get("held_out") or {}).items()}
+    return {"rows": n, "held_out": held, "q2": ev.get("q2")}
 
 
 def decision_or_404(c: sqlite3.Connection, did: str) -> dict:
@@ -339,7 +334,7 @@ def create_app(job_workers: int = 2) -> FastAPI:
             "pools": pools, "default_pool": DEFAULT_POOL, "counts": counts, "version": data_version(c),
             "llm": {"configured": bool(config.LLM_API_KEY), "model": config.LLM_NAME},
             "modules": modules(),
-            "methods": relevance_meta(c),
+            "relevance": relevance_meta(c),
             "jobs_active": sum(1 for j in jobs.list() if j["status"] in ("queued", "running")),
         }
 
@@ -399,13 +394,13 @@ def create_app(job_workers: int = 2) -> FastAPI:
         c = db()
         decision_or_404(c, did)
         try:
-            from ..triage import core as triage
+            from .. import relevance
         except ImportError:
             return {"available": False, "reason": "no_model", "track_record": None}
         ver = data_version(c)
         if state.get("track_ver") != ver:
-            state["track"], state["track_ver"] = triage.track_record(c), ver
-        return {**triage.breakdown(c, did), "track_record": state["track"]}
+            state["track"], state["track_ver"] = relevance.track_record(c), ver
+        return {**relevance.breakdown(c, did), "track_record": state["track"]}
 
     # ------------------------------------------------------------ lawyer's edits (all logged to feedback)
     @app.put("/api/decisions/{did}/summaries/{lang}")

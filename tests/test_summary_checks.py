@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from suva.summarize import pipeline, source as S, style, verify
-from suva.triage.explain import clean_llm_text
+from suva.relevance.explain import clean_llm_text
 
 
 def test_italian_statute_abbreviations_follow_the_summary_language():

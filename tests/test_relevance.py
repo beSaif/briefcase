@@ -100,24 +100,47 @@ def test_store_round_trip(small_db, tmp_path):
     assert {r["id"]: r["score"] for r in again} == {r["id"]: r["score"] for r in rows}
 
 
-def test_api_serves_both_methods(small_db):
+def test_api_serves_relevance_details(small_db):
     from fastapi.testclient import TestClient
 
     from suva.api.app import create_app
     if not store.rows(small_db, "SELECT 1 FROM relevance LIMIT 1"):
         pytest.skip("results/relevance.jsonl not committed yet")
     with TestClient(create_app(job_workers=1)) as c:
-        _check_api(c)
+        assert "relevance" in c.get("/api/meta").json()
+        d = c.get("/api/decisions/08-04-2026-8C_137-2025").json()
+        rel = d["relevance"]
+        assert isinstance(rel["card"], dict) and isinstance(rel["evidence"], list) and rel["closest_pick"]
+        b = c.get("/api/decisions/08-04-2026-8C_137-2025/score-breakdown").json()
+        assert "available" in b and "track_record" in b
 
 
-def _check_api(c):
-    meta = c.get("/api/meta").json()
-    assert meta["methods"]["relevance"]["available"] is True
-    items = c.get("/api/decisions", params={"pool": "q2-2026-decided"}).json()["items"]
-    by_case = {r["case_number"]: r for r in items}
-    assert by_case["8C_137/2025"]["rel_score"] is not None and by_case["8C_137/2025"]["rel_in_list"] == 1
-    assert by_case["8C_642/2025"]["rel_score"] is None  # supplementary benefits: outside the gate
-    d = c.get("/api/decisions/08-04-2026-8C_137-2025").json()
-    rel = d["relevance"]
-    assert isinstance(rel["card"], dict) and isinstance(rel["evidence"], list) and rel["closest_pick"]
-    assert d["triage"] is not None  # the Briefcase triage row is still there for the toggle
+def _linear():
+    from suva.relevance import score as Sc
+    n = len(Sc.FEATURES)
+    coef = [1.5 if f == "is_uv" else 0.5 if f.startswith("card_rule") else -0.3 if f == "v_applied" else 0.0 for f in Sc.FEATURES]
+    return Sc.Linear(Sc.FEATURES, [0.3] * n, [0.5] * n, coef, -0.4, 0.37, {"n": 220, "n_pos": 59, "quarters": ["2025 Q4", "2026 Q1"]})
+
+
+def test_score_row_explains_the_score():
+    from suva.relevance import core
+    m = _linear()
+    assert S.Linear.from_json(m.to_json()).proba({"is_uv": 1}) == pytest.approx(m.proba({"is_uv": 1}))
+    d = {"id": "x", "case_number": "8C_1/2025", "subject_area": "Unfallversicherung", "chamber": "8C"}
+    r = {"d": d, "g": {"area": "UV/MV", "outcome": "dismissed"}, "quarter": "2026 Q2", "policy": "all",
+         "card": {"court_action": "refine", "standard_of_review": "full", "legal_question": "Gilt Art. 16 ATSG?"},
+         "judge": {"verdict": "applied", "own_legal_point_bool": False, "reason": "r"},
+         "evidence": [{"anchor": "8C_9/2025", "query_passage": {"label": "E. 4"}, "anchor_passage": {"label": "E. 3"}}]}
+    rel, tri = core.score_row(r, {"prod": m, "oof_q4": m, "oof_q1": m}, "rel-test", None)
+    assert rel["in_list"] == 1 and tri["band"] in ("high", "medium") and tri["score"] == rel["score"]
+    assert "präzisiert das Gericht eine Regel" in tri["explanation_de"] and "8C_9/2025" in tri["explanation_fr"]
+    keys = {c["key"]: c for c in tri["signals"]}
+    assert keys["is_uv"]["weight"] > 0 and keys["v_applied"]["weight"] < 0 and "closest_pick" in keys
+    pinned, _ = core.score_row(r, {"prod": m}, "rel-test", {"relevant": 0, "score": None})
+    assert pinned["score"] <= 5 and pinned["band"] == "low"
+
+
+def test_outside_row_says_why():
+    from suva.relevance import core
+    t = core.outside_row({"id": "y", "case_number": "1C_5/2025", "chamber": "1C", "subject_area": "Baurecht"}, "rel-test", None)
+    assert t["score"] == 0 and t["band"] == "low" and "1C" in t["explanation_de"] and "outside the gate" in t["model"]

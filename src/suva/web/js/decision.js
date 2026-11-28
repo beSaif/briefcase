@@ -1,8 +1,7 @@
 // Decision view: original judgement | German summary | French summary, with relevance and the lawyer's verdict.
 import { h, add, clear, icon, api, saveBlob, fmtDate, fmtDateTime, store, wordDiff, diffCounts, dropCase } from "./util.js";
 import { t, getLang, sumLang, num } from "./i18n.js";
-import { S, on, activeJobs, startJob, trackJob, refreshJobs, toast, errText, invalidateLists, loadMeta, loadList, defaultPool, prefetchDecision, takePrefetched,
-  view, getMethod, setMethod, relevanceAvailable } from "./state.js";
+import { S, on, activeJobs, startJob, trackJob, refreshJobs, toast, errText, invalidateLists, loadMeta, loadList, defaultPool, prefetchDecision, takePrefetched } from "./state.js";
 import { scoreBadge, menu } from "./inbox.js";
 import { openSaveDialog } from "./savedlg.js";
 
@@ -197,40 +196,11 @@ export function mount(root, params, ready = () => {}) {
   }
 
   // ---------------------------------------------------------------- relevance + verdict
-  // the Briefcase triage | relevance pack toggle, beside the importance pill
-  function methodToggle() {
-    if (!relevanceAvailable()) return null;
-    return h("div", { class: "seg mini method-seg", role: "group", "aria-label": t("method") }, ["triage", "relevance"].map((m) =>
-      h("button", { type: "button", class: `seg-btn ${getMethod() === m ? "on" : ""}`, "aria-pressed": getMethod() === m ? "true" : "false",
-        title: t(`method_${m}_tip`), onclick: () => { if (getMethod() !== m) setMethod(m); } }, t(`method_${m}`))));
-  }
-
-  // relevance pack: the legal-point card (how the court reasoned) and the grounded judge (vs Suva's own picks)
-  function renderRelevancePack(heroFacts) {
-    const rel = data.relevance, ov = data.override, d = data.decision;
-    const v = view({ rel_score: rel ? rel.score : null, rel_band: rel ? rel.band : null, override: ov ? (ov.relevant ? 1 : 0) : null,
-      rel_verdict: rel && rel.verdict, rel_court_action: rel && rel.court_action }, "relevance");
-    const band = v.band === "outside" ? "none" : v.band;
-    const heroHead = h("div", { class: "hero-head" },
-      h("p", { class: "hero-meta" }, h("span", { class: "case", text: d.case_number }), h("span", { text: " · " + heroFacts.join(" · ") })),
-      h("h1", { class: "hero-title", text: d.title || d.subject_area || d.case_number }),
-      h("div", { class: "hero-pills" },
-        h("span", { class: `imp-pill band-${band}` }, rel ? `${t("band_long_" + band)} · ${scoreTxt(v.score)}` : t("rel_outside")),
-        methodToggle()));
-    const why = h("div", { class: "rel-why open" }, h("div", { class: "lbl" }, t("why_short"), h("span", { class: "rel-tags" }, t("method_relevance"))));
-    if (!rel) {
-      why.append(h("p", { class: "muted expl", text: t("rel_outside_hint") }));
-      add(clear(els.rel), heroHead, h("div", { class: "hero-body" }, why));
-      return;
-    }
-    const chip = (text, w) => text ? h("span", { class: `chip ${w > 0 ? "pos" : w < 0 ? "neg" : ""}` },
-      w ? h("i", { class: "chip-dir", text: w > 0 ? "▲" : "▼" }) : null, h("span", { text })) : null;
-    const caW = { interpret: 1, refine: 1, extend: 1, depart: 1, apply_to_facts: -1, arbitrariness_only: -1 }[rel.court_action] || 0;
-    const vdW = { new_aspect: 1, departure: 1, applied: -1, different_issue: -1 }[rel.verdict] || 0;
-    const chips = h("div", { class: "chips", "aria-label": t("evidence") },
-      chip(rel.court_action && t("ca_" + rel.court_action), caW),
-      chip(rel.standard_of_review && t("sr_" + rel.standard_of_review), rel.standard_of_review === "full" ? 1 : 0),
-      chip(rel.verdict && t("vd_" + rel.verdict), vdW));
+  // what the score rests on, beyond the chips: the legal-point card (legal question, rule the court states) and the
+  // closest ruling Suva picked, with the matching consideration marked in the original on click
+  function relevanceDetails() {
+    const rel = data.relevance;
+    if (!rel) return null;
     const line = (label, text) => text && text !== "NONE" ? h("p", { class: "expl rel-line" }, h("b", { text: label + ": " }), text) : null;
     const consN = rel.query_passage ? String(rel.query_passage).replace(/^E\.\s*/, "") : null;
     const pick = rel.closest_pick ? h("p", { class: "small rel-pick" },
@@ -238,12 +208,9 @@ export function mount(root, params, ready = () => {}) {
         : h("span", { text: t("rel_closest", { c: rel.closest_pick }) }),
       consN ? h("button", { type: "button", class: "link-btn small rel-mark", title: t("rel_match_tip", { c: rel.closest_pick }),
         onclick: () => markMatch(consN) }, " · ", t("rel_match", { n: rel.query_passage })) : null) : null;
-    add(why, rel.judge_reason ? h("p", { class: "expl", text: rel.judge_reason }) : null, chips,
-      line(t("rel_legal_q"), rel.legal_question), line(t("rel_rule"), rel.rule_stated), pick,
-      /held out/.test(rel.model || "") ? h("p", { class: "small muted", text: t("rel_held_out") }) : null);
-    const hist = historyBox();
-    if (hist) why.append(h("div", { class: "row small muted rel-hist" }, h("div", { class: "grow" }), hist));
-    add(clear(els.rel), heroHead, h("div", { class: "hero-body" }, why));
+    const items = [line(t("rel_legal_q"), rel.legal_question), line(t("rel_rule"), rel.rule_stated),
+      rel.judge_reason ? line(t("rel_judge"), rel.judge_reason) : null, pick].filter(Boolean);
+    return items.length ? h("div", { class: "rel-details" }, items) : null;
   }
 
   function renderRelevance() {
@@ -264,7 +231,6 @@ export function mount(root, params, ready = () => {}) {
       } catch (e) { toast(errText(e), "err"); }
     };
     els.setVerdict = setVerdict;
-    if (getMethod() === "relevance") { renderRelevancePack(facts); return; }
     const band = tr ? (tr.band || "low") : "none";
     const heroHead = h("div", { class: "hero-head" },
       h("p", { class: "hero-meta" }, h("span", { class: "case", text: d.case_number }), h("span", { text: " · " + facts.join(" · ") })),
@@ -272,8 +238,7 @@ export function mount(root, params, ready = () => {}) {
       h("div", { class: "hero-pills" },
         tr ? h("span", { class: `imp-pill band-${band}` }, `${t("band_long_" + band)} · ${scoreTxt(tr.score)}`)
           : h("span", { class: `imp-pill band-${band}` }, t("not_scored")),
-        tr ? h("button", { type: "button", class: "link-btn how-btn", "aria-haspopup": "dialog", onclick: openHow }, t("how_link")) : null,
-        methodToggle()));
+        tr ? h("button", { type: "button", class: "link-btn how-btn", "aria-haspopup": "dialog", onclick: openHow }, t("how_link")) : null));
 
     const expl = tr ? dropCase(tr["explanation_" + lang] || tr.explanation_de || tr.explanation_fr || "", d.case_number) : "";
     const sigs = (tr && Array.isArray(tr.signals)) ? tr.signals.filter((s) => s.key !== "override") : [];
@@ -301,6 +266,8 @@ export function mount(root, params, ready = () => {}) {
           onclick: () => { store("relOpen", !open); renderRelevance(); } },
           open ? t("show_less") : (sigs.length > CHIPS ? t("show_more_n", { n: sigs.length - CHIPS }) : t("show_more"))) : null));
 
+    const det = relevanceDetails();
+    if (det) why.append(det);
     const hist = historyBox();
     if (hist) why.append(h("div", { class: "row small muted rel-hist" }, h("div", { class: "grow" }), hist));
     add(box, heroHead, h("div", { class: "hero-body" }, why));
@@ -360,7 +327,9 @@ export function mount(root, params, ready = () => {}) {
       return out;
     }
     // who set the score: Apertus' decision, the rules (not read, estimate capped), or the estimate as a fallback
-    if (b.decided_by) out.push(h("p", { class: "how-note", text: b.decided_by === "apertus"
+    if (b.decided_by === "relevance") out.push(h("p", { class: "how-note", text: b.in_list && b.rule_flag
+      ? t("how_relevance_rule", { c: scoreTxt(b.cut) }) : t("how_relevance", { c: scoreTxt(b.cut) }) }));
+    else if (b.decided_by) out.push(h("p", { class: "how-note", text: b.decided_by === "apertus"
       ? t("how_apertus", { s: scoreTxt(b.apertus), e: scoreTxt(b.estimate) })
       : t(b.decided_by === "rules" ? "how_rules" : "how_fallback") }));
     if (b.override) out.push(h("p", { class: "how-note", text: t("how_pinned", { s: scoreTxt(b.score), m: scoreTxt(b.model_score) }) }));
@@ -972,7 +941,6 @@ export function mount(root, params, ready = () => {}) {
       if (j.status === "error") for (const l of ["de", "fr"]) if (!editing[l]) els[l].querySelector(".pane-body").prepend(jobError(j));
     } catch (_) { /* ignore */ }
   }));
-  offs.push(on("method-changed", () => { if (data && alive()) renderRelevance(); }));
   offs.push(on("data-changed", async () => {
     if (!data || editing.de || editing.fr || !alive()) return;
     try { const fresh = await fetchData(); if (!alive()) return; data = fresh; renderRelevance(); renderSummary("de"); renderSummary("fr"); layout(); renderActions(); } catch (_) { /* ignore */ }

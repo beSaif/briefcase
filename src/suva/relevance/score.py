@@ -70,29 +70,68 @@ def auc(scores, labels) -> float | None:
 
 
 class Fitted:
-    """A fitted model plus its list cut-off (median over repeated CVs, with the rule flags always on)."""
+    """A fitted model plus its list cut-off (median over repeated CVs, with the rule flags always on).
+    rows: {case_number, x, y, w?}; w is a sample weight (expert overrides count 3x)."""
 
-    def __init__(self, rows: list[dict]):
+    def __init__(self, rows: list[dict], quarters: list[str] | None = None):
         rows = sorted(rows, key=lambda r: r["case_number"])  # file order must not change the CV folds
         X, y = matrix(rows), np.array([r["y"] for r in rows], bool)
+        w = np.array([r.get("w", 1.0) for r in rows], float)
         base = np.array([rule_flag(r["x"]) for r in rows], bool)
         runs = []
         for seed in range(CV_REPEATS):
-            p = cross_val_predict(model(), X, y, cv=StratifiedKFold(5, shuffle=True, random_state=seed), method="predict_proba")[:, 1]
+            p = cross_val_predict(model(), X, y, cv=StratifiedKFold(5, shuffle=True, random_state=seed), method="predict_proba",
+                                  params={"logisticregression__sample_weight": w})[:, 1]
             runs.append(max((f2(base | (p >= t), y)["f2"], t) for t in np.unique(p)))
         self.cv_f2 = float(np.median([r[0] for r in runs]))
         self.cut = float(np.median([r[1] for r in runs]))
-        self.m = model().fit(X, y)
+        m = model().fit(X, y, logisticregression__sample_weight=w)
+        sc, lr = m.named_steps["standardscaler"], m.named_steps["logisticregression"]
+        self.lin = Linear(FEATURES, sc.mean_, sc.scale_, lr.coef_[0], lr.intercept_[0], self.cut,
+                          {"n": len(rows), "n_pos": int(y.sum()), "n_override": int((w > 1).sum()), "quarters": quarters or [],
+                           "cv_f2": round(self.cv_f2, 4)})
         self.n, self.n_pos = len(rows), int(y.sum())
 
     def proba(self, rows: list[dict]) -> np.ndarray:
-        return self.m.predict_proba(matrix(rows))[:, 1]
+        return np.array([self.lin.proba(r["x"]) for r in rows])
 
     def weights(self) -> dict[str, float]:
-        return {n: round(float(w), 3) for n, w in zip(FEATURES, self.m.named_steps["logisticregression"].coef_[0])}
+        return {n: round(float(w), 3) for n, w in zip(FEATURES, self.lin.coef)}
 
     def describe(self) -> dict:
         return {"n": self.n, "n_pos": self.n_pos, "cut": round(self.cut, 4), "cv_f2": round(self.cv_f2, 4), "weights": self.weights()}
+
+
+class Linear:
+    """The fitted logistic regression as plain numbers (JSON in var/relevance_model.json): scores one ruling and
+    explains it factor by factor without sklearn or a refit.
+    logit = intercept + sum_i coef_i * (x_i - mean_i) / scale_i ;  p = 1 / (1 + e^-logit)."""
+
+    def __init__(self, names, mean, scale, coef, intercept, cut, meta=None):
+        self.names = list(names)
+        self.mean, self.scale = np.asarray(mean, float), np.asarray(scale, float)
+        self.coef, self.intercept, self.cut = np.asarray(coef, float), float(intercept), float(cut)
+        self.meta = meta or {}
+
+    def _z(self, x: dict) -> np.ndarray:
+        return (np.array([x.get(n, 0) for n in self.names], float) - self.mean) / self.scale
+
+    def contributions(self, x: dict) -> dict[str, float]:
+        return {n: float(c) for n, c in zip(self.names, self._z(x) * self.coef)}
+
+    def logit(self, x: dict) -> float:
+        return float(self._z(x) @ self.coef + self.intercept)
+
+    def proba(self, x: dict) -> float:
+        return 1.0 / (1.0 + float(np.exp(-self.logit(x))))
+
+    def to_json(self) -> dict:
+        return {"names": self.names, "mean": self.mean.round(6).tolist(), "scale": self.scale.round(6).tolist(),
+                "coef": self.coef.round(6).tolist(), "intercept": round(self.intercept, 6), "cut": round(self.cut, 6), "meta": self.meta}
+
+    @classmethod
+    def from_json(cls, d: dict) -> "Linear":
+        return cls(d["names"], d["mean"], d["scale"], d["coef"], d["intercept"], d["cut"], d.get("meta"))
 
 
 def band(score: float, in_list: bool) -> str:

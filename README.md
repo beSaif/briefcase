@@ -29,12 +29,14 @@
 
 Suva's legal service reads about 2,000 new Federal Supreme Court rulings a quarter, picks the 30 or
 so that matter for accident insurance and summarises each one in German and French. Briefcase does
-the first pass. Rules set aside most rulings, Apertus reads the rest and scores them, then writes
+the first pass. Rules set aside most rulings; for the rest, Apertus records how the court reasoned and
+compares the ruling with the rulings Suva already picked, and a small model turns that into a score. Then it writes
 both briefs in Suva's house style. The lawyer checks each brief against the original ruling, fixes
 it, approves it or overrules the pick, and Briefcase learns from those calls.
 
-Tested on Suva's own lists for Q4 2025 and Q1 2026, each quarter ranked by a model that had not seen
-it: 20 of 28 and 17 of 31 of Suva's rulings made our top 30, and 57 of 59 our top 100.
+Tested on Suva's own list for Q1 2026, ranked by a model that had not seen it: 19 of Suva's 31 rulings made our
+top 30, and within accident-insurance rulings the ranking reaches AUC 0.73 (rules alone: 0.50). The current numbers
+for both labelled quarters are in `results/relevance_eval.json`.
 
 <p align="center">
   <img src="docs/screenshots/briefcase-ruling.png" width="900" alt="A ruling in Briefcase: the assessment, the German brief, and the original ruling with the cited consideration marked" />
@@ -138,30 +140,32 @@ uv run suva serve          # review UI on http://127.0.0.1:8000/  (--port 8080 i
 uv run suva db import      # only after pulling a newer results/ into an existing var/suva.db
 ```
 
-**End-to-end pipeline:** build the DB, triage the Q2 2026 pool, write DE + FR summaries of the top 10,
+**End-to-end pipeline:** build the DB, score every ruling (relevance), write DE + FR summaries of the top 10,
 snapshot to `results/`. It is resumable, so re-running continues where it stopped:
 
 ```bash
 uv run suva run                                  # --pool q2-2026 --top 30 for other choices
 uv run suva run --offline                        # no LLM: DB + committed snapshot only (default without a key)
-uv run suva triage --help; uv run suva summarize --help   # the stages on their own
-uv run suva triage --fit-only                    # refit var/triage_model.json only (no LLM, no rows written)
+uv run suva relevance --help; uv run suva summarize --help   # the stages on their own
 ```
 
-**Relevance pack** (the second score, behind the *Briefcase · Relevance pack* toggle in the list and the ruling view).
-It scores the gated rulings: social-insurance chambers 8C/9C, accident or disability insurance, decided on the merits.
+**Relevance scoring** (`suva relevance`, the score behind every list, band, export and summary queue).
+The gate keeps social-insurance chambers 8C/9C, accident or disability insurance, decided on the merits (all of Suva's
+picks); every other ruling scores 0 with the reason. For the gated rulings:
 - **Legal-point card:** Apertus records how the court reasoned (refines a rule, or only applies settled law; full or arbitrariness review).
 - **Grounded judge:** Apertus compares the ruling with the closest rulings Suva picked, and their Suva summaries, found by bge-m3 passage matching.
-- **Score:** a small logistic model on those signals.
-
-Held out on Suva's lists, ordering within accident rulings improves from AUC 0.50 (rules) to 0.73–0.75, against 0.61–0.69 for the triage score.
-The ruling view shows the card, the judge's reason, the closest Suva pick, and the matching consideration marked in the original.
+- **Score:** logistic regression over 11 answers (gate, card, judge), fitted on Suva's lists; each labelled quarter is
+  scored by a model fitted on the other one, and a labelled ruling is only compared with picks decided before its quarter.
+- **Assessment:** the reason in German and French, chips weighted by how much each factor moved the score, the legal
+  question and rule from the card, the closest Suva pick with its matching consideration marked in the original, and
+  "How we got this score" factor by factor. Expert verdicts pin a ruling's score and join the next fit.
 How it was found: [`analysis/relevance_learning/`](analysis/relevance_learning/README.md).
 
 ```bash
 uv sync --extra relevance                        # torch + sentence-transformers (bge-m3); not needed to serve results/
-uv run suva relevance                            # train (held out per quarter) + both Q2 pools -> results/relevance*.{jsonl,json}
+uv run suva relevance                            # all pools -> triage + relevance rows, results/ snapshot + Q2 CSVs
 uv run suva relevance --no-llm                   # re-score from the stored cards / judge answers, no Apertus calls
+uv run suva relevance --id <decision id>         # one ruling (e.g. added by hand)
 ```
 
 **Docker** (port 8080 on the host; `data/` is mounted read-only, the DB is built at the first start):

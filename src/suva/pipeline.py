@@ -1,4 +1,4 @@
-"""End-to-end run (`suva run`): DB -> triage -> relevance pack -> top-N summaries -> results/ snapshot -> where the UI is.
+"""End-to-end run (`suva run`): DB -> relevance scoring -> top-N summaries -> results/ snapshot -> where the UI is.
 
     suva run                                   # q2-2026-decided, top 10, needs LLM_API_KEY
     suva run --pool q2-2026 --top 30
@@ -6,9 +6,9 @@
     suva run --serve --port 8080               # ... and start the review UI at the end
     suva run --offline --serve --host 0.0.0.0 --export-every 10   # cloud replica with ephemeral var/
 
-Each stage is called through its own entry point (`suva triage`, `suva summarize`), so this module
-holds no pipeline logic of its own.  Every step is resumable: the DB build skips loaded pools, triage
-rewrites only rows whose model signature changed (Apertus readings come from var/llm_cache.db), and
+Each stage is called through its own entry point (`suva relevance`, `suva summarize`), so this module
+holds no pipeline logic of its own.  Every step is resumable: the DB build skips loaded pools, relevance
+scoring reuses the stored cards, evidence and judge answers (Apertus calls come from var/llm_cache.db), and
 summarisation skips decisions that already have both language versions.  Re-running after an
 interruption therefore continues where it stopped.
 
@@ -126,8 +126,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--offline", action="store_true",
                     help="no batch LLM stages: DB + committed results/ snapshot only (automatic without "
                          "LLM_API_KEY); with --serve, the UI's own jobs still use the LLM when a key is set")
-    ap.add_argument("--skip-triage", action="store_true", help="keep the stored triage scores")
-    ap.add_argument("--skip-relevance", action="store_true", help="keep the stored relevance-pack scores")
+    ap.add_argument("--skip-triage", "--skip-relevance", dest="skip_triage", action="store_true",
+                    help="keep the stored relevance scores")
     ap.add_argument("--skip-summaries", action="store_true", help="do not generate summaries")
     ap.add_argument("--no-export", action="store_true", help="do not rewrite results/*.jsonl at the end")
     ap.add_argument("--serve", action="store_true", help="start the review UI when done")
@@ -165,25 +165,14 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     failed = []
-    # 2. triage (suva triage): the estimate is refitted from the labels; Apertus decides each candidate (cached),
-    #    and its reading of the legal question goes into the explanation
-    t = _step(2, f"triage {a.pool}")
+    # 2. relevance scoring (suva relevance): gate, Apertus legal-point card, passage matching to Suva's picks, grounded
+    #    judge, logistic regression refitted from the labels and expert overrides; scores every pool (all are small)
+    t = _step(2, "relevance scoring (all pools)")
     if offline or a.skip_triage:
         print("   skipped (stored scores are used)")
     else:
-        from . import triage
-        if triage.main(["--pool", a.pool]):
-            failed.append("triage")
-    _done(t)
-
-    # 2b. relevance pack (suva relevance), the second score behind the UI's method toggle: legal-point card +
-    #     grounded judge for the gated rulings; artifacts are kept in the relevance table, so re-runs only read new ones
-    t = _step("2b", f"relevance pack {a.pool}")
-    if offline or a.skip_relevance:
-        print("   skipped (stored relevance scores are used)")
-    else:
         from . import relevance
-        if relevance.main(["--pool", a.pool]):
+        if relevance.main(["--no-export"]):
             failed.append("relevance")
     _done(t)
 
@@ -204,7 +193,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         store.rebuild_fts(c)  # new summaries become searchable
         store.export_results(c)
-        from .triage.core import MODEL_PATH
+        from .relevance.core import MODEL_PATH, export as export_relevance
+        export_relevance(c)  # model + Q2 prediction CSVs
         if MODEL_PATH.exists():  # the fitted model, so a fresh clone can show "How we got this score"
             shutil.copyfile(MODEL_PATH, config.RESULTS_DIR / MODEL_PATH.name)
         print("   wrote " + ", ".join(f"{x}.jsonl" for x in store.RESULT_TABLES))

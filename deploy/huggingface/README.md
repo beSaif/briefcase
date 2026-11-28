@@ -45,7 +45,12 @@ create_repo('beSaif/briefcase', repo_type='space', space_sdk='docker', private=T
 # make it public later: update_repo_settings('beSaif/briefcase', repo_type='space', private=False)
 ```
 
-## Running new triage or summaries in the Space
+## Relevance scoring and summaries in the Space
+
+The image build runs `suva relevance` after `suva db init`, so the scores are computed in the cloud, on the Space's
+CPU, with bge-m3 baked into the image. With an `LLM_API_KEY` Space secret (available to the build as a build secret)
+Apertus also writes the missing legal-point cards and judge answers; without it the stored ones are reused and the
+remaining rulings score on the rules alone. A rebuild (`Factory rebuild` or the next push) re-runs it.
 
 Add `LLM_NAME`, `LLM_BASE_URL` and `LLM_API_KEY` as Space secrets
 (`hf spaces secrets --help`). On a public Space, anyone could then start jobs on your key.

@@ -19,7 +19,7 @@ from .. import store
 
 KINDS = {
     # kind: (module, function)
-    "score": ("suva.triage", "score_decision"),
+    "score": ("suva.relevance", "score_decision"),
     "summarize": ("suva.summarize", "summarize_decision"),
     "passages": ("suva.summarize.pipeline", "passage_check"),   # after a lawyer's save (see save_summary)
     "lessons": ("suva.summarize.lessons", "scan_decision"),   # started by the server after a summary edit

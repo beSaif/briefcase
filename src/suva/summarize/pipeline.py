@@ -443,7 +443,7 @@ def summarize_decision(c, decision_id: str, langs=("de", "fr"), force: bool = Fa
 
 
 def _top_ids(c, pool: str, n: int) -> list[str]:
-    # same order as suva.triage.core.rank_key / results/predictions_q2_2026.csv
+    # same order as api.app.ranked / results/predictions_q2_2026.csv (suva.relevance.core.export)
     rows = c.execute("""SELECT t.id FROM triage t JOIN decision_pools p ON p.id = t.id
                         JOIN decisions d ON d.id = t.id
                         LEFT JOIN overrides o ON o.id = t.id

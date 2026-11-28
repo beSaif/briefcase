@@ -18,10 +18,13 @@ const TEXT = {
         ["Suva's own material", "{e} example briefs, the lists for Q4 2025 and Q1 2026"]] },
       { title: "Rank", when: "every ruling", steps: [
         ["SQLite with full-text search", "one file: var/suva.db"],
-        ["12 signals per ruling", "subject area, merits, published in BGE, party"],
-        ["Model fitted on Suva's lists", "logistic regression, score 0 to 100, 50 is the cut", "validation"],
-        { fork: "Candidate? About 6 %", yes: "Apertus states the legal question", no: "Rule-based reason" },
-        ["Reason in German and French", "with the evidence behind the score", "inbox"]] },
+        { fork: "In the relevance gate? About 5 %: 8C/9C, accident or disability insurance, decided on the merits",
+          yes: "Apertus reads it (next steps)", no: "Score 0, with the reason it is outside" },
+        ["Legal-point card", "how the court reasoned: refines a rule or only applies settled law; full or arbitrariness review", null, true],
+        ["Closest rulings Suva picked", "bge-m3 matches the considerations, German and French alike"],
+        ["Compared with Suva's picks", "new aspect, departure or the same rule applied, read against Suva's own summaries", null, true],
+        ["Model fitted on Suva's lists", "logistic regression over 11 answers; each quarter checked by a model that never saw it", "validation"],
+        ["Reason in German and French", "the factors behind the score, the closest Suva pick, its matching consideration", "inbox"]] },
       { title: "Brief", when: "the top of the list", steps: [
         ["Read the ruling", "parties, insurer, outcome"],
         ["Case note", "each point quoted from the ruling and tied to its consideration", null, true],
@@ -68,10 +71,13 @@ const TEXT = {
         ["Material der Suva", "{e} Beispielzusammenfassungen, die Listen für Q4 2025 und Q1 2026"]] },
       { title: "Bewerten", when: "jedes Urteil", steps: [
         ["SQLite mit Volltextsuche", "eine Datei: var/suva.db"],
-        ["12 Merkmale pro Urteil", "Rechtsgebiet, Sachentscheid, BGE-Publikation, Partei"],
-        ["Modell, trainiert auf den Listen der Suva", "logistische Regression, Score 0 bis 100, Schwelle bei 50", "validation"],
-        { fork: "Kandidat? Rund 6 %", yes: "Apertus formuliert die Rechtsfrage", no: "Regelbasierte Begründung" },
-        ["Begründung auf Deutsch und Französisch", "mit den Belegen hinter dem Score", "inbox"]] },
+        { fork: "Im Relevanz-Filter? Rund 5 %: 8C/9C, Unfall- oder Invalidenversicherung, in der Sache entschieden",
+          yes: "Apertus liest es (nächste Schritte)", no: "Score 0, mit dem Grund, warum es ausserhalb liegt" },
+        ["Karteikarte", "wie das Gericht argumentiert: präzisiert eine Regel oder wendet nur Bekanntes an; volle oder Willkürprüfung", null, true],
+        ["Nächste Suva-Urteile", "bge-m3 vergleicht die Erwägungen, Deutsch wie Französisch"],
+        ["Vergleich mit Suva-Urteilen", "neuer Aspekt, Abweichung oder dieselbe Regel angewendet, gelesen mit den Suva-Zusammenfassungen", null, true],
+        ["Modell, trainiert auf den Listen der Suva", "logistische Regression über 11 Antworten; jedes Quartal geprüft von einem Modell, das es nie gesehen hat", "validation"],
+        ["Begründung auf Deutsch und Französisch", "die Faktoren hinter dem Score, das nächste Suva-Urteil, die passende Erwägung", "inbox"]] },
       { title: "Zusammenfassen", when: "die Spitze der Liste", steps: [
         ["Urteil auslesen", "Parteien, Versicherer, Ausgang"],
         ["Fallnotiz", "jeder Punkt wörtlich zitiert und seiner Erwägung zugeordnet", null, true],
@@ -118,10 +124,13 @@ const TEXT = {
         ["Le matériel de la Suva", "{e} résumés d'exemple, les listes du T4 2025 et du T1 2026"]] },
       { title: "Classer", when: "chaque arrêt", steps: [
         ["SQLite avec recherche plein texte", "un fichier : var/suva.db"],
-        ["12 indices par arrêt", "domaine, fond, publication ATF, partie"],
-        ["Modèle ajusté sur les listes de la Suva", "régression logistique, score de 0 à 100, seuil à 50", "validation"],
-        { fork: "Candidat ? Environ 6 %", yes: "Apertus formule la question juridique", no: "Motif fondé sur des règles" },
-        ["Motif en allemand et en français", "avec les indices derrière le score", "inbox"]] },
+        { fork: "Dans le filtre de pertinence ? Environ 5 % : 8C/9C, assurance-accidents ou invalidité, jugé sur le fond",
+          yes: "Apertus le lit (étapes suivantes)", no: "Score 0, avec la raison de l'exclusion" },
+        ["Fiche juridique", "comment le Tribunal raisonne : précise une règle ou applique seulement l'acquis ; plein examen ou arbitraire", null, true],
+        ["Arrêts de la Suva les plus proches", "bge-m3 compare les considérants, en allemand comme en français"],
+        ["Comparaison avec la Suva", "aspect nouveau, divergence ou même règle appliquée, lue avec les résumés de la Suva", null, true],
+        ["Modèle ajusté sur les listes de la Suva", "régression logistique sur 11 réponses ; chaque trimestre vérifié par un modèle qui ne l'a jamais vu", "validation"],
+        ["Motif en allemand et en français", "les facteurs derrière le score, l'arrêt Suva le plus proche, son considérant", "inbox"]] },
       { title: "Résumer", when: "le haut de la liste", steps: [
         ["Lire l'arrêt", "parties, assureur, issue"],
         ["Note de cas", "chaque point cité mot pour mot et rattaché à son considérant", null, true],
@@ -177,7 +186,7 @@ export function mount(root) {
   }
 
   function step(s) {
-    if (!Array.isArray(s)) {   // the fork: candidates go to Apertus, the rest get a rule-based reason
+    if (!Array.isArray(s)) {   // the fork: gated rulings go to Apertus, the rest get the reason they are outside
       return h("li", { class: "ar-step ar-forkstep" }, marker(false),
         h("div", {}, h("b", { text: s.fork }),
           h("div", { class: "ar-fork" },

@@ -67,6 +67,24 @@ def check(d: dict) -> dict | None:
     return {"area": a, "outcome": out, "judges": judges}
 
 
+def why_outside(d: dict) -> tuple[str, str]:
+    """(German, French) reason a ruling does not pass the gate (call only when check(d) is None)."""
+    ch = d.get("chamber") or "?"
+    if ch not in ("8C", "9C"):
+        return (f"Abteilung {ch}, keine sozialversicherungsrechtliche Abteilung (8C/9C)",
+                f"cour {ch}, pas une cour de droit social (8C/9C)")
+    if area(d) is None:
+        sa = d.get("subject_area") or "–"
+        return (f"Sachgebiet «{sa}», weder Unfall- noch Invalidenversicherung",
+                f"domaine « {sa} », ni assurance-accidents ni assurance-invalidité")
+    out = outcome(d.get("dispositive") or "")
+    if out == "inadmissible":
+        return ("Nichteintreten, keine Entscheidung in der Sache", "irrecevable, pas de décision sur le fond")
+    if out == "written_off":
+        return ("abgeschrieben, keine Entscheidung in der Sache", "rayé du rôle, pas de décision sur le fond")
+    return ("Einzelrichterentscheid, keine Entscheidung in der Sache", "décision d'un juge unique, pas de décision sur le fond")
+
+
 def quarter(decision_date: str | None) -> str | None:
     if not decision_date:
         return None

@@ -88,6 +88,7 @@ CREATE TABLE IF NOT EXISTS relevance(       -- relevance pack (suva.relevance): 
   closest_pick TEXT, closest_pick_id TEXT,    -- the Suva pick whose reasoning is closest (passage matching)
   query_passage TEXT, anchor_passage TEXT,    -- consideration labels of the matched pair, e.g. 'E. 4.2'
   card TEXT, judge TEXT, evidence TEXT,       -- JSON: full card, full judge answer, top matches with both passages
+  anchors TEXT,             -- which picks the matching / judge saw: 'before:<date>' (labelled quarters) or 'all'
   model TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS labels(
   raw TEXT PRIMARY KEY, case_number TEXT, quarter TEXT, created TEXT, decision_id TEXT);
@@ -98,7 +99,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS search_fts USING fts5(
 RESULT_TABLES = ("triage", "summaries", "overrides", "feedback", "lessons", "lesson_scans", "intents", "relevance")
 RELEVANCE_COLS = ("id", "score", "band", "in_list", "area", "outcome", "verdict", "own_legal_point", "court_action",
                   "standard_of_review", "legal_question", "rule_stated", "judge_reason", "closest_pick", "closest_pick_id",
-                  "query_passage", "anchor_passage", "card", "judge", "evidence", "model", "updated_at")
+                  "query_passage", "anchor_passage", "card", "judge", "evidence", "anchors", "model", "updated_at")
 
 
 def now() -> str:
@@ -120,7 +121,7 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
 
 def _migrate(c: sqlite3.Connection) -> None:
     """Columns added after a table was first created (CREATE TABLE IF NOT EXISTS leaves old tables as they are)."""
-    for table, col, decl in (("lesson_scans", "changes", "TEXT"), ("lessons", "why", "TEXT")):
+    for table, col, decl in (("lesson_scans", "changes", "TEXT"), ("lessons", "why", "TEXT"), ("relevance", "anchors", "TEXT")):
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
             c.commit()

@@ -1,7 +1,7 @@
 // Triage inbox: every decision of a period, sortable and filterable client-side (2,000+ rows, instant).
 import { h, add, clear, icon, api, saveBlob, fmtDate, debounce, store, caseKey, dropCase } from "./util.js";
 import { t, getLang, sumLang, poolLabel, poolEyebrow, num } from "./i18n.js";
-import { S, on, loadList, startJobs, toast, errText, defaultPool, prefetchDecision, view, getMethod, setMethod, relevanceAvailable } from "./state.js";
+import { S, on, loadList, startJobs, toast, errText, defaultPool, prefetchDecision } from "./state.js";
 
 const PAGE = 150;
 const DEFAULTS = { pool: "", q: "", band: "high", ch: "", lg: "", sum: "all", ov: "all", sort: "", dir: "" };
@@ -19,10 +19,6 @@ export function mount(root, params, ready = () => {}) {
   const f = { ...DEFAULTS, pool: saved.pool || "", sort: saved.sort || "", dir: saved.dir || "", ...params };
   if (!f.pool) f.pool = defaultPool();
   let items = [], rows = [], shown = 0, cursor = -1;
-  // score / band under the selected method (Briefcase triage or relevance pack); "outside" the relevance gate
-  // shares the "none" tab
-  const bandOf = (r) => { const b = view(r).band; return b === "outside" ? "none" : b; };
-  const scoreOf = (r) => view(r).score;
   const selected = new Set();
   const offs = [];
 
@@ -33,16 +29,6 @@ export function mount(root, params, ready = () => {}) {
   const qIn = h("input", { type: "search", class: "filter-q", placeholder: t("filter_text"), value: f.q, "aria-label": t("filter_text"),
     oninput: debounce(() => { f.q = qIn.value; apply(0); }, 120) });
   const bandSeg = h("div", { class: "seg band-seg", role: "group", "aria-label": t("col_score") });
-  const methodSeg = h("div", { class: "seg method-seg", role: "group", "aria-label": t("method") });
-  function renderMethod() {
-    clear(methodSeg);
-    methodSeg.hidden = !relevanceAvailable();
-    if (methodSeg.hidden) return;
-    for (const m of ["triage", "relevance"]) {
-      methodSeg.append(h("button", { type: "button", class: `seg-btn ${getMethod() === m ? "on" : ""}`, "aria-pressed": getMethod() === m ? "true" : "false",
-        title: t(`method_${m}_tip`), onclick: () => { if (getMethod() !== m) setMethod(m); } }, t(`method_${m}`)));
-    }
-  }
   const chSel = h("select", { "aria-label": t("chamber"), onchange: () => { f.ch = chSel.value; apply(0); } });
   const lgSel = h("select", { "aria-label": t("language"), onchange: () => { f.lg = lgSel.value; apply(0); } },
     opt("", t("lang_all")), opt("de", "Deutsch"), opt("fr", "Français"), opt("it", "Italiano"));
@@ -82,7 +68,7 @@ export function mount(root, params, ready = () => {}) {
       h("div", { class: "inbox-head-row" }, headline, exportMenu),
       progress),
     h("section", { class: "filters" },
-      h("div", { class: "row wrap gap filters-main" }, methodSeg, bandSeg, h("div", { class: "search-wrap" }, icon("search"), qIn), moreBtn),
+      h("div", { class: "row wrap gap filters-main" }, bandSeg, h("div", { class: "search-wrap" }, icon("search"), qIn), moreBtn),
       moreBox),
     bulk, empty,
     h("div", { class: "cards-wrap" }, tbody, noRows, sentinel),
@@ -129,7 +115,7 @@ export function mount(root, params, ready = () => {}) {
 
   function renderHeadline(p) {
     const n = p ? p.n : items.length;
-    const high = items.filter((r) => bandOf(r) === "high");
+    const high = items.filter((r) => r.band === "high");
     const done = high.filter((r) => r.summary_de === "approved" && r.summary_fr === "approved").length;
     add(clear(headline),
       h("p", { class: "eyebrow", text: poolEyebrow(f.pool) }),
@@ -151,7 +137,7 @@ export function mount(root, params, ready = () => {}) {
 
   function renderBands(base) {
     const n = { all: base.length, high: 0, medium: 0, low: 0, none: 0 };
-    for (const r of base) n[bandOf(r)]++;
+    for (const r of base) n[r.score == null ? "none" : (r.band || "low")]++;
     clear(bandSeg);
     for (const b of ["all", "high", "medium", "low", "none"]) {
       // like the design, the tabs are just the bands; "all" only shows for an old link that still asks for it
@@ -159,14 +145,14 @@ export function mount(root, params, ready = () => {}) {
       if (b === "none" && !n.none && f.band !== "none") continue;
       if (b !== "all" && b !== "none" && !n[b] && f.band !== b && n.none === n.all) continue;
       bandSeg.append(h("button", { type: "button", class: `seg-btn band-${b} ${f.band === b ? "on" : ""}`, "aria-pressed": f.band === b ? "true" : "false",
-        onclick: () => { f.band = b; apply(0); } }, h("i", { class: "sw" }), b === "none" && getMethod() === "relevance" ? t("rel_outside") : t("band_" + b), h("span", { class: "n", text: num(n[b]) })));
+        onclick: () => { f.band = b; apply(0); } }, h("i", { class: "sw" }), t("band_" + b), h("span", { class: "n", text: num(n[b]) })));
     }
   }
 
   // ---------------------------------------------------------------- filtering + sorting
   function matches(r, ignoreBand) {
     if (!ignoreBand && f.band !== "all") {
-      if (bandOf(r) !== f.band) return false;
+      if (f.band === "none" ? r.score != null : (r.score == null || (r.band || "low") !== f.band)) return false;
     }
     if (f.ch && (r.chamber || "?") !== f.ch) return false;
     if (f.lg && r.language !== f.lg) return false;
@@ -189,7 +175,7 @@ export function mount(root, params, ready = () => {}) {
 
   function sortKey() {
     if (f.sort) return [f.sort, f.dir || (f.sort === "case" ? "asc" : "desc")];
-    return items.some((r) => scoreOf(r) != null) ? ["score", "desc"] : ["date", "desc"];
+    return items.some((r) => r.score != null) ? ["score", "desc"] : ["date", "desc"];
   }
 
   function apply(scrollTo) {
@@ -201,7 +187,7 @@ export function mount(root, params, ready = () => {}) {
     const [key, dir] = sortKey();
     const sgn = dir === "asc" ? 1 : -1;
     const val = {
-      score: (r) => (scoreOf(r) == null ? -1 : scoreOf(r)),
+      score: (r) => (r.score == null ? -1 : r.score),
       case: (r) => caseKey(r.case_number),
       date: (r) => r.decision_date || "",
       pub: (r) => r.published_date || "",
@@ -210,13 +196,13 @@ export function mount(root, params, ready = () => {}) {
       const va = val(a), vb = val(b);
       if (va < vb) return -sgn; if (va > vb) return sgn;
       if (key === "score") {  // same tie-break as the triage stage and the exports
-        const d = view(b).tie - view(a).tie;
+        const d = (b.rule_score || 0) - (a.rule_score || 0);
         if (d) return d;
       }
       return (b.decision_date || "").localeCompare(a.decision_date || "") || caseKey(a.case_number).localeCompare(caseKey(b.case_number));
     });
     sortSel.value = SORTS.some(([k, d]) => k === key && d === dir) ? `${key}:${dir}` : "score:desc";
-    const scored = items.some((r) => scoreOf(r) != null);
+    const scored = items.some((r) => r.score != null);
     empty.hidden = scored || !items.length;
     if (!empty.hidden) add(clear(empty), h("b", { text: t("no_triage_title") }), " ", h("span", { text: t("no_triage_body") }));
     noRows.hidden = rows.length > 0 || !items.length;
@@ -239,12 +225,9 @@ export function mount(root, params, ready = () => {}) {
   }
 
   function rowEl(r, i) {
-    const v = view(r);
-    const reason = v.method === "relevance"
-      ? (v.band === "outside" ? t("rel_outside") : [v.court_action ? t("ca_" + v.court_action) : null, v.verdict ? t("vd_" + v.verdict) : null].filter(Boolean).join(" · "))
-      : dropCase(r["explanation_" + getLang()] || r["explanation_" + sumLang()] || r.explanation_de || r.explanation_fr || "", r.case_number);
+    const reason = dropCase(r["explanation_" + getLang()] || r["explanation_" + sumLang()] || r.explanation_de || r.explanation_fr || "", r.case_number);
     const href = `#/d/${encodeURIComponent(r.id)}`;
-    const band = bandOf(r);
+    const band = r.score == null ? "none" : (r.band || "low");
     const card = h("div", { class: `rcard band-${band} ${r.override === 0 ? "dim" : ""} ${selected.has(r.id) ? "sel" : ""}`, role: "listitem", dataset: { i, id: r.id },
       onclick: (e) => {
         // the title and Read links open the ruling themselves; keep the place in the list for coming back
@@ -263,9 +246,9 @@ export function mount(root, params, ready = () => {}) {
     add(card,
       h("label", { class: "rc-sel", title: t("select_all") }, h("input", { type: "checkbox", "aria-label": r.case_number, checked: selected.has(r.id),
         onchange: (e) => { e.target.checked ? selected.add(r.id) : selected.delete(r.id); card.classList.toggle("sel", e.target.checked); renderBulk(); } })),
-      scoreBadge(v.score, band === "none" ? null : band, true),
+      scoreBadge(r.score, r.band, true),
       h("div", { class: "rc-body" },
-        h("div", { class: "rc-level" }, band === "none" ? h("span", { text: v.method === "relevance" ? t("rel_outside") : t("not_scored") }) : null,
+        h("div", { class: "rc-level" }, band === "none" ? h("span", { text: t("not_scored") }) : null,
           done ? h("span", { class: "rc-done" }, icon("check", "ic tiny"), t("sum_approved")) : null,
           verdictBadge(r.override),
           r.starred ? h("span", { class: "tag tag-star", title: t("tag_star_tip"), text: t("tag_star") }) : null,
@@ -345,9 +328,7 @@ export function mount(root, params, ready = () => {}) {
   };
   offs.push(on("data-changed", refresh));
   offs.push(on("job-finished", refresh));
-  offs.push(on("meta", () => alive() && (renderPools(), renderMethod())));
-  offs.push(on("method-changed", () => { if (alive()) { renderMethod(); renderHeadline((S.meta && S.meta.pools || []).find((x) => x.pool === f.pool)); apply(0); } }));
-  renderMethod();
+  offs.push(on("meta", () => alive() && renderPools()));
 
   let restore = null;
   try { restore = Number(sessionStorage.getItem("suva.inboxScroll")); sessionStorage.removeItem("suva.inboxScroll"); } catch (_) { /* ignore */ }

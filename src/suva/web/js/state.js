@@ -1,5 +1,5 @@
 // Shared client state: server meta, cached decision lists, background jobs, toasts, events.
-import { api, h, icon, store } from "./util.js";
+import { api, h, icon } from "./util.js";
 import { t } from "./i18n.js";
 
 const listeners = new Map();
@@ -17,22 +17,6 @@ export const S = {
   jobs: [],
   gen: 0,                  // bumped on every route change; async view code checks it before touching the DOM
 };
-
-// ---------------------------------------------------------------- scoring method (Briefcase triage | relevance pack)
-// The relevance pack is a second score (suva.relevance); the toggle switches the list and the assessment.
-export function relevanceAvailable() { return !!(S.meta && S.meta.methods && S.meta.methods.relevance && S.meta.methods.relevance.available); }
-export function getMethod() { return relevanceAvailable() && store("method") === "relevance" ? "relevance" : "triage"; }
-export function setMethod(m) { store("method", m); emit("method-changed", m); }
-
-// score / band / reason of a list row (or a decision's triage + relevance rows) under the current method.
-// An expert override pins the shown score the same way in both methods (relevant >= 90, not relevant <= 5).
-export function view(r, method = getMethod()) {
-  if (method !== "relevance") return { score: r.score, band: r.score == null ? "none" : (r.band || "low"), tie: r.rule_score || 0, method };
-  let score = r.rel_score, band = r.rel_score == null ? "outside" : (r.rel_band || "low");
-  if (score != null && r.override === 1) { score = Math.max(score, 90); band = "high"; }
-  if (score != null && r.override === 0) { score = Math.min(score, 5); band = "low"; }
-  return { score, band, tie: r.rel_score || 0, method, verdict: r.rel_verdict, court_action: r.rel_court_action };
-}
 
 export function defaultPool() { return (S.meta && S.meta.default_pool) || "q2-2026-decided"; }
 

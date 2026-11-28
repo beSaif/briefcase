@@ -31,5 +31,10 @@ ENV HF_HUB_OFFLINE=1
 COPY --chown=user suva-*.zip /tmp/
 RUN for z in /tmp/suva-*.zip; do python -m zipfile -e "$z" . || exit 1; done \
  && suva db init
+# relevance scoring runs here, in the cloud (CPU, bge-m3 baked in above): with the Space's LLM_API_KEY build secret
+# Apertus writes the missing cards and judge answers; without it, stored ones are reused and the rest scores on rules
+RUN --mount=type=secret,id=LLM_API_KEY,mode=0444,required=false \
+    if [ -s /run/secrets/LLM_API_KEY ]; then LLM_API_KEY="$(cat /run/secrets/LLM_API_KEY)" suva relevance --no-export; \
+    else suva relevance --no-llm --no-export; fi
 EXPOSE 7860
 CMD ["suva", "serve", "--host", "0.0.0.0", "--port", "7860"]
