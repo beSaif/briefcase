@@ -53,7 +53,9 @@ function body(v) {
 function ruleText(l) {
   const one = (k) => h("p", { class: "ls-rule-text", lang: k },
     l.lang === "both" ? h("span", { class: "ls-lang", text: k.toUpperCase() }) : null, l["rule_" + k] || "");
-  return l.lang === "both" ? [one("de"), one("fr")] : [one(l.lang === "fr" ? "fr" : "de")];
+  const out = l.lang === "both" ? [one("de"), one("fr")] : [one(l.lang === "fr" ? "fr" : "de")];
+  if (l.why) out.push(h("p", { class: "small muted", text: t("ls_why", { w: l.why }) }));
+  return out;
 }
 
 /**
@@ -149,6 +151,9 @@ export function lessonRow(l, { onSaved } = {}) {
   }
 
   function headline() {
+    if (l.kind === "intention") return h("div", {},
+      h("p", { class: "lr-change lr-rule", text: l["rule_" + (l.lang === "fr" ? "fr" : "de")] || l.rule_de || "" }),
+      l.why ? h("p", { class: "lr-why small muted", text: t("ls_why", { w: l.why }) }) : null);
     if (l.old || l.new) return h("p", { class: "lr-change" },
       l.old ? h("del", { text: l.old }) : null, l.old && l.new ? h("span", { class: "lr-arrow", "aria-hidden": "true", text: "→" }) : null,
       l.new ? h("ins", { text: l.new }) : null);
@@ -169,6 +174,10 @@ export function lessonRow(l, { onSaved } = {}) {
           "aria-expanded": String(editing), onclick: () => { editing = !editing; draw(); } }, icon("edit", "ic tiny")),
         h("button", { type: "button", class: "icon-btn small", title: t("ls_retire"), "aria-label": t("ls_retire"),
           onclick: () => send({ status: "retired" }) }, icon("x", "ic tiny"))));
+    } else if (l.kind === "intention" && l.status === "candidate") {   // decided here: it has no change on the review page
+      side = h("div", { class: "row gap wrap" },
+        h("button", { type: "button", class: "btn-pill small", text: t("ls_only_this"), onclick: () => send({ status: "dismissed" }) }),
+        h("button", { type: "button", class: "btn-pill small primary", text: t("ls_keep"), onclick: () => send({ status: "active" }, t("ls_kept_toast")) }));
     } else {
       side = h("a", { class: "btn-pill small", href: reviewHref(l), text: t("ls_review") });
     }

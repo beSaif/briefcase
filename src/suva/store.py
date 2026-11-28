@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS feedback(       -- append-only log the system learns 
   fid INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT, kind TEXT, payload TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS lessons(
   lid INTEGER PRIMARY KEY AUTOINCREMENT,
-  kind TEXT,                -- 'terminology' | 'style' | 'structure'
+  kind TEXT,                -- 'terminology' | 'style' | 'structure' | 'intention'
   lang TEXT,                -- summary language it applies to: 'de' | 'fr' | 'both'
   rule_de TEXT, rule_fr TEXT,
   old TEXT, new TEXT,       -- the change it came from (removed / inserted words)
@@ -55,10 +55,24 @@ CREATE TABLE IF NOT EXISTS lessons(
   status TEXT DEFAULT 'candidate',  -- 'candidate' | 'active' | 'dismissed' | 'retired'
   source_id TEXT, source_lang TEXT, source_fid INTEGER,
   seen INTEGER DEFAULT 1,   -- how many separate edits proposed the same lesson
-  created_at TEXT, updated_at TEXT);
+  created_at TEXT, updated_at TEXT,
+  why TEXT);                -- intention only: why the lawyer asked for it (their words, or what Apertus read)
 CREATE TABLE IF NOT EXISTS lesson_scans(  -- summary_edit feedback rows already looked at
   fid INTEGER PRIMARY KEY, id TEXT, lessons INTEGER, how TEXT, scanned_at TEXT,
   changes TEXT);            -- JSON: every change of the edit, its kind and lesson (lid)
+CREATE TABLE IF NOT EXISTS intents(       -- a save with an instruction or a reason (suva.summarize.intent)
+  fid INTEGER PRIMARY KEY,  -- the summary_edit feedback row
+  id TEXT, lang TEXT,
+  instruction TEXT,         -- what the lawyer asked Apertus to do to the text ("make it more formal")
+  reason TEXT,              -- why they changed it, in their words
+  status TEXT,              -- 'pending' | 'done' | 'error'
+  intention TEXT, why TEXT, -- what Apertus understood
+  lid INTEGER,              -- the intention lesson proposed from it
+  base TEXT, revised TEXT,  -- JSON {title, text}: the lawyer's text, and Apertus's revision of it
+  revise_error TEXT,        -- why no revision was written ('llm_error', 'stale', 'bad_reply', 'unchanged')
+  how TEXT,                 -- 'model' | 'rules'
+  undone INTEGER DEFAULT 0, -- the lawyer went back to their own text
+  created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS examples(
   case_number TEXT PRIMARY KEY, decision_id TEXT, title TEXT, text_de TEXT, text_fr TEXT,
   author TEXT, link TEXT, source_file TEXT);
@@ -81,7 +95,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS search_fts USING fts5(
   id UNINDEXED, case_number, title, body, tokenize='unicode61 remove_diacritics 2');
 """
 
-RESULT_TABLES = ("triage", "summaries", "overrides", "feedback", "lessons", "lesson_scans", "relevance")
+RESULT_TABLES = ("triage", "summaries", "overrides", "feedback", "lessons", "lesson_scans", "intents", "relevance")
 RELEVANCE_COLS = ("id", "score", "band", "in_list", "area", "outcome", "verdict", "own_legal_point", "court_action",
                   "standard_of_review", "legal_question", "rule_stated", "judge_reason", "closest_pick", "closest_pick_id",
                   "query_passage", "anchor_passage", "card", "judge", "evidence", "model", "updated_at")
@@ -106,7 +120,7 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
 
 def _migrate(c: sqlite3.Connection) -> None:
     """Columns added after a table was first created (CREATE TABLE IF NOT EXISTS leaves old tables as they are)."""
-    for table, col, decl in (("lesson_scans", "changes", "TEXT"),):
+    for table, col, decl in (("lesson_scans", "changes", "TEXT"), ("lessons", "why", "TEXT")):
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
             c.commit()
@@ -247,10 +261,11 @@ def upsert_summary(c: sqlite3.Connection, id: str, lang: str, *, title: str, tex
         c.commit()
 
 
-def add_feedback(c: sqlite3.Connection, id: str, kind: str, payload: dict) -> None:
-    c.execute("INSERT INTO feedback(id, kind, payload, created_at) VALUES(?,?,?,?)",
-              (id, kind, json.dumps(payload, ensure_ascii=False), now()))
+def add_feedback(c: sqlite3.Connection, id: str, kind: str, payload: dict) -> int:
+    cur = c.execute("INSERT INTO feedback(id, kind, payload, created_at) VALUES(?,?,?,?)",
+                    (id, kind, json.dumps(payload, ensure_ascii=False), now()))
     c.commit()
+    return cur.lastrowid
 
 
 # ---------------------------------------------------------------- results snapshot

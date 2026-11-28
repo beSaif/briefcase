@@ -1211,6 +1211,51 @@ button.rv-n:hover { background: var(--cognac-dark); }
 .btn-pill.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
 .btn-pill.dark:hover { background: #000; }
 
+/* ------------------------------------------------------------ saving an edit: instruction, why, what Apertus understood (savedlg.js) */
+.sd-dlg { width: min(640px, calc(100vw - 32px)); }
+.sd-body { gap: 18px; }
+.sd-group { display: flex; flex-direction: column; gap: 8px; }
+.sd-group .lbl, .sd-understood .lbl, .sd-rule .lbl { font-size: 13px; letter-spacing: .06em; margin: 0; }
+.sd-opt { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.sd-input { width: 100%; font: 16px/1.5 var(--sans); padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff;
+  color: var(--ink); resize: vertical; box-sizing: border-box; }
+.sd-input:focus { outline: 2px solid var(--cognac); outline-offset: 1px; }
+.sd-found { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--cognac-weak); }
+.sd-found .ic { color: var(--cognac); flex: none; }
+.sd-chips .chip { cursor: pointer; }
+.sd-chips .chip:hover { border-color: var(--ink); }
+.sd-foot { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
+.sd-working { display: flex; align-items: center; gap: 12px; padding: 18px; border-radius: 16px; background: var(--paper); font-size: 17px; }
+.sd-understood { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 16px; background: var(--paper); }
+.sd-understood p { margin: 0 0 8px; line-height: 1.5; }
+.sd-intent { font: 500 19px/1.45 var(--serif); }
+.sd-diff { max-height: 280px; overflow: auto; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 12px; font: 15px/1.6 var(--serif); }
+.sd-diff p { margin: 6px 0 0; }
+.sd-group .btn-pill { align-self: flex-start; }
+.sd-rule { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; border-radius: 16px; border: 1.5px solid var(--cognac-weak); }
+.sd-rule-text { margin: 0; font: 17px/1.5 var(--serif); }
+.sd-rule .ls-state { margin-left: 0; }
+.lr-why { margin: 4px 0 0; }
+.sd-seg { align-self: flex-start; }
+.sd-diff .pre { white-space: pre-wrap; margin: 0; }
+
+/* Nothing missed?: one line per quarter */
+.curve-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.curve-head .lbl { margin: 0; }
+.curve-legend { display: flex; gap: 6px; flex-wrap: wrap; }
+.curve-legend .lg { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2);
+  border-radius: 14px; padding: 3px 11px; font: 500 13px/1.3 var(--sans); cursor: pointer; }
+.curve-legend .lg.on { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.lg-sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.curve .line { stroke-width: 2; opacity: .7; }
+.curve .line.sel { opacity: 1; }
+.curve .ax.hits { fill: var(--ink-2); }
+.curve .ax.end { fill: var(--ink-2); font-size: 12px; }
+.tip { text-align: left; line-height: 1.5; }
+.tip-row { display: flex; align-items: center; gap: 6px; }
+.tip-sw { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+.val-stat.key .val-stat-n b { color: var(--ink); }
+
 /* relevance pack: method toggle (list + decision view) and its assessment */
 .method-seg[hidden] { display: none; }
 .filters-main .method-seg { margin-right: 4px; }

@@ -4,6 +4,7 @@ import { t, getLang, sumLang, num } from "./i18n.js";
 import { S, on, activeJobs, startJob, trackJob, refreshJobs, toast, errText, invalidateLists, loadMeta, loadList, defaultPool, prefetchDecision, takePrefetched,
   view, getMethod, setMethod, relevanceAvailable } from "./state.js";
 import { scoreBadge, menu } from "./inbox.js";
+import { openSaveDialog } from "./savedlg.js";
 
 // same pattern as suva.summarize.source.REF_RE: "E. 4.3.2 und 4.3.3", "consid. 5.1 et 5.2"
 const CITE_RE = /\b(E\.|Erw\.|Erwägung(?:en)?|consid\.|considérants?|consid(?:érant)?s?)\s*(\d{1,2}(?:\.\d{1,2}){0,4}[a-z]?(?:\s*(?:,|und|et|bis|à|-|–|sowie|ainsi que)\s*\d{1,2}(?:\.\d{1,2}){0,4}[a-z]?)*)/g;
@@ -753,7 +754,8 @@ export function mount(root, params, ready = () => {}) {
 
   // lessons proposed from this ruling's edits in `lang`: one line linking to the review page
   function lessonNotice(lang) {
-    const open = (data.lessons || []).filter((l) => l.source_lang === lang && l.status === "candidate").length;
+    // intentions are decided in the save dialog or on the Learning page, not on the review page this links to
+    const open = (data.lessons || []).filter((l) => l.source_lang === lang && l.status === "candidate" && l.kind !== "intention").length;
     const busy = scanFor[lang] && activeJobs(id).some((j) => j.kind === "lessons");
     const href = `#/review/${encodeURIComponent(id)}?lang=${lang}`;
     if (busy) return h("div", { class: "ls-notice busy", role: "status" }, h("i", { class: "spin" }), h("span", { text: t("ls_scanning") }));
@@ -878,20 +880,30 @@ export function mount(root, params, ready = () => {}) {
     const cnt = h("span", { class: "small muted" });
     const counter = () => { cnt.textContent = t("words", { n: (text.value.match(/\S+/g) || []).length }); };
     const grow = () => { text.style.height = "auto"; text.style.height = Math.max(260, text.scrollHeight + 4) + "px"; };
+    // the PUT and what follows it; throws so the save dialog can stay open on an error
+    const commit = async ({ approve, text: body = text.value, instruction = "", reason = "" }) => {
+      const r = await api(`/api/decisions/${encodeURIComponent(id)}/summaries/${lang}`, { method: "PUT",
+        body: { title: title.value, text: body, approve, instruction, reason, base_updated_at: s.updated_at } });
+      const lj = r.lessons_job, ij = r.intent_job;
+      delete r.lessons_job;
+      if (lj) { scanFor[lang] = true; trackJob(lj); }
+      if (ij) trackJob(ij);
+      data.summaries[lang] = r; editing[lang] = null; invalidateLists();
+      if (r.passage_job) { checking[lang] = r.passage_job.id; refreshJobs(); }
+      const np = ((((r.meta || {}).verification || {}).problems) || []).length;  // re-checked on save
+      toast(np ? t("saved_problems", { n: np }) : r.status === "approved" ? t("approved_msg") : t("saved"), np ? "err" : "ok");
+      if (alive()) { renderSummary(lang); layout(); renderActions(); refreshHistory(); loadMeta().catch(() => {}); }
+      return r;
+    };
+    // a changed text opens the save dialog: an instruction for Apertus, why it changed, then what Apertus understood
     const save = async (approve) => {
-      try {
-        const r = await api(`/api/decisions/${encodeURIComponent(id)}/summaries/${lang}`, { method: "PUT",
-          body: { title: title.value, text: text.value, approve, base_updated_at: s.updated_at } });
-        const lj = r.lessons_job;
-        delete r.lessons_job;
-        if (lj) { scanFor[lang] = true; trackJob(lj); }
-        data.summaries[lang] = r; editing[lang] = null; invalidateLists();
-        if (r.passage_job) { checking[lang] = r.passage_job.id; refreshJobs(); }
-        const np = ((((r.meta || {}).verification || {}).problems) || []).length;  // re-checked on save
-        toast(np ? t("saved_problems", { n: np }) : approve ? t("approved_msg") : t("saved"), np ? "err" : "ok");
-        if (!alive()) return;
-        renderSummary(lang); layout(); renderActions(); refreshHistory(); loadMeta().catch(() => {});
-      } catch (e) { toast(errText(e), "err"); }
+      if (text.value.trim() === (s.text || "").trim()) {
+        try { await commit({ approve }); } catch (e) { toast(errText(e), "err"); }
+        return;
+      }
+      openSaveDialog({ lang, before: s.text || "", after: text.value, approve,
+        commit: (x) => commit({ approve, ...x }),
+        onUpdated: (sum) => { if (sum) { data.summaries[lang] = sum; invalidateLists(); if (alive() && !editing[lang]) { renderSummary(lang); renderActions(); } } } });
     };
     setTimeout(() => { grow(); counter(); text.focus(); }, 0);
     return h("div", { class: "editor" },
@@ -915,9 +927,9 @@ export function mount(root, params, ready = () => {}) {
   function feedbackDetail(f) {
     const p = f.payload || {};
     if (f.kind === "override") return [p.relevant === true ? t("rel_yes") : p.relevant === false ? t("rel_no") : t("verdict_cleared"), p.note ? ` – «${p.note}»` : ""].join("");
-    if (f.kind === "summary_edit" && p.after) {
+    if ((f.kind === "summary_edit" || f.kind === "summary_revise") && p.after) {
       const c = diffCounts(wordDiff(p.before ? p.before.text : "", p.after.text));
-      return `${(p.lang || "").toUpperCase()} ${t("diff_stats", c)}`;
+      return `${(p.lang || "").toUpperCase()} ${t("diff_stats", c)}` + (p.instruction ? ` – «${p.instruction}»` : "");
     }
     if (p.lang) return (p.lang || "").toUpperCase();
     return "";

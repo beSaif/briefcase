@@ -204,10 +204,10 @@ def _same(c: sqlite3.Connection, les: dict, lang: str) -> dict | None:
 def add(c: sqlite3.Connection, les: dict, did: str, lang: str, fid: int) -> int:
     t = store.now()
     cur = c.execute("""INSERT INTO lessons(kind, lang, rule_de, rule_fr, old, new, term_old, term_new, status,
-                                           source_id, source_lang, source_fid, seen, created_at, updated_at)
-                       VALUES(?,?,?,?,?,?,?,?,'candidate',?,?,?,1,?,?)""",
+                                           source_id, source_lang, source_fid, seen, created_at, updated_at, why)
+                       VALUES(?,?,?,?,?,?,?,?,'candidate',?,?,?,1,?,?,?)""",
                     (les["kind"], lang, les["rule_de"], les["rule_fr"], les["old"][:600], les["new"][:600],
-                     les.get("term_old"), les.get("term_new"), did, lang, fid, t, t))
+                     les.get("term_old"), les.get("term_new"), did, lang, fid, t, t, les.get("why")))
     return cur.lastrowid
 
 
