@@ -8,8 +8,10 @@ The Space is a Docker Space on **CPU Upgrade** hardware (8 vCPU, 32 GB, $0.03/ho
 which sleeps after one hour without visitors and wakes on the next visit. Free CPU Basic hardware
 and "protected" visibility (app public, files private) both need HF PRO.
 
-It runs without a model key and serves the committed `results/` snapshot. Edits and approvals made
-in the Space last until it restarts or goes to sleep; nothing is written back.
+It serves the committed `results/` snapshot, and Apertus is set up through three Space secrets
+(`LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY`; see below), so new scoring and summaries run there too.
+Edits, approvals and new results made in the Space last until it restarts or goes to sleep; nothing
+is written back.
 
 | File | What it is |
 | --- | --- |
@@ -45,7 +47,21 @@ create_repo('beSaif/briefcase', repo_type='space', space_sdk='docker', private=T
 # make it public later: update_repo_settings('beSaif/briefcase', repo_type='space', private=False)
 ```
 
-## Running new triage or summaries in the Space
+## The model key (Space secrets)
 
-Add `LLM_NAME`, `LLM_BASE_URL` and `LLM_API_KEY` as Space secrets
-(`hf spaces secrets --help`). On a public Space, anyone could then start jobs on your key.
+`LLM_NAME`, `LLM_BASE_URL` and `LLM_API_KEY` are Space secrets, not part of the bundle, so a redeploy
+keeps them. Set or rotate them from the local `.env` without the key passing through the shell
+history; the Space restarts on its own:
+
+```bash
+grep -E '^LLM_(NAME|BASE_URL|API_KEY)=' .env | hf spaces secrets add beSaif/briefcase --secrets-file -
+hf spaces secrets ls beSaif/briefcase
+curl -s https://besaif-briefcase.hf.space/api/meta     # "llm": {"configured": true, ...}
+```
+
+The Space is public, so any visitor can start triage or summary jobs on this key. To switch the
+model off again (the app falls back to the snapshot and shows "No language model set up"):
+
+```bash
+hf spaces secrets delete beSaif/briefcase LLM_API_KEY
+```
