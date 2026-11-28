@@ -1,0 +1,47 @@
+# Deploying to a Hugging Face Space
+
+Live: [huggingface.co/spaces/beSaif/briefcase](https://huggingface.co/spaces/beSaif/briefcase)
+(app at [besaif-briefcase.hf.space](https://besaif-briefcase.hf.space)). The Space is public, so its
+files (code, `results/`, the data zips) can be browsed by anyone.
+
+The Space is a Docker Space on **CPU Upgrade** hardware (8 vCPU, 32 GB, $0.03/hour from HF credits),
+which sleeps after one hour without visitors and wakes on the next visit. Free CPU Basic hardware
+and "protected" visibility (app public, files private) both need HF PRO.
+
+It runs without a model key and serves the committed `results/` snapshot. Edits and approvals made
+in the Space last until it restarts or goes to sleep; nothing is written back.
+
+| File | What it is |
+| --- | --- |
+| `Dockerfile` | The Space image: uid 1000, port 7860, unzips the decisions and builds the DB at build time |
+| `space-card.md` | The Space's `README.md` (title, emoji, `sdk: docker`, `app_port: 7860`) |
+| `deploy.sh` | Stages the bundle from `HEAD` plus the data release and uploads it |
+
+## Redeploy
+
+After committing new code or a new `results/` snapshot:
+
+```bash
+deploy/huggingface/deploy.sh                       # from the repo root; needs `hf auth login` and `gh`
+RELEASE=data-YYYY-MM-DD deploy/huggingface/deploy.sh   # with another data release
+DRY_RUN=1 deploy/huggingface/deploy.sh             # stage only, upload nothing
+hf spaces logs beSaif/briefcase --build            # follow the build (~1 min)
+```
+
+## Create the Space again (only if it was deleted)
+
+`hf repos create` cannot pick the hardware, and creating on free CPU Basic needs PRO, so create it
+with the Python client, then run `deploy.sh`:
+
+```bash
+uv run --no-project --with huggingface_hub python -c "
+from huggingface_hub import create_repo
+create_repo('beSaif/briefcase', repo_type='space', space_sdk='docker', private=True,
+            space_hardware='cpu-upgrade', space_sleep_time=3600)"
+# make it public later: update_repo_settings('beSaif/briefcase', repo_type='space', private=False)
+```
+
+## Running new triage or summaries in the Space
+
+Add `LLM_NAME`, `LLM_BASE_URL` and `LLM_API_KEY` as Space secrets
+(`hf spaces secrets --help`). On a public Space, anyone could then start jobs on your key.
