@@ -32,3 +32,6 @@ data/**
 !data/*/index.jsonl
 !data/*/raw/news/*.html
 data/aug-nov-2026/**
+
+explore/
+.claude/worktrees/

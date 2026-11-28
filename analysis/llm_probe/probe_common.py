@@ -17,6 +17,7 @@ os.makedirs(PROBE_OUT, exist_ok=True)
 DATASET = "suva-triage-train-h2"
 PROMPT_NAMES = {"de": "suva-triage-relevance-de", "fr": "suva-triage-relevance-fr"}
 CLASSIFY_PROMPT_NAMES = {"de": "suva-triage-classify-de", "fr": "suva-triage-classify-fr"}
+CLASSIFY_V2_PROMPT_NAMES = {"de": "suva-triage-classify-v2-de", "fr": "suva-triage-classify-v2-fr"}
 PROMPT_LABEL = "latest"
 
 
